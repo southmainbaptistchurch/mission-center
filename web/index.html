@@ -56,7 +56,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .hd .k{display:block;text-transform:none;font:italic 400 102px/104px 'DM Serif Display',serif;letter-spacing:.03em}
 .hd .lt{font-weight:400}
 .bd{position:relative;margin-top:36px;font-size:37.7px;line-height:46px;letter-spacing:.036em;font-weight:400;white-space:pre-line}
-.bd b{font-weight:700}.bd i{font-style:italic}
+.bd b{font-weight:800}.bd i{font-style:italic}
 .bd .p1{display:block;position:relative}
 .bd .rl{position:absolute;top:4px;width:8px;overflow:visible}
 .side-r .blk{text-align:right}.side-r .bd{padding-right:23px}.side-r .bd .rl{right:-27px}
@@ -479,25 +479,27 @@ document.documentElement.classList.add('rm');playing=false;
  const nexa=Object.keys(fam).find(n=>/nexa/i.test(n)),nave=Object.keys(fam).find(n=>/nave/i.test(n));
  if(nexa&&nave){
   await Promise.all([...fam[nexa],...fam[nave]].map(f=>f.load().catch(()=>{})));
-  const wts=fam[nexa].map(f=>+String(f.weight).split(' ')[0]||400),HW=Math.max(...wts),BW=wts.includes(700)?700:HW;
-  const nw=fam[nave].map(f=>+String(f.weight).split(' ')[0]||700),SW=Math.max(...nw);
-  const H='"'+nexa+'",Outfit,sans-serif',S='"'+nave+'","DM Serif Display",serif',it='font-style:italic;font-weight:'+SW+';font-family:'+S+';letter-spacing:0;';
+  // exact styles from the original: Nexa Heavy, Nexa Regular (+ Italic), Nexa Extra Bold, Nave Bold Italic
+  const has=(n,w,st)=>fam[n].some(f=>(+String(f.weight).split(' ')[0])===w&&f.style===st);
+  const need=[[nexa,900,'normal','Nexa Heavy'],[nexa,800,'normal','Nexa Extra Bold'],[nexa,400,'normal','Nexa Regular'],[nexa,400,'italic','Nexa Regular Italic'],[nave,700,'italic','Nave Bold Italic']];
+  window.__fontsMissing=need.filter(([n,w,st])=>!has(n,w,st)).map(x=>x[3]);
+  const H='"'+nexa+'",Outfit,sans-serif',S='"'+nave+'","DM Serif Display",serif',it='font-style:italic;font-weight:700;font-family:'+S+';letter-spacing:0;',HV='font-family:'+H+';font-weight:900;';
   const css=document.createElement('style');css.textContent=
    '.rm .stage{font-family:'+H+'}'+
-   '.rm .hd{font-family:'+H+';font-weight:'+HW+';font-size:98px;letter-spacing:0}'+
+   '.rm .hd{'+HV+'font-size:98px;letter-spacing:0}'+
    '.rm .hd .k{'+it+'font-size:96px}'+
-   '.rm .bd{font-size:37.4px;letter-spacing:0;font-weight:400}.rm .bd b{font-weight:'+BW+'}'+
-   '.rm .badge i{'+it+'font-size:43px}.rm .badge b{font-family:'+H+';font-weight:'+HW+';font-size:43.6px;letter-spacing:.04em}'+
-   '.rm .qr .t i{'+it+'font-size:53px}.rm .qr .t b{font-family:'+H+';font-weight:'+HW+';font-size:56.7px;letter-spacing:0}'+
-   '.rm .tc .bb i{'+it+'font-size:120px}.rm .tc .bb b{font-family:'+H+';font-weight:'+HW+';font-size:129px;letter-spacing:.04em}'+
-   '.rm .tc .mf{font-family:'+H+';font-weight:'+HW+';font-size:153px;letter-spacing:0}';
+   '.rm .bd{font-family:'+H+';font-size:37.4px;letter-spacing:0;font-weight:400}.rm .bd b{font-weight:800}.rm .bd i{font-style:italic;font-weight:400}'+
+   '.rm .badge i{'+it+'font-size:43px}.rm .badge b{'+HV+'font-size:43.6px;letter-spacing:.04em}'+
+   '.rm .qr .t i{'+it+'font-size:53px}.rm .qr .t b{'+HV+'font-size:56.7px;letter-spacing:0}'+
+   '.rm .tc .bb i{'+it+'font-size:120px}.rm .tc .bb b{'+HV+'font-size:129px;letter-spacing:.04em}'+
+   '.rm .tc .mf{'+HV+'font-size:153px;letter-spacing:0}';
   document.head.appendChild(css);real=nexa+' + '+nave}
  await (document.fonts?document.fonts.ready:Promise.resolve());
  rebuild();
  // wait for every image and video to be decodable
  await Promise.all([...document.querySelectorAll('#st1 img')].map(i=>i.decode().catch(()=>{})));
  await Promise.all([...document.querySelectorAll('#st1 video')].map(v=>v.readyState>=1?0:new Promise(r=>{v.onloadedmetadata=r;v.onerror=r;setTimeout(r,15000)})));
- window.__fonts=real||'stand-ins';window.__total=P1.total;window.__issues=P1.issues;window.__ready=true;
+ window.__fonts=real||'stand-ins';window.__fontsMissing=window.__fontsMissing||(real?[]:['Nexa','Nave']);window.__total=P1.total;window.__issues=P1.issues;window.__ready=true;
 })();
 window.__renderAsync=async x=>{P1.render(x);
  const vs=[...document.querySelectorAll('#st1 video')].filter(v=>v.seeking);

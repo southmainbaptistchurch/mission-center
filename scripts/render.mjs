@@ -32,7 +32,7 @@ page.on('requestfailed', r => { if (/typekit/.test(r.url())) console.error('font
 page.on('response', r => { if (/typekit/.test(r.url()) && r.status() >= 400) console.error('font response', r.status(), r.url().slice(0, 80)); });
 await page.goto(`http://localhost:${port}/index.html?render=1`);
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
-const { total, fonts, issues, fams } = await page.evaluate(() => { const f = {}; document.fonts.forEach(x => { f[x.family + ' ' + x.weight + ' ' + x.style] = x.status; }); return { total: window.__total, fonts: window.__fonts, issues: window.__issues, fams: f }; });
+const { total, fonts, issues, fams, missing } = await page.evaluate(() => { const f = {}; document.fonts.forEach(x => { f[x.family + ' ' + x.weight + ' ' + x.style] = x.status; }); return { total: window.__total, fonts: window.__fonts, issues: window.__issues, fams: f, missing: window.__fontsMissing || [] }; });
 console.log('font faces seen:', JSON.stringify(fams));
 console.log(`fonts: ${fonts}`);
 console.log(`loop length: ${total}s at ${FPS}fps, ${W}x${H}`);
@@ -40,6 +40,10 @@ const hard = issues.filter(i => !i.soft);
 if (hard.length) {
   console.error('Stopping: text does not fit with these fonts:\n - ' + hard.map(i => i.msg).join('\n - '));
   process.exit(2);
+}
+if (process.env.REQUIRE_REAL_FONTS && missing.length) {
+  console.error('Stopping: these styles are not in the Adobe Fonts web project: ' + missing.join(', ') + '. Add them at fonts.adobe.com > Web Projects, then re-run.');
+  process.exit(4);
 }
 if (process.env.REQUIRE_REAL_FONTS && fonts === 'stand-ins') {
   console.error('Stopping: the Adobe Fonts kit did not load, so this render would use stand-in fonts.');
