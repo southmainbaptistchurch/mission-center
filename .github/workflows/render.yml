@@ -3,7 +3,12 @@ name: Render Mission Center loop
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/**', '.github/workflows/render.yml']
+    # Saving a month (months/*.json) or uploading media (web/media/) does not render.
+    # Go Live writes web/content.json, which does.
+    paths: ['web/content.json', 'web/index.html', 'web/*.svg', 'scripts/**', '.github/workflows/render.yml']
+  # Just after midnight Eastern on the 1st: switch to that month's saved content.
+  schedule:
+    - cron: '7 5 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +33,23 @@ jobs:
         run: |
           npm install
           sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Pick this month's content
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime, zoneinfo
+          M = ['January','February','March','April','May','June','July','August','September','October','November','December']
+          now = datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York'))
+          key = f'{now.year}-{now.month:02d}'
+          live = json.load(open('web/content.json'))
+          live_key = f"{live.get('y')}-{M.index(live.get('m'))+1:02d}" if live.get('m') in M else ''
+          f = f'months/{key}.json'
+          if live_key != key and os.path.exists(f):
+              c = json.load(open(f)); c.setdefault('fontKit', live.get('fontKit'))
+              json.dump(c, open('web/content.json', 'w'), ensure_ascii=False, indent=1)
+              print(f'Switched the loop to {key} (saved month)')
+          else:
+              print(f'Playing {live_key or "current content"} (this month is {key})')
+          PY
       - name: Check the Adobe Fonts kit
         run: |
           pip install -q fonttools brotli
@@ -63,6 +85,10 @@ jobs:
           PRESET: medium
         # Google Chrome (preinstalled on the runner) decodes H.264 video clips; plain Chromium does not.
         run: node scripts/render.mjs --scale 2 --fps 30 --out site --channel chrome
+      - name: Add the editor to the site
+        run: |
+          mkdir -p site/editor
+          cp web/index.html web/wordmark.svg web/go.svg site/editor/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
