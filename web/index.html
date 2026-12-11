@@ -481,14 +481,15 @@ document.documentElement.classList.add('rm');playing=false;
   await Promise.all([...fam[nexa],...fam[nave]].map(f=>f.load().catch(()=>{})));
   // exact styles from the original: Nexa Heavy, Nexa Regular (+ Italic), Nexa Extra Bold, Nave Bold Italic
   const has=(n,w,st)=>fam[n].some(f=>(+String(f.weight).split(' ')[0])===w&&f.style===st);
-  const need=[[nexa,900,'normal','Nexa Heavy'],[nexa,800,'normal','Nexa Extra Bold'],[nexa,400,'normal','Nexa Regular'],[nexa,400,'italic','Nexa Regular Italic'],[nave,700,'italic','Nave Bold Italic']];
+  /* Adobe's web kit renumbers Nexa: Book=400, Regular=500, Bold=600, Extra Bold=700, Heavy=800, Black=900 */
+  const need=[[nexa,800,'normal','Nexa Heavy'],[nexa,700,'normal','Nexa Extra Bold'],[nexa,500,'normal','Nexa Regular'],[nexa,500,'italic','Nexa Regular Italic'],[nave,700,'italic','Nave Bold Italic']];
   window.__fontsMissing=need.filter(([n,w,st])=>!has(n,w,st)).map(x=>x[3]);
-  const H='"'+nexa+'",Outfit,sans-serif',S='"'+nave+'","DM Serif Display",serif',it='font-style:italic;font-weight:700;font-family:'+S+';letter-spacing:0;',HV='font-family:'+H+';font-weight:900;';
+  const H='"'+nexa+'",Outfit,sans-serif',S='"'+nave+'","DM Serif Display",serif',it='font-style:italic;font-weight:700;font-family:'+S+';letter-spacing:0;',HV='font-family:'+H+';font-weight:800;';
   const css=document.createElement('style');css.textContent=
    '.rm .stage{font-family:'+H+'}'+
    '.rm .hd{'+HV+'font-size:98px;letter-spacing:0}'+
    '.rm .hd .k{'+it+'font-size:96px}'+
-   '.rm .bd{font-family:'+H+';font-size:37.4px;letter-spacing:0;font-weight:400}.rm .bd b{font-weight:800}.rm .bd i{font-style:italic;font-weight:400}'+
+   '.rm .bd{font-family:'+H+';font-size:37.4px;letter-spacing:0;font-weight:500}.rm .bd b{font-weight:700}.rm .bd i{font-style:italic;font-weight:500}'+
    '.rm .badge i{'+it+'font-size:43px}.rm .badge b{'+HV+'font-size:43.6px;letter-spacing:.04em}'+
    '.rm .qr .t i{'+it+'font-size:53px}.rm .qr .t b{'+HV+'font-size:56.7px;letter-spacing:0}'+
    '.rm .tc .bb i{'+it+'font-size:120px}.rm .tc .bb b{'+HV+'font-size:129px;letter-spacing:.04em}'+

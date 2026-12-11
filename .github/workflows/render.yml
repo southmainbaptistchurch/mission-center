@@ -30,10 +30,33 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Check the Adobe Fonts kit
         run: |
-          curl -sS -D - -o kit.css -H 'Referer: http://localhost/' https://use.typekit.net/ndq6oja.css | head -5
-          grep -E 'font-family|font-weight|font-style|url\(' kit.css | sed -E 's/url\(([^)]{0,60})[^)]*\)/url(\1...)/' | head -40
-          url=$(grep -oE 'https://use.typekit.net/af/[^)"]+' kit.css | head -1); echo "first font url: ${url:0:80}"
-          curl -sS -o /dev/null -w 'font file status: %{http_code}\n' -H 'Referer: http://localhost/' -H 'Origin: http://localhost' "$url"
+          pip install -q fonttools brotli
+          curl -sS -o kit.css -H 'Referer: http://localhost/' https://use.typekit.net/ndq6oja.css
+          python3 - <<'PY'
+          import re, subprocess, io, sys
+          from fontTools.ttLib import TTFont
+          css = open('kit.css').read()
+          got = {}
+          for blk in re.findall(r'@font-face\s*\{(.*?)\}', css, re.S):
+              fam = re.search(r'font-family:"?([^";]+)', blk).group(1)
+              w = re.search(r'font-weight:(\d+)', blk).group(1); st = re.search(r'font-style:(\w+)', blk).group(1)
+              u = re.search(r'url\("([^"]+)"\)\s*format\("woff2"\)', blk) or re.search(r'url\("([^"]+)"\)', blk)
+              data = subprocess.run(['curl', '-sS', '-H', 'Referer: http://localhost/', '-H', 'Origin: http://localhost', u.group(1)], capture_output=True).stdout
+              f = TTFont(io.BytesIO(data))
+              got[(fam, w, st)] = (f['name'].getDebugName(4), f['OS/2'].usWeightClass)
+              print(f'{fam:10} {w} {st:7} -> {got[(fam, w, st)][0]} (class {got[(fam, w, st)][1]})')
+          # The template asks for these CSS weights; each must be the named style.
+          want = {('nexa','800','normal'): ('Nexa Heavy', 900), ('nexa','700','normal'): ('Nexa Extra Bold', 800),
+                  ('nexa','500','normal'): (None, 400), ('nexa','500','italic'): (None, 400),
+                  ('nave','700','italic'): (None, 700)}
+          bad = []
+          for k, (name, wc) in want.items():
+              g = got.get(k)
+              if not g or g[1] != wc or (name and g[0] != name): bad.append(f'{k} should be {name or "class "+str(wc)}, kit has {g}')
+          if bad:
+              print('Stopping: the Adobe Fonts kit maps weights differently than the template expects:'); print('\n'.join(bad)); sys.exit(1)
+          print('Kit weights match: Heavy 800, Extra Bold 700, Regular 500 (+italic), Nave Bold Italic 700')
+          PY
       - name: Render 4K loop to HLS
         env:
           REQUIRE_REAL_FONTS: '1'
