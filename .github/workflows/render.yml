@@ -1,0 +1,49 @@
+name: Render Mission Center loop
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'scripts/**', '.github/workflows/render.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install renderer
+        run: |
+          npm install
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Render 4K loop to HLS
+        env:
+          REQUIRE_REAL_FONTS: '1'
+          PRESET: medium
+        # Google Chrome (preinstalled on the runner) decodes H.264 video clips; plain Chromium does not.
+        run: node scripts/render.mjs --scale 2 --fps 30 --out site --channel chrome
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: render
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
