@@ -1,0 +1,23 @@
+name: Font check
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install fonttools brotli
+      - run: |
+          curl -sS -o kit.css -H 'Referer: http://localhost/' https://use.typekit.net/ndq6oja.css
+          python3 - <<'PY'
+          import re,subprocess,io
+          from fontTools.ttLib import TTFont
+          css=open('kit.css').read()
+          for blk in re.findall(r'@font-face\s*\{(.*?)\}',css,re.S):
+              fam=re.search(r'font-family:"?([^";]+)',blk).group(1)
+              w=re.search(r'font-weight:(\d+)',blk).group(1); st=re.search(r'font-style:(\w+)',blk).group(1)
+              u=re.search(r'url\("([^"]+)"\)\s*format\("woff2"\)',blk) or re.search(r'url\("([^"]+)"\)',blk)
+              data=subprocess.run(['curl','-sS','-H','Referer: http://localhost/','-H','Origin: http://localhost',u.group(1)],capture_output=True).stdout
+              try:
+                  f=TTFont(io.BytesIO(data)); n=f['name'].getDebugName(4); wc=f['OS/2'].usWeightClass
+              except Exception as e: n='?'+str(e)[:40]; wc='?'
+              print(f'{fam:10} css {w} {st:7} -> {n} (class {wc})')
+          PY
