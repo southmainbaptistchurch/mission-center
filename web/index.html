@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mission Center Drafts</title>
+<title>Mission Center Editor</title>
 <meta name="claude:search" content="A working rebuild of a church lobby TV loop. One tab plays the monthly mission focus video, a lime title card that pushes up to reveal photo-and-text slides inside a gently moving curved mask over animated topographic lines, filled from an editable content sheet with fixed type sizes, spacing rules, optional QR cards and legibility warnings. The other tab mimics an iPad of partner buttons that switches the TV. Looks like a video player above a spreadsheet.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +36,8 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .time{font:600 15px Figtree;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{font:600 13px Figtree;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
+.chips button.go{display:grid;place-items:center;padding:6px 12px}.chips button.go img{height:18px;width:auto;display:block}
+.up{display:grid;gap:6px;max-width:420px}.up b{font:700 15px Figtree;color:var(--ink)}.pbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--olive);border-radius:5px;transition:width .9s linear}
 .chips button.on{background:var(--lime);color:#283023;border-color:#b9bd4a}
 .note{color:var(--mute);font-size:14px;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -178,7 +180,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 </head><body>
 <div class="wrap">
 <header>
- <div><h1>Mission Center drafts</h1><p class="sub">Rebuilt from the December 2026 Mission Focus video, with fixed layout rules.</p></div>
+ <div><h1>Mission Center Editor</h1><p class="sub">Rebuilt from the December 2026 Mission Focus video, with fixed layout rules.</p></div>
  <div class="tabs" role="tablist">
   <button role="tab" id="t1" aria-selected="true">Right screen: Monthly loop</button>
   <button role="tab" id="t2" aria-selected="false">Left screen: iPad</button>
@@ -196,7 +198,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
  <div class="chips" id="chips"></div>
 
  <div class="sheetHead">
-  <div><h3>Content sheet</h3><p class="note" id="modeNote">Edit a cell and the loop updates. Click a photo to replace it.</p></div>
+  <div><h3 id="sheetTitle">Content</h3><p class="note" id="modeNote">Edit a cell and the loop updates. Click a photo to replace it.</p></div>
   <div class="meta">
    <label class="f">Month to edit<select id="mon"></select></label>
   </div>
@@ -426,7 +428,7 @@ function warnings(){const w=$('warn'),hard=P1.issues.filter(x=>!x.soft);
  w.innerHTML=(hard.length?'<b>Too much text to stay legible</b>':'<b style="color:var(--ink)">Heads up</b>')+'<ul>'+P1.issues.map(x=>'<li>'+esc(x.msg)+'</li>').join('')+'</ul>';
  document.querySelectorAll('.sec').forEach((el,i)=>{el.style.borderColor=hard.some(x=>x.i===i)?'var(--warn)':''})}
 function fmt(x){const m=Math.floor(x/60),s=(x%60);return m+':'+(s<10?'0':'')+s.toFixed(1)}
-function chips(){$('chips').innerHTML=['Title card',...data.s.map((s,i)=>'Focus '+(i+1))].map((l,j)=>'<button data-t="'+(j?P1.starts[j-1]+3:P1.durs[0]-1.4)+'">'+esc(l)+'</button>').join('')}
+function chips(){$('chips').innerHTML=['Title card',...data.s.map((s,i)=>'Focus '+(i+1))].map((l,j)=>'<button data-t="'+(j?P1.starts[j-1]+3:P1.durs[0]-1.4)+'"'+(j?'':' class="go" aria-label="Title card"')+'>'+(j?esc(l):'<img src="go.svg" alt="">')+'</button>').join('')}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){t=+b.dataset.t;P1.render(t)}});
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';$('play').classList.toggle('on',playing);last=performance.now()};
 $('scrub').addEventListener('input',e=>{t=+e.target.value;P1.render(t)});
@@ -519,7 +521,7 @@ function monthList(){
   return '<option value="'+k+'">'+label(k)+' · '+tag+(isDirty(k)?' · unsaved':'')+'</option>'}).join('');
  $('mon').value=editing}
 
-function openMonth(k){editing=k;liveLine();const d=draftFor(k);data=d.data;rebuild();sheet();status();
+function openMonth(k){editing=k;liveLine();$('sheetTitle').textContent=label(k)+' Content';const d=draftFor(k);data=d.data;rebuild();sheet();status();
  const prev=[...Object.keys(saved)].filter(x=>x<k).sort().pop()||(k!==NOW&&saved[NOW]?NOW:null);
  const e=$('empty');
  if(!saved[k]&&clean(data)===clean(blank(k))&&prev&&prev!==k){e.hidden=false;
@@ -627,18 +629,19 @@ $('golive').onclick=async()=>{if(busy)return;
  if(LIVE&&!TOKEN){connectBox(true);return}
  const iss=editing===NOW?P1.issues.filter(x=>!x.soft):[];
  if(iss.length){note('<span class="bad">Fix the text warnings first.</span> The TVs only get content that stays legible.');return}
- busy='Sending to the TVs…';status();
+ busy='Uploading…';status();
  try{const sha=await doSave(NOW,true);busy=false;status();if(sha)watchRender(sha)}
  catch(e){busy=false;status();note('<span class="bad">Couldn’t go live.</span> '+esc(e.message))}};
 
 async function watchRender(sha){
- const t0=Date.now();
+ const t0=Date.now(),EST=570;let done=false;  // a render plus publish usually takes about 9 minutes
+ note('<div class="up"><b>Uploading</b><div class="pbar"><i id="pbi"></i></div></div>');
+ const bar=()=>{if(done)return;const i=$('pbi');if(!i)return;const x=(Date.now()-t0)/1000/EST;i.style.width=(Math.min(.95,x<1?x:1-.05/(x))*100).toFixed(1)+'%';setTimeout(bar,1000)};bar();
  const step=async()=>{let run=null;try{const r=await gh('/actions/runs?head_sha='+sha+'&per_page=5');run=(r.workflow_runs||[]).find(x=>/render/i.test(x.name))}catch(e){}
-  const mins=Math.floor((Date.now()-t0)/60000);
-  if(run&&run.status==='completed'){
-   if(run.conclusion==='success'){liveInfo={key:NOW,label:label(NOW),when:when(new Date().toISOString())};liveLine();note($('glnote').innerHTML+' <span class="ok">Live now.</span> ProDisplay picks it up the next time the loop starts.')}
-   else note('<span class="bad">The render stopped.</span> The TVs keep the previous version. <a href="'+run.html_url+'" target="_blank" rel="noopener">See what happened</a>.');return}
-  note('<b>Rendering '+label(NOW)+' in 4K…</b> usually about 8 minutes ('+mins+' so far). You can keep editing or close this page; the TVs keep the current loop until it’s done.'+(run?' <a href="'+run.html_url+'" target="_blank" rel="noopener">Progress</a>':''));
+  if(run&&run.status==='completed'){done=true;
+   if(run.conclusion==='success'){const i=$('pbi');if(i)i.style.width='100%';liveInfo={key:NOW,label:label(NOW),when:when(new Date().toISOString())};
+    setTimeout(()=>{liveLine();note('<span class="ok">Live</span>')},1200)}
+   else note('<span class="bad">Upload failed.</span> <a href="'+run.html_url+'" target="_blank" rel="noopener">See why</a>');return}
   if(Date.now()-t0<30*60000)setTimeout(step,15000)};
  step()}
 
