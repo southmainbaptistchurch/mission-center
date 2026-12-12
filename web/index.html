@@ -43,6 +43,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .chips button.go.on .gl{background:#3e4938}
 .up{display:grid;gap:6px;max-width:420px}.up b{font:700 15px Figtree;color:var(--ink)}.pbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--olive);border-radius:5px;transition:width .9s linear}
 .set{display:grid;gap:14px;max-width:760px}.seth{margin:0;font:800 24px Figtree;letter-spacing:-.01em}.set .card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 18px;display:grid;gap:10px}.set h3{margin:0;font:700 18px Figtree}.set ul{margin:0;padding-left:20px;display:grid;gap:4px}.set a{color:inherit}
+.okline{margin:0;display:flex;gap:8px;align-items:center;font:700 16px Figtree;color:light-dark(#2e6b2e,#9ee09e)}
 .copyrow{display:flex;gap:8px}.copyrow input{flex:1;font:14px ui-monospace,Menlo,monospace}
 .chips button.on{background:var(--lime);color:#283023;border-color:#b9bd4a}
 .note{color:var(--mute);font-size:14px;margin:0}
@@ -253,12 +254,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
    <p class="note">Other links: <a href="https://southmainbaptistchurch.github.io/mission-center-loop/" target="_blank" rel="noopener">watch the live loop</a> · <a href="https://southmainbaptistchurch.github.io/mission-center-loop/loop.mp4" target="_blank" rel="noopener">download it as an MP4</a></p>
   </div>
   <div class="card">
-   <h3>This computer</h3>
+   <h3>GitHub access key</h3>
    <div id="conn"></div>
   </div>
   <div class="card">
    <h3>How publishing works</h3>
-   <ul class="note"><li><b>Save</b> stores a month without changing the TV.</li><li><b>Go Live</b> sends the current month to the TV. It takes about 9 minutes.</li><li>Saved future months go on the TV by themselves just after midnight on the 1st.</li><li>Brand fonts come from the church’s Adobe Fonts web project (ndq6oja). It needs Nexa Heavy, Extra Bold, Regular, Regular Italic and Nave Bold Italic.</li></ul>
+   <ul class="note"><li><b>Save</b> stores a month without changing the TV.</li><li><b>Go Live</b> sends the current month to the TV. It takes about 9 minutes.</li><li>Saved future months go on the TV by themselves just after midnight on the 1st.</li></ul>
   </div>
   </div>
   <div id="setInter" class="set" hidden>
@@ -573,7 +574,7 @@ function liveLine(){
  if(!LIVE){note('This is the design draft: <b>Save</b> keeps months in this browser. To send to the TVs, use the live editor at <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">'+EDITOR_URL.replace('https://','')+'</a>.');return}
  note((liveInfo?'On the TVs now: <b>'+esc(liveInfo.label)+'</b>'+(liveInfo.when?', sent '+liveInfo.when:'')+'. ':'')+
   (editing===NOW?'<b>Go Live</b> sends this month to the TVs.':'<b>'+label(editing)+'</b> goes on the TVs by itself just after midnight on '+nameOf(editing).m+' 1, once it\u2019s saved.')+
-  (TOKEN?'':' <button class="linkbtn" id="toSet">Connect this computer in Settings</button> to save and go live.'));
+  (TOKEN?'':' Add the <button class="linkbtn" id="toSet">GitHub access key in Settings</button> to save and go live.'));
  const ts=$('toSet');if(ts)ts.onclick=()=>tab(3)}
 
 /* ---------- storage: this browser (draft) ---------- */
@@ -677,12 +678,12 @@ async function watchRender(sha){
 /* connect this computer to the church's GitHub (live editor only) */
 function connectBox(show){const c=$('conn');
  if(!LIVE){c.innerHTML='<p class="note">This copy saves in this browser only. To publish to the TVs, use the <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">live editor</a>.</p>';return}
- if(TOKEN){c.innerHTML='<p class="note">Connected to the church\u2019s GitHub'+(who()?' as <b>'+esc(who())+'</b>':'')+'. Save and Go Live work on this computer.</p><div><button class="btn" id="disc">Disconnect this computer</button></div>';
+ if(TOKEN){c.innerHTML='<p class="okline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Connected'+(who()?' as '+esc(who()):'')+'</p><p class="note">Save and Go Live work in this browser.</p><div><button class="btn" id="disc">Disconnect</button></div>';
   $('disc').onclick=()=>{ls.set('mc_token',null);TOKEN=null;connectBox();liveLine()};return}
- c.innerHTML='<p class="note">Paste the access token for the church\u2019s GitHub to save and go live. You only do this once on each computer; it stays in this browser.</p>'+
-  '<div class="conn"><div class="row"><label class="f">Access token<input type="password" id="tok" autocomplete="off" spellcheck="false"></label><label class="f">Your name<input id="whoIn" value="'+esc(who())+'"></label><button class="btn save" id="connGo">Connect</button></div><span class="note" id="connMsg"></span></div>';
+ c.innerHTML='<p class="note">Paste the church\u2019s GitHub access key to save and go live. You only do this once in each browser.</p>'+
+  '<div class="conn"><div class="row"><label class="f">Access key<input type="password" id="tok" autocomplete="off" spellcheck="false"></label><label class="f">Your name<input id="whoIn" value="'+esc(who())+'"></label><button class="btn save" id="connGo">Connect</button></div><span class="note" id="connMsg"></span></div>';
  $('connGo').onclick=async()=>{const v=$('tok').value.trim();if(!v)return;TOKEN=v;$('connMsg').textContent='Checking\u2026';
-  try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('That token can\u2019t make changes to '+REPO+'.');
+  try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('That key can\u2019t make changes to '+REPO+'.');
    ls.set('mc_token',v);ls.set('mc_who',$('whoIn').value.trim());await loadAll()}
   catch(e){TOKEN=null;$('connMsg').textContent=e.message}};
  if(show)tab(3)}
