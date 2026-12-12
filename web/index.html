@@ -260,7 +260,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
   </div>
   <div class="card">
    <h3>How publishing works</h3>
-   <ul class="note"><li><b>Save</b> stores a month without changing the TV.</li><li><b>Go Live</b> sends the current month to the TV. It takes about 9 minutes.</li><li>Saved future months go on the TV by themselves just after midnight on the 1st.</li></ul>
+   <ul class="note"><li><b>Save</b> stores a month without changing the TV.</li><li><b>Go Live</b> sends the current month to the TV. It takes about 18 minutes.</li><li>Saved future months go on the TV by themselves just after midnight on the 1st.</li></ul>
   </div>
   </div>
   <div id="setInter" class="set" hidden>
@@ -665,7 +665,7 @@ $('golive').onclick=async()=>{if(busy)return;
  catch(e){busy=false;status();note('<span class="bad">Couldn’t go live.</span> '+esc(e.message))}};
 
 async function watchRender(sha){
- const t0=Date.now(),EST=570;let done=false;  // a render plus publish usually takes about 9 minutes
+ const t0=Date.now(),EST=1100;let done=false;  // a 4K 60fps render plus publish usually takes about 18 minutes
  note('<div class="up"><b>Uploading</b><div class="pbar"><i id="pbi"></i></div></div>');
  const bar=()=>{if(done)return;const i=$('pbi');if(!i)return;const x=(Date.now()-t0)/1000/EST;i.style.width=(Math.min(.95,x<1?x:1-.05/(x))*100).toFixed(1)+'%';setTimeout(bar,1000)};bar();
  const step=async()=>{let run=null;try{const r=await gh('/actions/runs?head_sha='+sha+'&per_page=5');run=(r.workflow_runs||[]).find(x=>/render/i.test(x.name))}catch(e){}
