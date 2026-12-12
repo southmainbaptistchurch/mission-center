@@ -15,6 +15,9 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f5ee,#191d16);--panel:light-dark(#ffffff,#232920);--ink:light-dark(#283023,#e6ecdc);--mute:light-dark(#5d6756,#a5b09b);--line:light-dark(#d9dfcf,#3a4334);--warn:light-dark(#b3261e,#ff8a80);--olive:#3e4938;--lime:#e9ec6b;--sage:#d0debb;--r:16px}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
+/* phones boost text inside wide blocks; the 1920px TV stage must lay out exactly as on the TV */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.stage,.stage *{-webkit-text-size-adjust:none;text-size-adjust:none}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
