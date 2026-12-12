@@ -269,9 +269,10 @@ function parsePath(d){const tok=d.match(/[MLCZ]|-?\d+\.?\d*/g);const cmds=[];let
   const n=c==='C'?3:1,p=[];for(let j=0;j<n;j++)p.push(+tok[i+1+2*j],+tok[i+2+2*j]);cmds.push({c,p});i+=1+2*n}
  return cmds}
 const MASK={r:parsePath(PATH.r),l:parsePath(PATH.l)};
-function wobble(cmds,u){let k=0;const w=2*Math.PI*u/5;
- return cmds.map(o=>{if(o.c==='Z')return 'Z';const q=[];for(let j=0;j<o.p.length;j+=2){const ph=k*0.21;k++;
-  q.push((o.p[j]+WOB*Math.sin(w+ph)).toFixed(1),(o.p[j+1]+WOB*.6*Math.cos(w+ph*1.3)).toFixed(1))}return o.c+' '+q.join(' ')}).join(' ')}
+/* breathing edge: one smooth displacement field over the frame, so every point and its curve handles move together (no kinks at joints) */
+function wobble(cmds,u){const w=2*Math.PI*u/5;
+ return cmds.map(o=>{if(o.c==='Z')return 'Z';const q=[];for(let j=0;j<o.p.length;j+=2){const x=o.p[j],y=o.p[j+1];
+  q.push((x+WOB*Math.sin(w+y*0.0045)).toFixed(1),(y+WOB*.6*Math.cos(w+y*0.0035+x*0.002)).toFixed(1))}return o.c+' '+q.join(' ')}).join(' ')}
 /* where the photo ends on each row, for text clearance (plus wobble) */
 const EDGE={};
 function edges(){const cv=document.createElement('canvas');cv.width=480;cv.height=270;const x=cv.getContext('2d');
@@ -520,7 +521,7 @@ function monthList(){
   return '<option value="'+k+'">'+label(k)+' · '+tag+(isDirty(k)?' · unsaved':'')+'</option>'}).join('');
  $('mon').value=editing}
 
-function openMonth(k){editing=k;const d=draftFor(k);data=d.data;$('histPop').hidden=true;rebuild();sheet();status();
+function openMonth(k){editing=k;liveLine();const d=draftFor(k);data=d.data;$('histPop').hidden=true;rebuild();sheet();status();
  const prev=[...Object.keys(saved)].filter(x=>x<k).sort().pop()||(k!==NOW&&saved[NOW]?NOW:null);
  const e=$('empty');
  if(!saved[k]&&clean(data)===clean(blank(k))&&prev&&prev!==k){e.hidden=false;
@@ -535,14 +536,14 @@ function status(){
  $('save').disabled=busy||!dirty;$('golive').disabled=busy;
  const st=$('sstat');st.className='sstat'+(dirty?' dirty':'');
  st.textContent=busy?busy:dirty?'Unsaved changes':saved[editing]?'Saved':'Not saved yet';
- $('golive').textContent='Go Live: '+label(NOW);
+ $('golive').textContent='Go Live';$('golive').hidden=editing!==NOW;
  monthList()}
 
 function note(html){$('glnote').innerHTML=html}
 function liveLine(){
  if(!LIVE){note('This is the design draft: <b>Save</b> keeps months in this browser. To send to the TVs, use the live editor at <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">'+EDITOR_URL.replace('https://','')+'</a>.');return}
  note((liveInfo?'On the TVs now: <b>'+esc(liveInfo.label)+'</b>'+(liveInfo.when?', sent '+liveInfo.when:'')+'. ':'')+
-  '<b>Go Live</b> sends '+label(NOW)+' only. Saved future months switch on by themselves just after midnight on the 1st.'+
+  (editing===NOW?'<b>Go Live</b> sends this month to the TVs.':'<b>'+label(editing)+'</b> goes on the TVs by itself just after midnight on '+nameOf(editing).m+' 1, once it\u2019s saved.')+
   (TOKEN?' <button class="linkbtn" id="disc">Disconnect this computer</button>':''));
  const dc=$('disc');if(dc)dc.onclick=()=>{ls.set('mc_token',null);TOKEN=null;connectBox();liveLine()}}
 
