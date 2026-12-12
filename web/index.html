@@ -12,7 +12,7 @@
    COLOUR the Missions brand: dark green #3e4938, light green #d0debb, lime #e9ec6b
    TYPE stand-ins for Nexa (Outfit) and Nave (DM Serif Display italic); chrome in Figtree
    LAYOUT TV full width with transport, then the sheet; phone stacks */
-:root{color-scheme:dark;--bg:light-dark(#f3f5ee,#191d16);--panel:light-dark(#ffffff,#232920);--ink:light-dark(#283023,#e6ecdc);--mute:light-dark(#5d6756,#a5b09b);--line:light-dark(#d9dfcf,#3a4334);--warn:light-dark(#b3261e,#ff8a80);--olive:#3e4938;--lime:#e9ec6b;--sage:#d0debb;--r:16px}
+:root{color-scheme:dark!important;--bg:#191d16;--panel:#232920;--ink:#e6ecdc;--mute:#a5b09b;--line:#3a4334;--warn:#ff8a80;--olive:#3e4938;--lime:#e9ec6b;--sage:#d0debb;--r:16px}
 :root[data-theme=light]{color-scheme:dark}
 :root[data-theme=dark]{color-scheme:dark}
 /* phones boost text inside wide blocks; the 1920px TV stage must lay out exactly as on the TV */
@@ -20,6 +20,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .stage,.stage *{-webkit-text-size-adjust:none;text-size-adjust:none}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html,body{background:#191d16!important;color-scheme:dark!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-block:24px 56px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 header{display:grid;gap:14px;margin-bottom:18px}
@@ -46,7 +47,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .chips button.go.on .gl{background:#3e4938}
 .up{display:grid;gap:6px;max-width:420px}.up b{font:700 15px Figtree;color:var(--ink)}.pbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--olive);border-radius:5px;transition:width .9s linear}
 .set{display:grid;gap:14px;max-width:760px}.seth{margin:0;font:800 24px Figtree;letter-spacing:-.01em}.set .card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 18px;display:grid;gap:10px}.set h3{margin:0;font:700 18px Figtree}.set ul{margin:0;padding-left:20px;display:grid;gap:4px}.set a{color:inherit}
-.okline{margin:0;display:flex;gap:8px;align-items:center;font:700 16px Figtree;color:light-dark(#2e6b2e,#9ee09e)}
+.okline{margin:0;display:flex;gap:8px;align-items:center;font:700 16px Figtree;color:#9ee09e}
 .copyrow{display:flex;gap:8px}.copyrow input{flex:1;font:14px ui-monospace,Menlo,monospace}
 .chips button.on{background:var(--lime);color:#283023;border-color:#b9bd4a}
 .note{color:var(--mute);font-size:14px;margin:0}
@@ -102,7 +103,7 @@ label.f{display:grid;gap:4px;font:600 13px Figtree;color:var(--mute)}
 div.f{font:600 13px Figtree;color:var(--mute);margin-bottom:4px}
 input,textarea,select{font:16px Figtree,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
 textarea{resize:vertical;min-height:130px;line-height:1.4}
-.warn{border:2px solid var(--warn);background:light-dark(#fdecea,#3a1f1c);border-radius:12px;padding:12px 16px;margin:0 0 12px;font-weight:500}
+.warn{border:2px solid var(--warn);background:#3a1f1c;border-radius:12px;padding:12px 16px;margin:0 0 12px;font-weight:500}
 .warn b{color:var(--warn)}.warn ul{margin:6px 0 0;padding-left:20px}
 .secs{display:grid;gap:12px}
 .sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1fr);gap:12px 16px}
@@ -170,7 +171,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 .mbtn:hover{border-color:var(--mute)}
 .mlist{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:100%;min-width:290px;max-height:min(460px,70vh);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
 .mlist button{border:0;background:none;border-radius:8px;padding:9px 10px;min-height:44px}
-.mlist button:hover,.mlist button:focus-visible{background:light-dark(#eef2e6,#2c3328);outline:none}
+.mlist button:hover,.mlist button:focus-visible{background:#2c3328;outline:none}
 .mlist button.on{background:var(--olive);color:#f3f5ee}
 .mname{flex:1}
 .mst{font:500 13px Figtree;color:var(--mute)}
@@ -186,14 +187,14 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 .bar .grow{flex:1}
 .bar .btn:disabled{opacity:.45;cursor:default}
 .sstat{font:600 14px Figtree;color:var(--mute)}
-.sstat.dirty{color:light-dark(#8a5a00,#ffcf66)}
+.sstat.dirty{color:#ffcf66}
 .btn.live{background:var(--lime);border-color:#c9cc4f;color:#2c3427}
 .btn.live:hover{border-color:var(--olive)}
 .btn.save{background:var(--olive);color:#f3f5ee;border-color:var(--olive)}
 .glnote{font-size:14px;color:var(--mute);margin:0 0 12px;min-height:1px}
 .glnote b{color:var(--ink)}
 .glnote a{color:inherit}
-.glnote .ok{color:light-dark(#2e6b2e,#9ee09e);font-weight:700}
+.glnote .ok{color:#9ee09e;font-weight:700}
 .glnote .bad{color:var(--warn);font-weight:700}
 .linkbtn{font:600 14px Figtree;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer}
 .pop{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 16px;margin:0 0 12px}
