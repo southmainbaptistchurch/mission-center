@@ -369,7 +369,8 @@ Player.prototype.sectionHTML=function(s,i,m,y){
   const v=typeof src==='object'?src:{url:src,v:/\.(mp4|mov|webm)$/i.test(src)};
   return v.v?'<video src="'+esc(mu(v.url))+'" muted loop playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'" alt="">';
  }).join('');
- const qr=s.qr?'<div class="qr"><div class="t"><i>'+esc(s.qa||'Scan to')+'</i><b>'+esc(s.qb||'GIVE')+'</b></div><div class="code" data-u="'+esc(s.u||'https://www.southmain.church')+'"></div></div>':'';
+ const qa=String(s.qa||'Scan to').trim().toLowerCase(),qtop=qa.charAt(0).toUpperCase()+qa.slice(1),qbot=String(s.qb||'GIVE').trim().toUpperCase(); // QR lines: "Scan to" / "GIVE"
+ const qr=s.qr?'<div class="qr"><div class="t"><i>'+esc(qtop)+'</i><b>'+esc(qbot)+'</b></div><div class="code" data-u="'+esc(s.u||'https://www.southmain.church')+'"></div></div>':'';
  const br=x=>esc(x);
  const hd=(s.k?'<span class="k">'+esc(s.k)+'</span>':'')+br(s.h)+(s.h2?'<br><span class="lt">'+br(s.h2)+'</span>':'');
  const parts=String(s.p||'').split(/\n\s*\n/);
