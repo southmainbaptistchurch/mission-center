@@ -325,10 +325,23 @@ function edges(){const cv=document.createElement('canvas');cv.width=480;cv.heigh
    else{for(let X=0;X<480;X++)if(a[(y*480+X)*4+3]>0){v=X*4;break}}
    e.push(v)}
   EDGE[side]=e}}
-edges();
+edges();window.__edge=EDGE;
 function photoEdge(side,y0,y1){const e=EDGE[side];let v=side==='l'?0:1920;
  for(let y=Math.max(0,Math.floor(y0/4));y<=Math.min(269,Math.ceil(y1/4));y++)v=side==='l'?Math.max(v,e[y]):Math.min(v,e[y]);
  return side==='l'?v+WOB:v-WOB}
+
+/* the part of the screen each photo side can show, with room for the edge wobble and the slow drift */
+function photoRegion(ps){const e=EDGE[ps];return ps==='l'?[-40,Math.max(...e)+WOB+40]:[Math.min(...e)-WOB-40,1960]}
+/* a photo keeps the framing it had on the side it was placed on (m.f). On the other side, the part that was
+   visible is moved, and enlarged only if needed, to fill the new side. */
+function mediaBox(m,ps){const f=m&&typeof m==='object'&&m.f;if(!f||f===ps)return '';
+ const F=photoRegion(f),R=photoRegion(ps),F0=Math.max(0,F[0]),F1=Math.min(1920,F[1]);
+ const k=Math.max(1,(R[1]-R[0])/(F1-F0)),left=R[0]-F0*k;
+ return 'left:'+left.toFixed(0)+'px;top:'+((1080-1080*k)/2).toFixed(0)+'px;width:'+(1920*k).toFixed(0)+'px;height:'+(1080*k).toFixed(0)+'px'}
+const photoSide=i=>i%2?'r':'l';
+/* remember each photo's framing side before Focuses move */
+function stampSides(){data.s.forEach((s,i)=>{s.media=(s.media||[]).map(m=>{if(!m)return m;if(typeof m==='object')return m.f?m:Object.assign({},m,{f:photoSide(i)});
+ return {url:m,v:/\.(mp4|mov|m4v|webm)$/i.test(m),f:photoSide(i)}})})}
 
 /* topo lines: each draws in, holds, draws out on its own clock */
 const TOPO_SVG=(()=>{const g=[];const sw={k:2.6,t:1.2,d:1.2,g:1.2};
@@ -363,11 +376,12 @@ Player.prototype.titleHTML=function(m,y,right){
   '<div class="grp"><div class="bb"><i>'+esc(m)+'</i><b>'+esc(y)+'</b></div><div class="mf">'+esc(right||'MISSION\nFOCUS')+'</div></div></div>';
 };
 Player.prototype.sectionHTML=function(s,i,m,y){
- const side=i%2?'l':'r';
+ const side=i%2?'l':'r',ps=side==='r'?'l':'r';
  const media=(s.media&&s.media.some(Boolean)?s.media.filter(Boolean):[null]).map((src,j)=>{
   if(!src) return '<div class="ph0"></div>';
   const v=typeof src==='object'?src:{url:src,v:/\.(mp4|mov|webm)$/i.test(src)};
-  return v.v?'<video src="'+esc(mu(v.url))+'" muted loop playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'" alt="">';
+  const bb=mediaBox(src,ps),bx=bb?' style="'+bb+'"':'';
+  return v.v?'<video src="'+esc(mu(v.url))+'"'+bx+' muted loop playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'"'+bx+' alt="">';
  }).join('');
  const qa=String(s.qa||'Scan to').trim().toLowerCase(),qtop=qa.charAt(0).toUpperCase()+qa.slice(1),qbot=String(s.qb||'GIVE').trim().toUpperCase(); // QR lines: "Scan to" / "GIVE"
  const qr=s.qr?'<div class="qr"><div class="t"><i>'+esc(qtop)+'</i><b>'+esc(qbot)+'</b></div><div class="code" data-u="'+esc(s.u||'https://www.southmain.church')+'"></div></div>':'';
@@ -556,11 +570,11 @@ $('secs').addEventListener('mousedown',e=>{const f=e.target.closest('.fmt');if(!
 $('secs').addEventListener('click',e=>{if(e.target.closest('.fmt'))return;
  const mv=e.target.closest('[data-mv]'),dl=e.target.closest('[data-del]');
  if(mv||dl){const i=+e.target.closest('.sec').dataset.i;
-  if(dl)data.s.splice(i,1);else{const j=i+(+mv.dataset.mv);if(j<0||j>=data.s.length)return;[data.s[i],data.s[j]]=[data.s[j],data.s[i]]}
+  stampSides();if(dl)data.s.splice(i,1);else{const j=i+(+mv.dataset.mv);if(j<0||j>=data.s.length)return;[data.s[i],data.s[j]]=[data.s[j],data.s[i]]}
   snap(true);rebuild();sheet();if(mv)jump(i+(+mv.dataset.mv));return}const r=e.target.closest('[data-rm]');if(r){e.preventDefault();const i=+r.closest('.sec').dataset.i;data.s[i].media.splice(+r.dataset.rm,1);snap(true);rebuild();sheet();jump(i);return}
  const b=e.target.closest('[data-qr]');if(!b)return;const i=+b.closest('.sec').dataset.i;data.s[i].qr=b.dataset.qr==='1';snap(true);rebuild();sheet();jump(i)});
 $('secs').addEventListener('change',e=>{const j=e.target.dataset.m;if(j==null)return;const i=+e.target.closest('.sec').dataset.i,f=e.target.files[0];if(!f)return;
- {const url=URL.createObjectURL(f);FILES.set(url,f);data.s[i].media[+j]={url,v:f.type.startsWith('video')}}snap(true);rebuild();sheet();const D=P1.durs[i],M=data.s[i].media.length;t=P1.starts[i]+(+j?(+j)*(D-.5)/M+.6:1.8);P1.render(t)});
+ {const url=URL.createObjectURL(f);FILES.set(url,f);data.s[i].media[+j]={url,v:f.type.startsWith('video'),f:photoSide(i)}}snap(true);rebuild();sheet();const D=P1.durs[i],M=data.s[i].media.length;t=P1.starts[i]+(+j?(+j)*(D-.5)/M+.6:1.8);P1.render(t)});
 /* ---------- months, undo, save, versions, Go Live ---------- */
 const FILES=new Map();            // blob: url -> File picked this session
 const UPLOADED=new Map();         // blob: url -> 'media/…' once uploaded
@@ -683,10 +697,10 @@ async function withUploads(d,k,files){
    path='media/'+k+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+ext;
    if(LIVE)files.push({path:'web/'+path,b64:await fileB64(f)});UPLOADED.set(url,path);LOCAL.set(path,url);if(MINFO.has(url))MINFO.set(path,MINFO.get(url))}
   if(!LIVE)continue; // the draft keeps the session link
-  s.media[j]=typeof m==='object'&&m.v?{url:path,v:true}:path}
+  s.media[j]=typeof m==='object'?Object.assign({},m,{url:path}):path}
  return c}
 function swapUploads(){ // after a save, point the open drafts at the uploaded files
- Object.values(drafts).forEach(d=>{d.data.s.forEach(s=>s.media.forEach((m,j)=>{const url=m&&(typeof m==='object'?m.url:m);const p=url&&UPLOADED.get(url);if(p&&LIVE)s.media[j]=typeof m==='object'&&m.v?{url:p,v:true}:p}));d.last=JSON.stringify(d.data)});data=drafts[editing].data}
+ Object.values(drafts).forEach(d=>{d.data.s.forEach(s=>s.media.forEach((m,j)=>{const url=m&&(typeof m==='object'?m.url:m);const p=url&&UPLOADED.get(url);if(p&&LIVE)s.media[j]=typeof m==='object'?Object.assign({},m,{url:p}):p}));d.last=JSON.stringify(d.data)});data=drafts[editing].data}
 
 const who=()=>ls.get('mc_who')||'';
 async function doSave(k,goLive){
