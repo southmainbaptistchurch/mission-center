@@ -383,7 +383,7 @@ function rough(len,th,seed,taper,col,vert){let a=seed*9301+49297;const r=()=>(a=
  const id='m'+seed+'_'+Math.round(len);let dots='';
  for(let j=0;j<len/9;j++){const x=r()*len,y=(r()-.5)*th*.9,rad=.3+r()*.55;dots+='<ellipse cx="'+(vert?y:x).toFixed(1)+'" cy="'+(vert?x:y).toFixed(1)+'" rx="'+(vert?rad*.8:rad*1.6).toFixed(2)+'" ry="'+(vert?rad*1.6:rad*.8).toFixed(2)+'"/>'}
  return '<defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="-20" y="-20" width="'+(len+40)+'" height="'+(len+40)+'"><rect x="-20" y="-20" width="'+(len+40)+'" height="'+(len+40)+'" fill="#fff"/><g fill="#000">'+dots+'</g></mask></defs><path d="'+d+'" fill="'+col+'" mask="url(#'+id+')"/><path d="'+d+'" fill="'+col+'" opacity=".35" transform="translate('+(vert?'.5 0':'0 .5')+')"/>'}
-function fit(scr,st){const ro=new ResizeObserver(()=>{st.style.transform='scale('+scr.clientWidth/1920+')'});ro.observe(scr)}
+function fit(scr,st){const ro=new ResizeObserver(()=>{st.style.transform='scale('+(scr.clientWidth+1.5)/1920+')'});ro.observe(scr)} // overfill by a hair so no sub-pixel edge shows
 
 /* ---------- Player ---------- */
 function Player(stage){this.stage=stage}
