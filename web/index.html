@@ -21,8 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 .wrap{max-width:1240px;margin:0 auto;padding-block:24px 56px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 header{display:grid;gap:14px;margin-bottom:18px}
 .nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.setbtn{display:inline-flex;gap:8px;align-items:center}
-.setbtn[aria-pressed=true]{background:var(--olive);color:#f3f5ee;border-color:var(--olive)}
+.setbtn span{display:inline-flex;gap:8px;align-items:center}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
 .sub{margin:6px 0 0;color:var(--mute)}
 .tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
@@ -193,7 +192,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
    <button role="tab" id="t2" aria-selected="false">Interactive Display</button>
    <button role="tab" id="t1" aria-selected="true">Focus Display</button>
   </div>
-  <button class="btn setbtn" id="t3" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  <button class="btn setbtn" id="t3"><span class="lbSet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</span><span class="lbBack" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</span></button>
  </nav>
 </header>
 
@@ -754,7 +753,7 @@ function tick2(now){if(pState.i>=0&&!$('v2').hidden){const e=(now-pState.t0)/100
   P2.render(u);if(pState.i>=0){$('meter').style.width=Math.min(100,e/20*100)+'%';$('stxt').textContent='Showing '+partners[pState.i].n.replace(/\s*\/\s*/g,' ')+(e<20?', back in '+Math.ceil(20-e)+'s':'')}}
  requestAnimationFrame(tick2)}
 
-let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);$('t3').setAttribute('aria-pressed',n===3);$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2&&pState.i<0)P2.render(0)}
+let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('#t3 .lbBack').hidden=n!==3;$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2&&pState.i<0)P2.render(0)}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab($('v3').hidden?3:screen);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const inp=$(b.dataset.copy);
  try{await navigator.clipboard.writeText(inp.value)}catch(err){inp.select();try{document.execCommand('copy')}catch(e2){}}
