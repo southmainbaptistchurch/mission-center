@@ -1,63 +1,63 @@
 {
-  "m": "December",
-  "y": "2026",
-  "s": [
-    {
-      "k": "",
-      "h": "Give One: Support a Missionary",
-      "p": "Our church goal is to fund one Southern Baptist International Missionary for one year which is approximately $60,000. We are challenging every family to prayerfully **GIVE ONE**.\n\n*One Month: $5,000 | One Week: $1,200\nOne Day: $168 | One Hour: $29*",
-      "qr": false,
-      "qa": "Scan to",
-      "qb": "GIVE",
-      "u": "https://www.southmain.church",
-      "media": [
-        "media/p0_0.jpg",
-        "media/p0_1.jpg",
-        "media/p0_2.jpg"
-      ]
-    },
-    {
-      "k": "",
-      "h": "Who is Lottie Moon?",
-      "p": "Well over 100 years ago, a single missionary named Lottie Moon, while serving in China, began writing letters urging the American church to send and support more workers to go there. After her death on the field, her challenge was heeded in the formalization of an offering in her name. Lottie's plea for churches to work together in sending and sustaining missionaries still holds true today.",
-      "qr": false,
-      "qa": "Scan to",
-      "qb": "GIVE",
-      "u": "https://www.southmain.church",
-      "media": [
-        "media/p16_0.jpg",
-        "media/p16_1.jpg",
-        "media/p16_2.jpg"
-      ]
-    },
-    {
-      "k": "Dec. 6-13",
-      "h": "Week of Prayer",
-      "p": "Each day of the Week of Prayer, meet one of your IMB missionaries and learn how to pray for their ministry. Grab a Prayer Guide below.",
-      "qr": true,
-      "qa": "Learn",
-      "qb": "MORE",
-      "u": "https://www.imb.org",
-      "media": [
-        "media/p32_0.jpg",
-        "media/p32_1.jpg",
-        "media/p32_2.jpg"
-      ]
-    },
-    {
-      "k": "",
-      "h": "How to give to the LMCO",
-      "p": "Use a giving envelope below, or scan the QR code and choose “Lottie Moon Christmas Offering” in the Fund menu.",
-      "qr": true,
-      "qa": "Scan to",
-      "qb": "GIVE",
-      "u": "https://www.southmain.church",
-      "media": [
-        "media/p48_0.jpg",
-        "media/p48_1.jpg",
-        "media/p48_2.jpg"
-      ]
-    }
-  ],
-  "fontKit": "https://use.typekit.net/ndq6oja.css"
+ "m": "December",
+ "y": "2026",
+ "s": [
+  {
+   "k": "",
+   "h": "Give One: Support a Missionary",
+   "p": "Our church goal is to fund one Southern Baptist International Missionary for one year which is approximately $60,000. We are challenging every family to prayerfully **GIVE ONE**.\n\n*One Month: $5,000 | One Week: $1,200\nOne Day: $168 | One Hour: $29*",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": [
+    "media/p0_0.jpg",
+    "media/p0_1.jpg",
+    "media/p0_2.jpg"
+   ]
+  },
+  {
+   "k": "",
+   "h": "Who is Lottie Moon?",
+   "p": "Well over 100 years ago, a single missionary named Lottie Moon, while serving in China, began writing letters urging the American church to send and support more workers to go there. After her death on the field, her challenge was heeded in the formalization of an offering in her name. Lottie's plea for churches to work together in sending and sustaining missionaries still holds true today.",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": [
+    "media/p16_0.jpg",
+    "media/p16_1.jpg",
+    "media/p16_2.jpg"
+   ]
+  },
+  {
+   "k": "",
+   "h": "Week of Prayer",
+   "p": "Each day of the Week of Prayer, meet one of your IMB missionaries and learn how to pray for their ministry. Grab a Prayer Guide below.",
+   "qr": true,
+   "qa": "Learn",
+   "qb": "MORE",
+   "u": "https://www.imb.org",
+   "media": [
+    "media/p32_0.jpg",
+    "media/p32_1.jpg",
+    "media/p32_2.jpg"
+   ]
+  },
+  {
+   "k": "",
+   "h": "How to give to the LMCO",
+   "p": "Use a giving envelope below, or scan the QR code and choose “Lottie Moon Christmas Offering” in the Fund menu.",
+   "qr": true,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": [
+    "media/p48_0.jpg",
+    "media/p48_1.jpg",
+    "media/p48_2.jpg"
+   ]
+  }
+ ],
+ "fontKit": "https://use.typekit.net/ndq6oja.css"
 }
