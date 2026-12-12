@@ -55,7 +55,7 @@ fs.mkdirSync(path.join(OUT, 'hls'), { recursive: true });
 
 // one encode, tee'd to an HLS playlist and an MP4
 const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-  '-c:v', 'libx264', '-preset', process.env.PRESET || 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+  '-c:v', 'libx264', '-preset', process.env.PRESET || 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level:v', '5.2', '-maxrate', '40M', '-bufsize', '80M',
   '-g', String(FPS * 2), '-keyint_min', String(FPS * 2), '-sc_threshold', '0', '-movflags', '+faststart',
   '-f', 'tee', '-map', '0:v',
   `[f=hls:hls_time=4:hls_playlist_type=vod:hls_segment_filename=${OUT}/hls/seg_%03d.ts]${OUT}/hls/index.m3u8|[f=mp4:movflags=+faststart]${OUT}/loop.mp4`],

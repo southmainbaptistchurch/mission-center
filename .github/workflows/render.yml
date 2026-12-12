@@ -84,7 +84,7 @@ jobs:
           REQUIRE_REAL_FONTS: '1'
           PRESET: medium
         # Google Chrome (preinstalled on the runner) decodes H.264 video clips; plain Chromium does not.
-        run: node scripts/render.mjs --scale 2 --fps 30 --out site --channel chrome
+        run: node scripts/render.mjs --scale 2 --fps 60 --out site --channel chrome
       - name: Add the editor to the site
         run: |
           mkdir -p site/editor
