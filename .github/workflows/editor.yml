@@ -26,10 +26,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=$(gh run list -R "$GITHUB_REPOSITORY" -w render.yml --status success -L 1 --json databaseId -q '.[0].databaseId')
-          if [ -z "$run" ]; then echo "No finished render yet. Run 'Render Mission Center loop' once."; exit 1; fi
-          echo "Using the video from render run $run"
-          gh run download "$run" -R "$GITHUB_REPOSITORY" -n video -D site
+          # newest finished render that kept its video
+          for run in $(gh run list -R "$GITHUB_REPOSITORY" -w render.yml --status success -L 15 --json databaseId -q '.[].databaseId'); do
+            if gh run download "$run" -R "$GITHUB_REPOSITORY" -n video -D site 2>/dev/null; then echo "Using the video from render run $run"; break; fi
+          done
+          if [ ! -f site/hls/index.m3u8 ]; then echo "No saved video yet. Run 'Render Mission Center loop' once."; exit 1; fi
           test -f site/hls/index.m3u8
       - name: Add the editor
         run: |
