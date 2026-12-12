@@ -98,7 +98,7 @@ jobs:
           # use the newest editor on main, even if it changed while this render ran
           git fetch -q origin main
           mkdir -p site/editor
-          for f in index.html wordmark.svg go.svg sm-logo.svg worldmap.svg; do git show origin/main:web/$f > site/editor/$f; done
+          for f in index.html wordmark.svg go.svg sm-logo.svg worldmap.svg pin.svg; do git show origin/main:web/$f > site/editor/$f; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

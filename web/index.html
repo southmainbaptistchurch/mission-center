@@ -65,10 +65,11 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .mz{transform-origin:0 0}.sea{background:#a9bd8f;opacity:0}.wmap{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .pins{pointer-events:none}
 .pin{position:absolute;left:0;top:0;width:0;height:0}
-.pin::before{content:"";position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:9px;background:#e9ec6b;border:5px solid #3e4938;box-sizing:border-box;transform:rotate(45deg)}
-.pin::after{content:"";position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:9px;border:4px solid #e9ec6b;box-sizing:border-box;transform:rotate(45deg);animation:pinpulse 2.6s ease-out infinite}
-.pin.on::before{transform:rotate(45deg) scale(1.5)}
-@keyframes pinpulse{0%{opacity:.9;transform:rotate(45deg) scale(1)}100%{opacity:0;transform:rotate(45deg) scale(2.8)}}
+.pin img{position:absolute;left:-32px;top:-78px;width:64px;height:78px;transform-origin:32px 78px;transition:transform .4s}
+.pin::before{content:"";position:absolute;left:-22px;top:-8px;width:44px;height:16px;border-radius:50%;background:#e9ec6b;opacity:.0;animation:pinpulse 2.6s ease-out infinite}
+.pin.on img{transform:scale(1.3)}
+@keyframes pinpulse{0%{opacity:.55;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
+.plab{position:absolute;left:0;top:0;white-space:nowrap;background:var(--lime);color:var(--olive);border:3px solid var(--olive);border-radius:10px;padding:6px 13px 5px;font:800 26px/1 Outfit;letter-spacing:.04em;text-transform:uppercase}
 .mwm{position:absolute;left:799px;top:57px;width:322px;height:85px}
 .prompt{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);background:var(--olive);border-radius:var(--r);padding:26px 44px 30px;text-align:center;white-space:nowrap;line-height:1}
 .prompt i{display:block;font:italic 400 46px/1 'DM Serif Display',serif;letter-spacing:.032em;color:var(--lime);margin-bottom:10px}
@@ -83,13 +84,12 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .pmz{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;--inv:1}
 .pmz.glide{transition:transform .6s cubic-bezier(.4,0,.2,1)}
 .pwm{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none}
-.ppin{position:absolute;width:0;height:0;border:0;padding:0;background:none;cursor:pointer}
-.ppin i{position:absolute;left:-15px;top:-15px;width:30px;height:30px;transform:scale(var(--inv));transform-origin:15px 15px}
-.ppin i::before{content:"";position:absolute;inset:0;border-radius:8px;background:#e9ec6b;border:4px solid #3e4938;transform:rotate(45deg)}
-.ppin.on i::before{background:#fff}
-.ppin::before{content:"";position:absolute;left:-26px;top:-26px;width:52px;height:52px;transform:scale(var(--inv))}
-.ppin span{position:absolute;left:0;top:0;transform:translate(-50%,24px) scale(var(--inv));transform-origin:50% -24px;display:none;white-space:nowrap;font:800 15px Figtree;color:#3e4938;background:#e9ec6bee;border-radius:6px;padding:2px 7px}
-.pmz.labels .ppin span{display:block}
+.ppins{position:absolute;inset:0;pointer-events:none}
+.ppin{position:absolute;width:0;height:0;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto}
+.ppin img{position:absolute;left:-15px;top:-37px;width:30px;height:37px;transform-origin:15px 37px;transition:transform .3s;pointer-events:none}
+.ppin::before{content:"";position:absolute;left:-22px;top:-44px;width:44px;height:50px}
+.ppin.on img{transform:scale(1.35)}
+.pplab{position:absolute;left:0;top:0;white-space:nowrap;font:800 13px/1 Figtree;color:#3e4938;background:#e9ec6b;border:2px solid #3e4938;border-radius:6px;padding:3px 6px;text-transform:uppercase;letter-spacing:.03em;pointer-events:none}
 .ptop{position:absolute;left:14px;top:14px;background:#3e4938ee;color:#d0debb;border-radius:12px;padding:10px 14px;display:grid;gap:2px;pointer-events:none}
 .ptop b{font:800 17px Figtree;text-transform:uppercase;letter-spacing:.04em}.ptop span{font:500 13px Figtree;color:#e9ec6b}
 .pzoom{position:absolute;right:14px;top:14px;display:grid;gap:6px}
@@ -308,7 +308,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 
  <div class="padwrap">
   <div class="ipad2"><div class="pad2">
-   <div class="pview" id="pview"><div class="pmz" id="pmz"><img class="pwm" src="worldmap.svg" alt="" draggable="false"><div class="ppins" id="ppins"></div></div></div>
+   <div class="pview" id="pview"><div class="pmz" id="pmz"><img class="pwm" src="worldmap.svg" alt="" draggable="false"></div><div class="ppins" id="ppins"></div></div>
    <div class="ptop"><b>Our Mission Partners</b><span>Tap a pin to learn more</span></div>
    <div class="pzoom"><button id="pzi" aria-label="Zoom in">+</button><button id="pzo" aria-label="Zoom out">−</button></div>
    <div class="pnow" id="pnow" hidden></div>
@@ -885,7 +885,7 @@ async function realFonts(kit){
   '.rf .qr .t i{'+it+'font-size:53px}.rf .qr .t b{'+HV+'font-size:56.7px;letter-spacing:0}'+
   '.rf .tc .bb i{'+it+'font-size:120px}.rf .tc .bb b{'+HV+'font-size:129px;letter-spacing:.04em}'+
   '.rf .tc .mf{'+HV+'font-size:153px;letter-spacing:0}'+
-  '.rf .prompt i{'+it+'font-size:44px}.rf .prompt b{'+HV+'font-size:58px;letter-spacing:0}';
+  '.rf .prompt i{'+it+'font-size:44px}.rf .prompt b{'+HV+'font-size:58px;letter-spacing:0}.rf .plab{'+HV+'font-size:26px;letter-spacing:.02em}';
  document.head.appendChild(css);document.documentElement.classList.add('rf');
  return nexa+' + '+nave}
 
@@ -900,6 +900,20 @@ function unproj(X,Y){const x=(X-PJ.tx)/PJ.k,y=(PJ.ty-Y)/PJ.k;let p=y;
  const lng=x/neX(p*p)*180/Math.PI,lat=p*180/Math.PI;return [Math.max(-180,Math.min(180,lng)),Math.max(-85,Math.min(85,lat))]}
 
 const PLIM={h:34,m1:11,m2:8};
+/* pins: list of [x,y] tip positions; pw/ph: pin size; labels: elements to place; blocks: extra rectangles to keep clear */
+function placeLabels(pts,pw,ph,labels,W,H,blocks,gap){const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+ const pinR=pts.map(([x,y])=>({x:x-pw/2,y:y-ph,w:pw,h:ph})),taken=[...blocks];
+ // place names for pins with the most room first
+ const order=pts.map((_,i)=>i).sort((a,b)=>{const crowd=i=>pts.reduce((n,q,j)=>n+(j!==i&&Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1])<pw*4?1:0),0);return crowd(a)-crowd(b)});
+ const out=pts.map(()=>null);
+ order.forEach(i=>{const el=labels[i];if(!el)return;const w=el.offsetWidth,h=el.offsetHeight,[x,y]=pts[i];if(!w)return;
+  const cy=y-ph*.62-h/2;
+  const cands=[{x:x+pw/2+gap,y:cy},{x:x-pw/2-gap-w,y:cy},{x:x-w/2,y:y+gap},{x:x-w/2,y:y-ph-gap-h}];
+  for(const c of cands){const r={x:c.x,y:c.y,w,h};
+   if(r.x<4||r.y<4||r.x+w>W-4||r.y+h>H-4)continue;
+   if(pinR.some((q,j)=>hit(r,q)))continue;if(taken.some(q=>hit(r,q)))continue;
+   taken.push(r);out[i]=r;break}});
+ labels.forEach((el,i)=>{if(!el)return;const r=out[i];el.style.visibility=r?'visible':'hidden';if(r){el.style.left=r.x+'px';el.style.top=r.y+'px'}});return out}
 const PDURS=[20,30,45,60];
 const newPartner=()=>({h:'',m1:'',m2:'',lat:20,lng:0,p:'',media:[],qr:false,qa:'Learn',qb:'MORE',u:'https://www.southmain.church',dur:30});
 const SAMPLE_PARTNERS=[
@@ -928,9 +942,13 @@ MapPlayer.prototype.build=function(){const st=this.stage;
  this.topo2=[...st.querySelectorAll('.tpanel path[data-i]')];
  this.mz=st.querySelector('.mz');this.sea=st.querySelector('.sea');this.pinL=st.querySelector('.pins');this.prompt=st.querySelector('.prompt');this.mwm=st.querySelector('.mwm');
  this.panel=st.querySelector('.tpanel');this.slot=st.querySelector('.slot');
- this.pins();if(this.sel>=0&&this.mode==='in')this.section()};
+ this.pins();if(this.sel>=0&&this.mode==='in')this.section();
+ (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>this.labelLayout())};
 MapPlayer.prototype.pins=function(){this.P=pdata.partners.map(p=>proj(+p.lng||0,+p.lat||0));
- this.pinL.innerHTML=pdata.partners.map((p,i)=>'<i class="pin" data-i="'+i+'"></i>').join('');this.pinEls=[...this.pinL.children]};
+ this.pinL.innerHTML=pdata.partners.map((p,i)=>'<i class="pin" data-i="'+i+'"><img src="pin.svg" alt=""></i>').join('')+pdata.partners.map((p,i)=>'<span class="plab">'+esc(p.h||'')+'</span>').join('');
+ this.pinEls=[...this.pinL.querySelectorAll('.pin')];this.labEls=[...this.pinL.querySelectorAll('.plab')];this.labelLayout()};
+MapPlayer.prototype.labelLayout=function(){const pr=this.prompt,pw=pr?pr.offsetWidth:0,ph=pr?pr.offsetHeight:0;
+ placeLabels(this.P,64,78,this.labEls,1920,1080,[{x:780,y:40,w:360,h:120},{x:960-pw/2-20,y:1080-56-ph-20,w:pw+40,h:ph+40}],14)};
 MapPlayer.prototype.section=function(){const p=pdata.partners[this.sel];if(!p){this.slot.innerHTML='';return}
  const s=asFocus(p);this.slot.innerHTML=Player.prototype.sectionHTML(s,0,p.m1||' ',p.m2||' ');
  const el=this.slot.firstElementChild;el.style.visibility='visible';
@@ -953,6 +971,7 @@ MapPlayer.prototype.render=function(now){const e=(now-this.t0)/1000,ts=now/1000;
  this.sea.style.opacity=clamp((c.s-1)/2.4);
  this.pinEls.forEach((el,i)=>{const P=this.P[i];el.style.transform='translate('+(P[0]*c.s+c.x)+'px,'+(P[1]*c.s+c.y)+'px)';
   const on=i===this.sel&&this.mode!=='idle';el.classList.toggle('on',on);el.style.opacity=this.mode==='idle'||on?1:Math.max(.0,1-z)});
+ const lo=clamp(1-(c.s-1)*3);if(this.labEls)this.labEls.forEach(el=>el.style.opacity=lo);
  this.prompt.style.opacity=promptO;this.mwm.style.opacity=promptO;
  // text panel: slides in from the right with the same breathing edge as the Focus slides
  const wob=wobble(MASK.l,ts);
@@ -984,16 +1003,20 @@ const PAD={s:1,x:0,y:0,b:1,W:0,H:0};
 function padFit(){const v=$('pview');PAD.W=v.clientWidth;PAD.H=v.clientHeight;PAD.b=PAD.W/1920;PAD.min=PAD.H/(1080*PAD.b);if(PAD.s<PAD.min)padReset()}
 function padReset(){PAD.s=PAD.min||1;PAD.x=0;PAD.y=(PAD.H-1080*PAD.b*PAD.s)/2;padApply()}
 function padClamp(){const w=1920*PAD.b*PAD.s,h=1080*PAD.b*PAD.s;PAD.x=w<=PAD.W?(PAD.W-w)/2:Math.min(0,Math.max(PAD.W-w,PAD.x));PAD.y=h<=PAD.H?(PAD.H-h)/2:Math.min(0,Math.max(PAD.H-h,PAD.y))}
-function padApply(){padClamp();const k=PAD.b*PAD.s;$('pmz').style.transform='translate('+PAD.x+'px,'+PAD.y+'px) scale('+k+')';$('pmz').style.setProperty('--inv',1/k);
- $('pmz').classList.toggle('labels',PAD.s>=PAD.min*2.2)}
+function padApply(){padClamp();const k=PAD.b*PAD.s;$('pmz').style.transform='translate('+PAD.x+'px,'+PAD.y+'px) scale('+k+')';
+ const pts=(PAD.P||[]).map(P=>[P[0]*k+PAD.x,P[1]*k+PAD.y]);
+ [...$('ppins').querySelectorAll('.ppin')].forEach((el,i)=>{el.style.left=pts[i][0]+'px';el.style.top=pts[i][1]+'px'});
+ placeLabels(pts,30,37,[...$('ppins').querySelectorAll('.pplab')],PAD.W,PAD.H,[{x:0,y:0,w:300,h:100},{x:PAD.W-70,y:0,w:70,h:120},{x:PAD.W/2-130,y:PAD.H-72,w:260,h:72}],6)}
 function padZoom(f,cx,cy){const s0=PAD.s,s1=Math.max(PAD.min,Math.min(PAD.min*9,s0*f));cx=cx??PAD.W/2;cy=cy??PAD.H/2;
  PAD.x=cx-(cx-PAD.x)*s1/s0;PAD.y=cy-(cy-PAD.y)*s1/s0;PAD.s=s1;padApply()}
-function padPins(){$('ppins').innerHTML=pdata.partners.map((p,i)=>{const P=proj(+p.lng||0,+p.lat||0);
- return '<button class="ppin'+(MP.sel===i&&MP.mode==='in'?' on':'')+'" data-i="'+i+'" style="left:'+P[0]+'px;top:'+P[1]+'px" aria-label="'+esc(p.h||'Partner '+(i+1))+'"><i></i><span>'+esc(p.h||'Partner '+(i+1))+'</span></button>'}).join('');
+function padPins(){PAD.P=pdata.partners.map(p=>proj(+p.lng||0,+p.lat||0));
+ $('ppins').innerHTML=pdata.partners.map((p,i)=>'<button class="ppin'+(MP.sel===i&&MP.mode==='in'?' on':'')+'" data-i="'+i+'" aria-label="'+esc(p.h||'Partner '+(i+1))+'"><img src="pin.svg" alt=""></button>').join('')+
+  pdata.partners.map((p,i)=>'<span class="pplab">'+esc(p.h||'Partner '+(i+1))+'</span>').join('');padApply();
  $('plitems').innerHTML=pdata.partners.map((p,i)=>'<button data-i="'+i+'"><b>'+esc(p.h||'Partner '+(i+1))+'</b><small>'+esc([p.m1,p.m2].filter(Boolean).join(', '))+'</small></button>').join('')}
 function padShow(i){MP.select(i,performance.now());$('plist').hidden=true;const P=proj(+pdata.partners[i].lng,+pdata.partners[i].lat);
  // glide the iPad map to the pin as well
- const s1=Math.max(PAD.s,PAD.min*2.4),k=PAD.b*s1;PAD.s=s1;PAD.x=PAD.W/2-P[0]*k;PAD.y=PAD.H/2-P[1]*k;$('pmz').classList.add('glide');padApply();setTimeout(()=>$('pmz').classList.remove('glide'),650)}
+ const s1=Math.max(PAD.s,PAD.min*2.4),k=PAD.b*s1,A={s:PAD.s,x:PAD.x,y:PAD.y},B={s:s1,x:PAD.W/2-P[0]*k,y:PAD.H/2-P[1]*k},t0=performance.now();
+ const step=now=>{const q=eio(clamp((now-t0)/600));PAD.s=lerp(A.s,B.s,q);PAD.x=lerp(A.x,B.x,q);PAD.y=lerp(A.y,B.y,q);padApply();if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 (()=>{const v=$('pview'),pts=new Map();let moved=0,last=null,pinch=null,downPin=null;
  v.addEventListener('pointerdown',e=>{downPin=e.target.closest('.ppin');v.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];
   if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:PAD.s}}});
@@ -1101,7 +1124,7 @@ async function pload(){try{let d=null;
  psaved=JSON.stringify(pdata);PST.last=psaved;PST.undo=[];PST.redo=[];prebuild();psheet();pstatus()}
 
 
-let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('.tabs').style.visibility=n===3?'hidden':'';document.querySelector('#t3 .lbBack').hidden=n!==3;$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2){padFit();padReset()}}
+let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('.tabs').style.visibility=n===3?'hidden':'';document.querySelector('#t3 .lbBack').hidden=n!==3;$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2){padFit();padReset();MP.labelLayout()}}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab($('v3').hidden?3:screen);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const inp=$(b.dataset.copy);
  try{await navigator.clipboard.writeText(inp.value)}catch(err){inp.select();try{document.execCommand('copy')}catch(e2){}}
