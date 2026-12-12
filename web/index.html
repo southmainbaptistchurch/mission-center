@@ -114,6 +114,13 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .pplace{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #e9ec6b;border-radius:12px;padding:10px 14px;margin:0 0 12px}
 body.placing #scr2,body.placing .pview{cursor:crosshair}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.locbox{position:relative}
+.locl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:25;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 12px 28px rgba(0,0,0,.3);max-height:340px;overflow:auto}
+.locl button{display:grid;gap:1px;width:100%;text-align:left;border:0;background:none;color:var(--ink);border-radius:8px;padding:8px 10px;min-height:44px;cursor:pointer;font:600 15px Figtree}
+.locl button small{font:500 13px Figtree;color:var(--mute)}
+.locl button.hi,.locl button:hover{background:#2c3328}
+.locnone{padding:10px;font:500 14px Figtree;color:var(--mute)}
+#psecs textarea{min-height:150px;resize:vertical;font:16px/1.45 Figtree,sans-serif}
 .pinrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .chips button.on{background:var(--lime);color:#283023;border-color:#b9bd4a}
 .note{color:var(--mute);font-size:14px;margin:0}
@@ -328,7 +335,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
  </div>
 
  <div class="sheetHead">
-  <div><h3>Mission Partners</h3><p class="note">Each partner gets a pin on the map and a slide when someone taps it.</p></div>
+  <div><h3>Mission Partners</h3><p class="note">Each partner gets a pin on the map and a panel when someone taps it. Locations come from GeoNames (CC BY 4.0) and the Countries States Cities database (ODbL).</p></div>
  </div>
  <div class="bar">
   <button class="btn" id="pundo" disabled>Undo</button>
@@ -911,12 +918,31 @@ function unproj(X,Y){const x=(X-PJ.tx)/PJ.k,y=(PJ.ty-Y)/PJ.k;let p=y;
  const lng=x/neX(p*p)*180/Math.PI,lat=p*180/Math.PI;return [Math.max(-180,Math.min(180,lng)),Math.max(-85,Math.min(85,lat))]}
 
 const PIN_SVG='<svg viewBox="0 0 100 122" aria-hidden="true"><path d=\"M50 120C37 101 8 74 8 44A42 42 0 1 1 92 44C92 74 63 101 50 120Z\" fill=\"#e9ec6b\"/><path d=\"M1336.51,481.84l-115.12-115.11c-32.12-32.12-84.19-32.12-116.31,0l-115.12,115.11c-32.12,32.12-32.12,84.2,0,116.32l115.12,115.11c32.12,32.12,84.19,32.12,116.31,0l115.12-115.11C1368.63,566.04,1368.63,513.96,1336.51,481.84ZM1300.62,496.96h-125.44v31.48h33.93c4.25,0,7.71,3.46,7.71,7.71s-3.46,7.72-7.71,7.72h-33.93v111.6c0,4.25-3.46,7.71-7.72,7.71s-7.71-3.46-7.71-7.71v-111.6h-33.02v63.92c0,4.25-3.46,7.71-7.71,7.71s-7.72-3.46-7.72-7.71v-63.92h-85.45c-4.25,0-7.71-3.46-7.71-7.72s3.46-7.71,7.71-7.71h85.45v-31.48h-50.07c-4.26,0-7.71-3.46-7.71-7.71s3.45-7.72,7.71-7.72h50.07v-57c0-4.25,3.46-7.71,7.72-7.71s7.71,3.46,7.71,7.71v57h33.02v-21.62c0-4.26,3.46-7.72,7.71-7.72s7.72,3.46,7.72,7.72v21.62h125.44c4.25,0,7.71,3.46,7.71,7.72S1304.87,496.96,1300.62,496.96ZM1126.73,528.44h33.02v-31.48h-33.02V528.44Z\" fill=\"#3e4938\" transform=\"translate(51.17 46.2) scale(.1395) translate(-1170.8 -540)\"/></svg>';
-const PLIM={h:34,m1:24,m2:20},PANEL_W=840;
+const PLIM={h:34},PANEL_W=840;
+/* ---------- places for the Location field: countries, states and regions, and towns of 1,000+ people (offline list) ---------- */
+let PLACES=null,placesP=null;
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.'’]/g,'').trim();
+function loadPlaces(){if(placesP)return placesP;
+ placesP=fetch('places.txt').then(r=>{if(!r.ok)throw new Error('Couldn’t load the place list');return r.text()}).then(t=>{const cn={},us={},L=[];
+  for(const line of t.split('\n')){const f=line.split('\t');
+   if(f[0]==='C'){cn[f[2]]=f[1];L.push({t:'country',n:f[1],lab:f[1],sub:'Country',lat:+f[3],lng:+f[4],pop:2e9})}
+   else if(f[0]==='S'){if(f[3]==='US')us[f[2]]=f[1];L.push({t:'state',n:f[1],lab:f[1]+', '+(cn[f[3]]||f[3]),sub:'State or region',lat:+f[4],lng:+f[5],pop:1e9})}
+   else if(f.length>=6){const us1=f[2]==='US';L.push({t:'city',n:f[0],lab:f[0]+', '+(us1?f[1]:cn[f[2]]||f[2]),sub:us1?(us[f[1]]||f[1])+', United States':(cn[f[2]]||f[2]),lat:+f[3],lng:+f[4],pop:+f[5]*1000})}}
+  L.forEach(x=>{x.k=norm(x.n);x.kk=norm(x.lab+' '+x.sub)});PLACES=L;return L});
+ placesP.catch(()=>{placesP=null});return placesP}
+function findPlaces(q){const qn=norm(q);if(!qn||!PLACES)return [];const parts=qn.split(',').map(s=>s.trim()),first=parts[0],rest=parts.slice(1).join(' ').trim();if(!first)return [];
+ const out=[];for(const x of PLACES){let sc=0;
+  if(x.k===first)sc=3;else if(x.k.startsWith(first))sc=2;else if(first.length>=3&&x.k.includes(' '+first))sc=1;
+  if(!sc)continue;if(rest){const ws=x.kk.split(/[\s,]+/);if(!rest.split(/\s+/).every(w=>ws.some(v=>v.startsWith(w))))continue}out.push([sc,x])}
+ const tw={country:3,state:2,city:1};
+ out.sort((a,b)=>b[0]-a[0]||(b[0]===3?tw[b[1].t]-tw[a[1].t]:0)||b[1].pop-a[1].pop||a[1].n.length-b[1].n.length);
+ const seen=new Set();return out.map(o=>o[1]).filter(x=>{const key=x.lab+'|'+x.sub;if(seen.has(key))return false;seen.add(key);return true}).slice(0,8)}
+
 /* pins: list of [x,y] tip positions; pw/ph: pin size; labels: elements to place; blocks: extra rectangles to keep clear */
 function placeLabels(pts,pw,ph,labels,W,H,blocks,gap){const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
- const pinR=pts.map(([x,y])=>({x:x-pw/2,y:y-ph,w:pw,h:ph})),taken=[...blocks];
+ const pinR=pts.filter(Boolean).map(([x,y])=>({x:x-pw/2,y:y-ph,w:pw,h:ph})),taken=[...blocks];
  // place names for pins with the most room first
- const order=pts.map((_,i)=>i).sort((a,b)=>{const crowd=i=>pts.reduce((n,q,j)=>n+(j!==i&&Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1])<pw*4?1:0),0);return crowd(a)-crowd(b)});
+ const order=pts.map((_,i)=>i).filter(i=>pts[i]).sort((a,b)=>{const crowd=i=>pts.reduce((n,q,j)=>n+(q&&j!==i&&Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1])<pw*4?1:0),0);return crowd(a)-crowd(b)});
  const out=pts.map(()=>null);
  order.forEach(i=>{const el=labels[i];if(!el)return;const w=el.offsetWidth,h=el.offsetHeight,[x,y]=pts[i];if(!w)return;
   const cy=y-ph*.62-h/2;
@@ -927,27 +953,26 @@ function placeLabels(pts,pw,ph,labels,W,H,blocks,gap){const hit=(a,b)=>a.x<b.x+b
    taken.push(r);out[i]=r;break}});
  labels.forEach((el,i)=>{if(!el)return;const r=out[i];el.style.visibility=r?'visible':'hidden';if(r){el.style.left=r.x+'px';el.style.top=r.y+'px'}});return out}
 const PDURS=[20,30,45,60];
-const newPartner=()=>({h:'',m1:'',m2:'',lat:20,lng:0,p:'',media:[],qr:false,qa:'Learn',qb:'MORE',u:'https://www.southmain.church',dur:30});
+const newPartner=()=>({h:'',loc:'',lat:null,lng:null,p:'',media:[],dur:30});
+const hasLoc=p=>!!p.loc&&isFinite(p.lat)&&p.lat!==null;
 const SAMPLE_PARTNERS=[
- {h:'Zambia Partners',m1:'Lusaka',m2:'Zambia',lat:-15.39,lng:28.32,p:'Sample text: South Main teams have served alongside partners in Zambia. Updates from the field play here.'},
- {h:'Western NC Relief',m1:'Asheville',m2:'NC',lat:35.6,lng:-82.55,p:'Sample text: Volunteers from South Main helped rebuild homes in western North Carolina.'},
- {h:'Greenwood United Ministries',m1:'Greenwood',m2:'SC',lat:34.19,lng:-82.16,p:'Our ministry partner for the emergency food pantry, serving neighbors right here in Greenwood.'},
- {h:'IMB Missionaries',m1:'Richmond',m2:'VA',lat:37.54,lng:-77.43,p:'Through the Lottie Moon Christmas Offering, we send and sustain Southern Baptist missionaries worldwide.'},
- {h:'Prison Ministry',m1:'Columbia',m2:'SC',lat:34.0,lng:-81.03,p:'Christmas joy packets carry hope to inmates through the SC Department of Corrections.'},
- {h:'Medical Missions',m1:'Tegucigalpa',m2:'Honduras',lat:14.07,lng:-87.19,p:'Sample text: Medical mission teams share care and the gospel. Their story video plays here.'}
+ {h:'Zambia Partners',loc:'Lusaka, Zambia',lat:-15.39,lng:28.32,p:'Sample text: South Main teams have served alongside partners in Zambia. Updates from the field play here.'},
+ {h:'Western NC Relief',loc:'Asheville, NC',lat:35.6,lng:-82.55,p:'Sample text: Volunteers from South Main helped rebuild homes in western North Carolina.'},
+ {h:'Greenwood United Ministries',loc:'Greenwood, SC',lat:34.19,lng:-82.16,p:'Our ministry partner for the emergency food pantry, serving neighbors right here in Greenwood.'},
+ {h:'IMB Missionaries',loc:'Richmond, VA',lat:37.54,lng:-77.43,p:'Through the Lottie Moon Christmas Offering, we send and sustain Southern Baptist missionaries worldwide.'},
+ {h:'Prison Ministry',loc:'Columbia, SC',lat:34.0,lng:-81.03,p:'Christmas joy packets carry hope to inmates through the SC Department of Corrections.'},
+ {h:'Medical Missions',loc:'Tegucigalpa, Honduras',lat:14.07,lng:-87.19,p:'Sample text: Medical mission teams share care and the gospel. Their story video plays here.'}
 ].map(p=>Object.assign(newPartner(),p));
 let pdata={partners:JSON.parse(JSON.stringify(SAMPLE_PARTNERS))};
 
 /* a selected partner: the map zooms to the pin and a lime panel slides in from the right */
-const panelHTML=p=>{const M=(p.media||[]).filter(Boolean),loc=[p.m1,p.m2].filter(x=>(x||'').trim()).join(', ');
- const parts=String(p.p||'').split(/\n\s*\n/);
+const panelHTML=p=>{const M=(p.media||[]).filter(Boolean),loc=p.loc||'';
  return '<div class="pp '+(M.length?'has-m':'no-m')+'">'+
   (M.length?'<div class="pmed a1">'+M.map(src=>{const v=typeof src==='object'?src:{url:src,v:/\.(mp4|mov|webm)$/i.test(src)};
    return v.v?'<video src="'+esc(mu(v.url))+'" muted loop playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'" alt="">'}).join('')+'</div>':'')+
   (loc?'<div class="loc a2">'+esc(loc)+'</div>':'')+
   '<div class="nm a2">'+esc(p.h||'')+'</div>'+
-  '<div class="ds a3">'+md(parts.join('\n\n'))+'</div>'+
-  (p.qr?'<div class="pqr a4"><div class="t"><i>'+esc((()=>{const q=String(p.qa||'Learn').trim().toLowerCase();return q.charAt(0).toUpperCase()+q.slice(1)})())+'</i><b>'+esc(String(p.qb||'MORE').trim().toUpperCase())+'</b></div><div class="code" data-u="'+esc(p.u||'https://www.southmain.church')+'"></div></div>':'')+
+  '<div class="ds a3">'+esc(p.p||'')+'</div>'+
   '</div>'};
 const qrIn=el=>el.querySelectorAll('.code').forEach(c=>{try{new QRCode(c,{text:c.dataset.u,width:150,height:150,colorDark:'#e9ec6b',colorLight:'#3e4938',correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
 const lerp=(a,b,q)=>a+(b-a)*q;
@@ -959,7 +984,7 @@ MapPlayer.prototype.build=function(){const st=this.stage;
  this.mz=st.querySelector('.mz');this.pinL=st.querySelector('.pins');this.prompt=st.querySelector('.prompt');this.slot=st.querySelector('.pslot');
  this.pins();if(this.sel>=0&&this.mode==='in')this.section();
  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>this.labelLayout())};
-MapPlayer.prototype.pins=function(){this.P=pdata.partners.map(p=>proj(+p.lng||0,+p.lat||0));
+MapPlayer.prototype.pins=function(){this.P=pdata.partners.map(p=>hasLoc(p)?proj(+p.lng,+p.lat):null);
  this.pinL.innerHTML=pdata.partners.map((p,i)=>'<i class="pin" data-i="'+i+'">'+PIN_SVG+'</i>').join('')+pdata.partners.map((p,i)=>'<span class="plab">'+esc(p.h||'')+'</span>').join('');
  this.pinEls=[...this.pinL.querySelectorAll('.pin')];this.labEls=[...this.pinL.querySelectorAll('.plab')];this.labelLayout()};
 MapPlayer.prototype.labelLayout=function(){const pr=this.prompt,pw=pr?pr.offsetWidth:0,ph=pr?pr.offsetHeight:0;
@@ -981,7 +1006,7 @@ MapPlayer.prototype.render=function(now){const e=(now-this.t0)/1000;
  const c=this.cur={s:lerp(this.from.s,to.s,z),x:lerp(this.from.x,to.x,z),y:lerp(this.from.y,to.y,z)};
  if(this.mode==='idle')this.from={s:1,x:0,y:0};
  this.mz.style.transform='translate('+c.x+'px,'+c.y+'px) scale('+c.s+')';
- this.pinEls.forEach((el,i)=>{const P=this.P[i];el.style.transform='translate('+(P[0]*c.s+c.x)+'px,'+(P[1]*c.s+c.y)+'px)';
+ this.pinEls.forEach((el,i)=>{const P=this.P[i];el.style.display=P?'':'none';if(!P)return;el.style.transform='translate('+(P[0]*c.s+c.x)+'px,'+(P[1]*c.s+c.y)+'px)';
   const on=i===this.sel&&this.mode!=='idle';el.classList.toggle('on',on);el.style.opacity=this.mode==='idle'||on?1:Math.max(.0,1-z)});
  const lo=clamp(1-(c.s-1)*3);if(this.labEls)this.labEls.forEach(el=>el.style.opacity=lo);
  this.prompt.style.opacity=promptO;
@@ -1007,16 +1032,16 @@ function padFit(){const v=$('pview');PAD.W=v.clientWidth;PAD.H=v.clientHeight;PA
 function padReset(){PAD.s=PAD.min||1;PAD.x=0;PAD.y=(PAD.H-1080*PAD.b*PAD.s)/2;padApply()}
 function padClamp(){const w=1920*PAD.b*PAD.s,h=1080*PAD.b*PAD.s;PAD.x=w<=PAD.W?(PAD.W-w)/2:Math.min(0,Math.max(PAD.W-w,PAD.x));PAD.y=h<=PAD.H?(PAD.H-h)/2:Math.min(0,Math.max(PAD.H-h,PAD.y))}
 function padApply(){padClamp();const k=PAD.b*PAD.s;$('pmz').style.transform='translate('+PAD.x+'px,'+PAD.y+'px) scale('+k+')';
- const pts=(PAD.P||[]).map(P=>[P[0]*k+PAD.x,P[1]*k+PAD.y]);
- [...$('ppins').querySelectorAll('.ppin')].forEach((el,i)=>{el.style.left=pts[i][0]+'px';el.style.top=pts[i][1]+'px'});
+ const pts=(PAD.P||[]).map(P=>P&&[P[0]*k+PAD.x,P[1]*k+PAD.y]);
+ [...$('ppins').querySelectorAll('.ppin')].forEach((el,i)=>{el.style.display=pts[i]?'':'none';if(pts[i]){el.style.left=pts[i][0]+'px';el.style.top=pts[i][1]+'px'}});
  placeLabels(pts,30,37,[...$('ppins').querySelectorAll('.pplab')],PAD.W,PAD.H,[{x:0,y:0,w:300,h:100},{x:PAD.W-70,y:0,w:70,h:120},{x:PAD.W/2-130,y:PAD.H-72,w:260,h:72}],6)}
 function padZoom(f,cx,cy){const s0=PAD.s,s1=Math.max(PAD.min,Math.min(PAD.min*9,s0*f));cx=cx??PAD.W/2;cy=cy??PAD.H/2;
  PAD.x=cx-(cx-PAD.x)*s1/s0;PAD.y=cy-(cy-PAD.y)*s1/s0;PAD.s=s1;padApply()}
-function padPins(){PAD.P=pdata.partners.map(p=>proj(+p.lng||0,+p.lat||0));
+function padPins(){PAD.P=pdata.partners.map(p=>hasLoc(p)?proj(+p.lng,+p.lat):null);
  $('ppins').innerHTML=pdata.partners.map((p,i)=>'<button class="ppin'+(MP.sel===i&&MP.mode==='in'?' on':'')+'" data-i="'+i+'" aria-label="'+esc(p.h||'Partner '+(i+1))+'">'+PIN_SVG+'</button>').join('')+
   pdata.partners.map((p,i)=>'<span class="pplab">'+esc(p.h||'Partner '+(i+1))+'</span>').join('');padApply();
- $('plitems').innerHTML=pdata.partners.map((p,i)=>'<button data-i="'+i+'"><b>'+esc(p.h||'Partner '+(i+1))+'</b><small>'+esc([p.m1,p.m2].filter(Boolean).join(', '))+'</small></button>').join('')}
-function padShow(i){MP.select(i,performance.now());$('plist').hidden=true;const P=proj(+pdata.partners[i].lng,+pdata.partners[i].lat);
+ $('plitems').innerHTML=pdata.partners.map((p,i)=>'<button data-i="'+i+'"><b>'+esc(p.h||'Partner '+(i+1))+'</b><small>'+esc(p.loc||'')+'</small></button>').join('')}
+function padShow(i){MP.select(i,performance.now());$('plist').hidden=true;if(!hasLoc(pdata.partners[i]))return;const P=proj(+pdata.partners[i].lng,+pdata.partners[i].lat);
  // glide the iPad map to the pin as well
  const s1=Math.max(PAD.s,PAD.min*2.4),k=PAD.b*s1,A={s:PAD.s,x:PAD.x,y:PAD.y},B={s:s1,x:PAD.W/2-P[0]*k,y:PAD.H/2-P[1]*k},t0=performance.now();
  const step=now=>{const q=eio(clamp((now-t0)/600));PAD.s=lerp(A.s,B.s,q);PAD.x=lerp(A.x,B.x,q);PAD.y=lerp(A.y,B.y,q);padApply();if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
@@ -1067,7 +1092,8 @@ const MEAS=(()=>{const d=document.createElement('div');d.className='stage';d.set
 function pissues(){const out=[];pdata.partners.forEach((p,i)=>{MEAS.innerHTML='<div class="pslot">'+panelHTML(p)+'</div>';const pp=MEAS.querySelector('.pp');
   pp.querySelectorAll('.pmed').forEach(m=>m.innerHTML='');   // the photo box shrinks to its minimum before text is cut
   const over=pp.scrollHeight-pp.clientHeight;
-  if(over>2){const lines=Math.ceil(over/46);out.push({i,msg:'Partner '+(i+1)+': too much to fit on the panel. Cut about '+Math.ceil(lines*24)+' characters ('+lines+' line'+(lines>1?'s':'')+')'+(p.qr?', or remove the QR card.':'.')})}
+  if(!hasLoc(p))out.push({i,msg:'Partner '+(i+1)+': pick a location from the list so it gets a pin on the map.'});
+  if(over>2){const lines=Math.ceil(over/46);out.push({i,msg:'Partner '+(i+1)+': too much to fit on the panel. Cut about '+Math.ceil(lines*24)+' characters ('+lines+' line'+(lines>1?'s':'')+').'})}
   const nm=pp.querySelector('.nm');if(nm&&nm.offsetHeight>200)out.push({i,soft:1,msg:'Partner '+(i+1)+': the name runs to 3 lines. Two reads best from across the room.'});
   (p.media||[]).forEach((m,j)=>{const r=MINFO.get(mUrl(m));if(r&&r.msg)out.push({i,soft:!r.hard,msg:'Partner '+(i+1)+', item '+(j+1)+': '+r.msg})})});MEAS.innerHTML='';return out}
 function pwarn(){const w=$('pwarn'),iss=pissues(),hard=iss.filter(x=>!x.soft);w.hidden=!iss.length;w.style.borderColor=hard.length?'':'var(--line)';w.style.background=hard.length?'':'var(--panel)';
@@ -1076,24 +1102,40 @@ function pwarn(){const w=$('pwarn'),iss=pissues(),hard=iss.filter(x=>!x.soft);w.
 function psheet(){const L=pdata.partners;$('addPartner').hidden=L.length>=24;L.forEach(p=>(p.media||[]).forEach(checkOne));
  $('psecs').innerHTML=L.map((p,i)=>{const M=(p.media||[]).filter(Boolean).length;
   return '<div class="sec" data-i="'+i+'"><h4>Partner '+(i+1)+'<span class="fctl"><button data-mv="-1" aria-label="Move partner '+(i+1)+' up"'+(i?'':' disabled')+'>↑</button><button data-mv="1" aria-label="Move partner '+(i+1)+' down"'+(i<L.length-1?'':' disabled')+'>↓</button>'+(L.length>1?'<button data-del aria-label="Remove partner '+(i+1)+'">Remove</button>':'')+'</span></h4>'+
-  '<div class="col"><label class="f">Name<input data-k="h" value="'+esc(p.h)+'"></label><div class="cnt" data-c="h"></div>'+
-   '<div class="two"><label class="f">Place<input data-k="m1" value="'+esc(p.m1)+'" placeholder="e.g. Lusaka"></label><label class="f">Country or state<input data-k="m2" value="'+esc(p.m2)+'" placeholder="e.g. Zambia"></label></div><div class="cnt" data-c="m"></div>'+
-   '<div class="f">Map pin</div><div class="pinrow"><span class="cnt">'+(+p.lat).toFixed(2)+'°, '+(+p.lng).toFixed(2)+'°</span><button class="btn qrbtn" data-place>Place on map</button></div>'+
-   '<div class="two"><label class="f">Latitude<input data-k="lat" inputmode="decimal" value="'+esc(p.lat)+'"></label><label class="f">Longitude<input data-k="lng" inputmode="decimal" value="'+esc(p.lng)+'"></label></div></div>'+
-  '<div class="col"><div class="f" id="pdl'+i+'">Description</div><div class="rtebar"><button class="fmt" data-cmd="bold"><b>Bold</b></button><button class="fmt" data-cmd="italic"><i>Italics</i></button><span>'+HINT+'</span></div><div class="rte" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="pdl'+i+'" data-k="p">'+mdHtml(p.p)+'</div><div class="cnt" data-c="p"></div></div>'+
+  '<div class="col"><label class="f">Mission Partner<input data-k="h" value="'+esc(p.h)+'"></label><div class="cnt" data-c="h"></div>'+
+   '<div class="f" id="pll'+i+'">Location</div><div class="locbox"><input class="locin" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="locl'+i+'" aria-labelledby="pll'+i+'" value="'+esc(p.loc||'')+'" placeholder="Type a city, state or country"><div class="locl" id="locl'+i+'" role="listbox" hidden></div></div>'+
+   '<div class="cnt'+(hasLoc(p)?'':' bad')+'" data-c="loc">'+(hasLoc(p)?'The pin goes on '+esc(p.loc):'Pick a location from the list')+'</div></div>'+
+  '<div class="col"><label class="f">Description<textarea data-k="p" rows="7">'+esc(p.p||'')+'</textarea></label><div class="cnt" data-c="p"></div></div>'+
   '<div class="col m"><div class="timing"><label class="f">Time on screen<select data-k="dur">'+PDURS.map(x=>'<option value="'+x+'"'+((+p.dur||30)===x?' selected':'')+'>'+x+' seconds</option>').join('')+'</select></label><div class="cnt">'+(M?M+(M>1?' photos or videos':' photo or video')+' after the map':'Shows the map only. Add photos or a video.')+'</div></div>'+
   '<div class="thumbs">'+(p.media||[]).map((src,j)=>{const u=src?(typeof src==='object'?src.url:src):'';const v=src&&typeof src==='object'&&src.v;
     return '<label class="thumb">'+(u?(v?'<video src="'+esc(mu(u))+'" muted></video>':'<img src="'+esc(mu(u))+'" alt="">'):'')+'<span>'+(v?'Video ':'Photo ')+(j+1)+'</span><input type="file" accept="image/*,video/*" data-m="'+j+'" aria-label="Replace item '+(j+1)+' for partner '+(i+1)+'"><button class="rm" data-rm="'+j+'" aria-label="Remove item '+(j+1)+'">×</button></label>'}).join('')+
    ((p.media||[]).length<6?'<label class="thumb add"><span>+ Add photo or video</span><input type="file" accept="image/*,video/*" data-m="'+(p.media||[]).length+'" aria-label="Add a photo or video for partner '+(i+1)+'"></label>':'')+'</div>'+
-  (p.qr?'<div class="qrf"><label class="f">QR card words<input data-k="qa" value="'+esc(p.qa)+'" placeholder="Small word, e.g. Learn"></label><input data-k="qb" value="'+esc(p.qb)+'" placeholder="Big word, e.g. MORE" aria-label="QR big word"><input data-k="u" value="'+esc(p.u)+'" placeholder="Link for the QR code" aria-label="QR link"><button class="btn qrbtn" data-qr="0">Remove QR card</button></div>'
-   :'<button class="btn qrbtn" data-qr="1">+ Add QR card</button>')+'</div></div>'}).join('');
+  '</div></div>'}).join('');
  L.forEach((_,i)=>pcounts(i))}
 function pcounts(i){const p=pdata.partners[i],el=document.querySelector('#psecs .sec[data-i="'+i+'"]');if(!el)return;
  const c=(txt,bad,x)=>{const e=el.querySelector('[data-c='+x+']');e.textContent=txt;e.className='cnt'+(bad?' bad':'')};
  c(p.h.length+' / '+PLIM.h+(p.h.length>PLIM.h?' · over the limit':''),p.h.length>PLIM.h,'h');
- const m1=(p.m1||'').length,m2=(p.m2||'').length;c(m1+' / '+PLIM.m1+' · '+m2+' / '+PLIM.m2+(m1>PLIM.m1||m2>PLIM.m2?' · too long':''),m1>PLIM.m1||m2>PLIM.m2,'m');
- const n=plain(p.p).length,max=p.qr?LIM.pQR:LIM.pNo;c(n+' / '+max+(n>max?' · over the limit':''),n>max,'p')}
+ const n=(p.p||'').length,max=LIM.pNo;c(n+' / '+max+(n>max?' · over the limit':''),n>max,'p')}
 const pshow=i=>{MP.select(i,performance.now())};
+function locPick(i,x){const p=pdata.partners[i];p.loc=x.lab;p.lat=x.lat;p.lng=x.lng;p.lt=x.t;psnap(true);
+ const sec=document.querySelector('#psecs .sec[data-i="'+i+'"]');if(sec){const inp=sec.querySelector('.locin');inp.value=x.lab;locClose(inp);const c=sec.querySelector('[data-c=loc]');c.textContent='The pin goes on '+x.lab;c.className='cnt'}
+ MP.pins();padPins();pshow(i);pwarn()}
+function locClose(inp){const l=inp.parentNode.querySelector('.locl');l.hidden=true;l.innerHTML='';inp.setAttribute('aria-expanded','false');inp._res=[];inp._hi=-1}
+function locRender(inp){const l=inp.parentNode.querySelector('.locl'),R=inp._res||[];
+ if(!R.length){l.hidden=false;l.innerHTML='<div class="locnone">'+(PLACES?'No matching city, state or country':'Loading places\u2026')+'</div>';return}
+ l.hidden=false;inp.setAttribute('aria-expanded','true');
+ l.innerHTML=R.map((x,j)=>'<button type="button" role="option" data-x="'+j+'"'+(j===inp._hi?' class="hi" aria-selected="true"':'')+'><b>'+esc(x.lab)+'</b><small>'+esc(x.t==='city'?x.sub:x.sub)+'</small></button>').join('')}
+let ldeb;
+$('psecs').addEventListener('input',e=>{const inp=e.target.closest('.locin');if(!inp)return;clearTimeout(ldeb);
+ ldeb=setTimeout(async()=>{if(!inp.value.trim()){locClose(inp);return}if(!PLACES){inp._res=[];locRender(inp);try{await loadPlaces()}catch(err){inp.parentNode.querySelector('.locl').innerHTML='<div class="locnone">'+esc(err.message)+'</div>';return}}
+  inp._res=findPlaces(inp.value);inp._hi=inp._res.length?0:-1;locRender(inp)},90)});
+$('psecs').addEventListener('keydown',e=>{const inp=e.target.closest('.locin');if(!inp)return;const R=inp._res||[];
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!R.length)return;e.preventDefault();inp._hi=(inp._hi+(e.key==='ArrowDown'?1:-1)+R.length)%R.length;locRender(inp)}
+ else if(e.key==='Enter'){e.preventDefault();if(R.length)locPick(+inp.closest('.sec').dataset.i,R[Math.max(0,inp._hi)])}
+ else if(e.key==='Escape'){const p=pdata.partners[+inp.closest('.sec').dataset.i];inp.value=p.loc||'';locClose(inp)}});
+$('psecs').addEventListener('mousedown',e=>{const b=e.target.closest('.locl [data-x]');if(!b)return;e.preventDefault();const inp=b.closest('.locbox').querySelector('.locin');locPick(+inp.closest('.sec').dataset.i,inp._res[+b.dataset.x])});
+$('psecs').addEventListener('focusin',e=>{if(e.target.closest('.locin'))loadPlaces().catch(()=>{})});
+$('psecs').addEventListener('focusout',e=>{const inp=e.target.closest('.locin');if(!inp)return;setTimeout(()=>{if(document.activeElement===inp)return;const p=pdata.partners[+inp.closest('.sec').dataset.i];if(!p)return;inp.value=p.loc||'';locClose(inp)},120)});
 let pdeb;
 $('psecs').addEventListener('input',e=>{const sec=e.target.closest('.sec'),k=e.target.dataset.k;if(!sec||!k)return;const i=+sec.dataset.i,p=pdata.partners[i];
  let v=e.target.classList.contains('rte')?htmlMd(e.target):e.target.value;if(k==='lat'||k==='lng'){v=parseFloat(v);if(!isFinite(v))return}if(k==='dur')v=+v;p[k]=v;psnap();pcounts(i);
@@ -1125,7 +1167,7 @@ $('psave').onclick=async()=>{if(pbusy)return;if(LIVE&&!TOKEN){connectBox(true);r
  pbusy=false;pstatus()};
 async function pload(){try{let d=null;
   if(LIVE)d=await readJSON('partners/partners.json');else{const j=ls.get('mc_partners');d=j&&JSON.parse(j)}
-  if(d&&Array.isArray(d.partners)&&d.partners.length)pdata={partners:d.partners.map(p=>Object.assign(newPartner(),p))}}catch(e){}
+  if(d&&Array.isArray(d.partners)&&d.partners.length)pdata={partners:d.partners.map(p=>{const q=Object.assign(newPartner(),p);if(!q.loc&&(p.m1||p.m2))q.loc=[p.m1,p.m2].filter(Boolean).join(', ');delete q.m1;delete q.m2;delete q.qr;delete q.qa;delete q.qb;delete q.u;return q})}}catch(e){}
  psaved=JSON.stringify(pdata);PST.last=psaved;PST.undo=[];PST.redo=[];prebuild();psheet();pstatus()}
 
 
