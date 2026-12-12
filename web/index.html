@@ -71,7 +71,7 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 @keyframes pinpulse{0%{opacity:.55;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
 .plab{position:absolute;left:0;top:0;white-space:nowrap;background:var(--lime);color:var(--olive);border:3px solid var(--olive);border-radius:10px;padding:6px 13px 5px;font:800 26px/1 Outfit;letter-spacing:.04em;text-transform:uppercase}
 .prompt{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);background:var(--olive);border-radius:var(--r);padding:26px 44px 30px;text-align:center;white-space:nowrap;line-height:1}
-.prompt i{display:block;font:italic 400 46px/1 'DM Serif Display',serif;letter-spacing:.032em;color:var(--lime);margin-bottom:10px}
+.prompt i{display:block;font:400 40px/1 Outfit;font-style:normal;letter-spacing:.036em;color:var(--lime);margin-bottom:12px}
 .prompt b{display:block;font:800 58px/1 Outfit;letter-spacing:.035em;color:var(--sage);text-transform:uppercase}
 .pslot{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;padding:56px}
 .pp{position:relative;flex:none;width:840px;max-height:100%;background:var(--lime);border-radius:var(--r);padding:48px;display:flex;flex-direction:column;overflow:hidden;color:var(--olive);will-change:transform}
@@ -899,7 +899,7 @@ async function realFonts(kit){
   '.rf .qr .t i{'+it+'font-size:53px}.rf .qr .t b{'+HV+'font-size:56.7px;letter-spacing:0}'+
   '.rf .tc .bb i{'+it+'font-size:120px}.rf .tc .bb b{'+HV+'font-size:129px;letter-spacing:.04em}'+
   '.rf .tc .mf{'+HV+'font-size:153px;letter-spacing:0}'+
-  '.rf .prompt i{'+it+'font-size:44px}.rf .prompt b{'+HV+'font-size:58px;letter-spacing:0}.rf .plab{'+HV+'font-size:26px;letter-spacing:.02em}'+
+  '.rf .prompt i{font-family:'+H+';font-style:normal;font-weight:500;font-size:40px;letter-spacing:0}.rf .prompt b{'+HV+'font-size:58px;letter-spacing:0}.rf .plab{'+HV+'font-size:26px;letter-spacing:.02em}'+
   '.rf .pp .loc{'+it+'font-size:46px}.rf .pp .nm{'+HV+'font-size:85px;letter-spacing:0}.rf .pp .ds{font-family:'+H+';font-size:37.4px;letter-spacing:0;font-weight:500}.rf .pp .ds b{font-weight:700}.rf .pp .ds i{font-style:italic;font-weight:500}'+
   '.rf .pqr .t i{'+it+'font-size:46px}.rf .pqr .t b{'+HV+'font-size:52px;letter-spacing:0}';
  document.head.appendChild(css);document.documentElement.classList.add('rf');
