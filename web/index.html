@@ -23,11 +23,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{background:#191d16!important;color-scheme:dark!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-block:24px 56px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.topbar{display:flex;align-items:center;gap:16px;padding:0 0 18px;margin:0 0 22px;border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 0 18px;margin:0 0 22px;border-bottom:1px solid var(--line)}
 .tlogo{display:block;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
-.tlogo.go{--m:url(go.svg);width:66px;height:33px;background:#e9ec6b}
-.tlogo.wm{--m:url(wordmark.svg);width:144px;height:38px;background:#d0debb}
-.tdiv{width:1px;height:32px;background:var(--line)}
+.tlogo.go{--m:url(go.svg);width:81px;height:40px;background:#e9ec6b}
+.tlogo.wm{--m:url(wordmark.svg);width:151px;height:40px;background:#d0debb}
 .foot{margin:56px 0 0;padding:28px 0 8px;border-top:1px solid var(--line);display:flex;justify-content:center}
 .foot img{height:44px;width:auto;display:block}
 header{display:grid;gap:14px;margin-bottom:18px}
@@ -224,7 +223,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 </head><body>
 <div class="wrap">
 <div class="topbar">
- <span class="tlogo go" role="img" aria-label="GO"></span><span class="tdiv"></span><span class="tlogo wm" role="img" aria-label="South Main Missions"></span>
+ <span class="tlogo go" role="img" aria-label="GO"></span><span class="tlogo wm" role="img" aria-label="South Main Missions"></span>
 </div>
 <header>
  <div><h1>Mission Center Editor</h1></div>
