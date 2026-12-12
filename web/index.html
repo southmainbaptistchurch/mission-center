@@ -253,11 +253,6 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
    <p class="note">Other links: <a href="https://southmainbaptistchurch.github.io/mission-center-loop/" target="_blank" rel="noopener">watch the live loop</a> · <a href="https://southmainbaptistchurch.github.io/mission-center-loop/loop.mp4" target="_blank" rel="noopener">download it as an MP4</a></p>
   </div>
   <div class="card">
-   <h3>Editor</h3>
-   <p class="note">Use this link on any computer to edit and publish the Focus Display.</p>
-   <div class="copyrow"><input id="edUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center-loop/editor/" aria-label="Editor link"><button class="btn save" data-copy="edUrl">Copy</button></div>
-  </div>
-  <div class="card">
    <h3>This computer</h3>
    <div id="conn"></div>
   </div>
@@ -681,7 +676,7 @@ async function watchRender(sha){
 
 /* connect this computer to the church's GitHub (live editor only) */
 function connectBox(show){const c=$('conn');
- if(!LIVE){c.innerHTML='<p class="note">This copy saves in this browser only. To publish to the TVs, open the editor link above.</p>';return}
+ if(!LIVE){c.innerHTML='<p class="note">This copy saves in this browser only. To publish to the TVs, use the <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">live editor</a>.</p>';return}
  if(TOKEN){c.innerHTML='<p class="note">Connected to the church\u2019s GitHub'+(who()?' as <b>'+esc(who())+'</b>':'')+'. Save and Go Live work on this computer.</p><div><button class="btn" id="disc">Disconnect this computer</button></div>';
   $('disc').onclick=()=>{ls.set('mc_token',null);TOKEN=null;connectBox();liveLine()};return}
  c.innerHTML='<p class="note">Paste the access token for the church\u2019s GitHub to save and go live. You only do this once on each computer; it stays in this browser.</p>'+
