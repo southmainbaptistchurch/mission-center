@@ -46,7 +46,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .topo path{fill:none;stroke:var(--olive);stroke-linecap:round}
 .ph{position:absolute;inset:0}
 .ph>*{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;opacity:0;transform-origin:50% 50%}
-.ph .ph0{background:linear-gradient(150deg,#6f7c62,#3e4938);display:grid;place-items:center;font:600 34px Outfit;color:var(--sage)}
+.ph .ph0{background:#3e4938}
 .badge{position:absolute;top:56px;width:284px;height:124px;background:var(--olive);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .badge i{font:italic 400 45.5px/1 'DM Serif Display',serif;letter-spacing:.032em;color:var(--lime);white-space:nowrap}
 .badge b{font:800 43px/1 Outfit;color:var(--sage);letter-spacing:.105em;padding-left:.105em}
@@ -204,7 +204,6 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
  <div class="bar" id="bar">
   <button class="btn" id="undo" disabled>Undo</button>
   <button class="btn" id="redo" disabled>Redo</button>
-  <button class="btn" id="hist">Versions</button>
   <span class="sstat" id="sstat">No changes</span>
   <span class="grow"></span>
   <button class="btn save" id="save" disabled>Save</button>
@@ -212,7 +211,6 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
  </div>
  <div class="glnote" id="glnote"></div>
  <div class="conn" id="conn" hidden></div>
- <div class="pop" id="histPop" hidden></div>
  <div class="empty" id="empty" hidden></div>
  <div class="warn" id="warn" role="alert" hidden></div>
  <div class="secs" id="secs"></div>
@@ -323,7 +321,7 @@ Player.prototype.titleHTML=function(m,y,right){
 Player.prototype.sectionHTML=function(s,i,m,y){
  const side=i%2?'l':'r';
  const media=(s.media&&s.media.some(Boolean)?s.media.filter(Boolean):[null]).map((src,j)=>{
-  if(!src) return '<div class="ph0">Photo or video goes here</div>';
+  if(!src) return '<div class="ph0"></div>';
   const v=typeof src==='object'?src:{url:src,v:/\.(mp4|mov|webm)$/i.test(src)};
   return v.v?'<video src="'+esc(mu(v.url))+'" muted loop playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'" alt="">';
  }).join('');
@@ -369,7 +367,7 @@ Player.prototype.layout=function(el,s,i){
   this.issues.push({i,msg:'Focus '+(i+1)+': too much text to stay legible'+(s.qr?' with a QR card':'')+'. Cut about '+chars+' characters ('+lines+' line'+(lines>1?'s':'')+')'+(s.qr?', or remove the QR card.':'.')})}
  else if(headTall)this.issues.push({i,soft:1,msg:'Focus '+(i+1)+': the heading runs to '+Math.round(hd.offsetHeight/100)+' lines. Two or three reads best from across the room.'});
  // hand-drawn rule beside the first block, and crayon underline on the QR word
- const p1=bd.querySelector('.p1');if(p1){const L=Math.max(30,p1.offsetHeight-8);p1.insertAdjacentHTML('beforeend','<svg class="rl" width="8" height="'+L+'" viewBox="-4 0 8 '+L+'">'+rough(L,STROKE,i*31+7,.22,'#3e4938',true)+'</svg>')}
+ const p1=bd.querySelector('.p1');if(p1&&p1.textContent.trim()){const L=Math.max(30,p1.offsetHeight-8);p1.insertAdjacentHTML('beforeend','<svg class="rl" width="8" height="'+L+'" viewBox="-4 0 8 '+L+'">'+rough(L,STROKE,i*31+7,.22,'#3e4938',true)+'</svg>')}
  const qb=el.querySelector('.qr .t b');if(qb){const W=qb.offsetWidth+26;qb.insertAdjacentHTML('beforeend','<svg class="ul" width="'+W+'" height="12" viewBox="0 -6 '+W+' 12">'+rough(W,STROKE,i*17+3,.12,'#e9ec6b',false)+'</svg>')}
  // safe-zone guides
  const g=el.querySelector('.guide');const zx=side==='r'?1920-MARG-maxW:MARG;
@@ -521,7 +519,7 @@ function monthList(){
   return '<option value="'+k+'">'+label(k)+' · '+tag+(isDirty(k)?' · unsaved':'')+'</option>'}).join('');
  $('mon').value=editing}
 
-function openMonth(k){editing=k;liveLine();const d=draftFor(k);data=d.data;$('histPop').hidden=true;rebuild();sheet();status();
+function openMonth(k){editing=k;liveLine();const d=draftFor(k);data=d.data;rebuild();sheet();status();
  const prev=[...Object.keys(saved)].filter(x=>x<k).sort().pop()||(k!==NOW&&saved[NOW]?NOW:null);
  const e=$('empty');
  if(!saved[k]&&clean(data)===clean(blank(k))&&prev&&prev!==k){e.hidden=false;
@@ -644,21 +642,11 @@ async function watchRender(sha){
   if(Date.now()-t0<30*60000)setTimeout(step,15000)};
  step()}
 
-/* versions */
-$('hist').onclick=async()=>{const p=$('histPop');if(!p.hidden){p.hidden=true;return}p.hidden=false;p.innerHTML='<h5>Versions of '+label(editing)+'</h5><p class="note">Loading…</p>';
- if(LIVE&&!TOKEN){p.innerHTML='<h5>Versions of '+label(editing)+'</h5><p class="note">Connect this computer first.</p>';return}
- try{const v=await Store.versions(editing);
-  p.innerHTML='<h5>Versions of '+label(editing)+'</h5>'+(v.length?'<ul>'+v.map(x=>'<li><span>'+when(x.when)+(x.who?' · '+esc(x.who):'')+(/^Go Live/.test(x.msg||'')?' · went live':'')+'</span><button class="btn" data-v="'+x.id+'">Restore</button></li>').join('')+'</ul><p class="note" style="margin-top:8px">Restoring loads that version here. Nothing changes until you save.</p>':'<p class="note">No saved versions yet.</p>')}
- catch(e){p.innerHTML='<p class="note">'+esc(e.message)+'</p>'}};
-$('histPop').addEventListener('click',async e=>{const b=e.target.closest('[data-v]');if(!b)return;b.disabled=true;
- try{const d=await Store.version(editing,b.dataset.v);if(d){delete d.fontKit;data=d;drafts[editing].data=d;snap(true);rebuild();sheet();$('histPop').hidden=true;note('Restored the '+b.closest('li').querySelector('span').textContent+' version. Save to keep it.')}}
- catch(err){note('<span class="bad">'+esc(err.message)+'</span>')}});
-
 /* connect this computer to the church's GitHub (live editor only) */
 function connectBox(show){const c=$('conn');
  if(!LIVE||TOKEN){c.hidden=true;return}
  c.hidden=false;c.innerHTML='<b>Connect this computer to publish</b><span class="note">Paste the access token for the church’s GitHub. You only do this once on each computer; it stays in this browser.</span>'+
-  '<div class="row"><label class="f">Access token<input type="password" id="tok" autocomplete="off" spellcheck="false"></label><label class="f">Your name (shown in Versions)<input id="whoIn" value="'+esc(who())+'"></label><button class="btn save" id="connGo">Connect</button></div><span class="note" id="connMsg"></span>';
+  '<div class="row"><label class="f">Access token<input type="password" id="tok" autocomplete="off" spellcheck="false"></label><label class="f">Your name<input id="whoIn" value="'+esc(who())+'"></label><button class="btn save" id="connGo">Connect</button></div><span class="note" id="connMsg"></span>';
  $('connGo').onclick=async()=>{const v=$('tok').value.trim();if(!v)return;TOKEN=v;$('connMsg').textContent='Checking…';
   try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('That token can’t make changes to '+REPO+'.');
    ls.set('mc_token',v);ls.set('mc_who',$('whoIn').value.trim());c.hidden=true;await loadAll()}
