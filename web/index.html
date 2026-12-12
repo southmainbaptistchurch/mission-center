@@ -36,7 +36,9 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .time{font:600 15px Figtree;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{font:600 13px Figtree;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
-.chips button.go{display:grid;place-items:center;padding:6px 12px}.chips button.go img{height:18px;width:auto;display:block}
+.chips button.go{display:grid;place-items:center;padding:0;width:36px;height:36px}
+.chips button.go .gl{width:22px;height:20px;background:#e9ec6b;-webkit-mask:url(go.svg) center/contain no-repeat;mask:url(go.svg) center/contain no-repeat}
+.chips button.go.on .gl{background:#3e4938}
 .up{display:grid;gap:6px;max-width:420px}.up b{font:700 15px Figtree;color:var(--ink)}.pbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--olive);border-radius:5px;transition:width .9s linear}
 .chips button.on{background:var(--lime);color:#283023;border-color:#b9bd4a}
 .note{color:var(--mute);font-size:14px;margin:0}
@@ -428,7 +430,7 @@ function warnings(){const w=$('warn'),hard=P1.issues.filter(x=>!x.soft);
  w.innerHTML=(hard.length?'<b>Too much text to stay legible</b>':'<b style="color:var(--ink)">Heads up</b>')+'<ul>'+P1.issues.map(x=>'<li>'+esc(x.msg)+'</li>').join('')+'</ul>';
  document.querySelectorAll('.sec').forEach((el,i)=>{el.style.borderColor=hard.some(x=>x.i===i)?'var(--warn)':''})}
 function fmt(x){const m=Math.floor(x/60),s=(x%60);return m+':'+(s<10?'0':'')+s.toFixed(1)}
-function chips(){$('chips').innerHTML=['Title card',...data.s.map((s,i)=>'Focus '+(i+1))].map((l,j)=>'<button data-t="'+(j?P1.starts[j-1]+3:P1.durs[0]-1.4)+'"'+(j?'':' class="go" aria-label="Title card"')+'>'+(j?esc(l):'<img src="go.svg" alt="">')+'</button>').join('')}
+function chips(){$('chips').innerHTML=['Title card',...data.s.map((s,i)=>'Focus '+(i+1))].map((l,j)=>'<button data-t="'+(j?P1.starts[j-1]+3:P1.durs[0]-1.4)+'"'+(j?'':' class="go" aria-label="Title card"')+'>'+(j?esc(l):'<span class="gl"></span>')+'</button>').join('')}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){t=+b.dataset.t;P1.render(t)}});
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';$('play').classList.toggle('on',playing);last=performance.now()};
 $('scrub').addEventListener('input',e=>{t=+e.target.value;P1.render(t)});
