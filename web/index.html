@@ -62,6 +62,50 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .set{display:grid;gap:14px;max-width:760px}.seth{margin:0;font:800 24px Figtree;letter-spacing:-.01em}.set .card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 18px;display:grid;gap:10px}.set h3{margin:0;font:700 18px Figtree}.set ul{margin:0;padding-left:20px;display:grid;gap:4px}.set a{color:inherit}
 .okline{margin:0;display:flex;gap:8px;align-items:center;font:700 16px Figtree;color:#9ee09e}
 .copyrow{display:flex;gap:8px}.copyrow input{flex:1;font:14px ui-monospace,Menlo,monospace}
+.mz{transform-origin:0 0}.sea{background:#a9bd8f;opacity:0}.wmap{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.pins{pointer-events:none}
+.pin{position:absolute;left:0;top:0;width:0;height:0}
+.pin::before{content:"";position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:9px;background:#e9ec6b;border:5px solid #3e4938;box-sizing:border-box;transform:rotate(45deg)}
+.pin::after{content:"";position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:9px;border:4px solid #e9ec6b;box-sizing:border-box;transform:rotate(45deg);animation:pinpulse 2.6s ease-out infinite}
+.pin.on::before{transform:rotate(45deg) scale(1.5)}
+@keyframes pinpulse{0%{opacity:.9;transform:rotate(45deg) scale(1)}100%{opacity:0;transform:rotate(45deg) scale(2.8)}}
+.mwm{position:absolute;left:799px;top:57px;width:322px;height:85px}
+.prompt{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);background:var(--olive);border-radius:var(--r);padding:26px 44px 30px;text-align:center;white-space:nowrap;line-height:1}
+.prompt i{display:block;font:italic 400 46px/1 'DM Serif Display',serif;letter-spacing:.032em;color:var(--lime);margin-bottom:10px}
+.prompt b{display:block;font:800 58px/1 Outfit;letter-spacing:.035em;color:var(--sage);text-transform:uppercase}
+.tpanel{will-change:transform,clip-path}
+.slot .ph0{display:none}
+.padwrap{display:grid;justify-items:center;gap:8px;margin:22px 0 8px}
+.ipad2{background:#0c0e0b;border:1px solid var(--line);border-radius:30px;padding:16px;width:min(100%,760px)}
+.pad2{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:var(--sage);touch-action:none;user-select:none;-webkit-user-select:none}
+.pview{position:absolute;inset:0;overflow:hidden;cursor:grab}
+.pview:active{cursor:grabbing}
+.pmz{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;--inv:1}
+.pmz.glide{transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.pwm{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none}
+.ppin{position:absolute;width:0;height:0;border:0;padding:0;background:none;cursor:pointer}
+.ppin i{position:absolute;left:-15px;top:-15px;width:30px;height:30px;transform:scale(var(--inv));transform-origin:15px 15px}
+.ppin i::before{content:"";position:absolute;inset:0;border-radius:8px;background:#e9ec6b;border:4px solid #3e4938;transform:rotate(45deg)}
+.ppin.on i::before{background:#fff}
+.ppin::before{content:"";position:absolute;left:-26px;top:-26px;width:52px;height:52px;transform:scale(var(--inv))}
+.ppin span{position:absolute;left:0;top:0;transform:translate(-50%,24px) scale(var(--inv));transform-origin:50% -24px;display:none;white-space:nowrap;font:800 15px Figtree;color:#3e4938;background:#e9ec6bee;border-radius:6px;padding:2px 7px}
+.pmz.labels .ppin span{display:block}
+.ptop{position:absolute;left:14px;top:14px;background:#3e4938ee;color:#d0debb;border-radius:12px;padding:10px 14px;display:grid;gap:2px;pointer-events:none}
+.ptop b{font:800 17px Figtree;text-transform:uppercase;letter-spacing:.04em}.ptop span{font:500 13px Figtree;color:#e9ec6b}
+.pzoom{position:absolute;right:14px;top:14px;display:grid;gap:6px}
+.pzoom button{width:44px;height:44px;border-radius:12px;border:0;background:#3e4938ee;color:#d0debb;font:700 24px/1 Figtree;cursor:pointer}
+.pbrowse{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);border:0;border-radius:12px;background:#3e4938;color:#e9ec6b;font:800 16px Figtree;padding:12px 18px;min-height:44px;cursor:pointer}
+.pnow{position:absolute;left:14px;bottom:72px;background:#e9ec6bf0;color:#3e4938;border-radius:10px;padding:8px 12px;font:500 14px Figtree;pointer-events:none}
+.plist{position:absolute;inset:0;background:#3e4938f4;color:#d0debb;display:grid;grid-template-rows:auto 1fr;padding:16px}
+.plhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.plhead b{font:800 18px Figtree;text-transform:uppercase;letter-spacing:.04em}
+.plhead button{border:0;border-radius:10px;background:#d0debb;color:#3e4938;font:700 14px Figtree;padding:10px 14px;min-height:40px;cursor:pointer}
+.plitems{overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.plitems button{text-align:left;border:0;border-radius:12px;background:#d0debb;color:#3e4938;padding:12px 14px;min-height:56px;cursor:pointer;display:grid;gap:2px}
+.plitems b{font:800 15px Figtree;text-transform:uppercase}.plitems small{font:500 13px Figtree}
+.pplace{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #e9ec6b;border-radius:12px;padding:10px 14px;margin:0 0 12px}
+body.placing #scr2,body.placing .pview{cursor:crosshair}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pinrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .chips button.on{background:var(--lime);color:#283023;border-color:#b9bd4a}
 .note{color:var(--mute);font-size:14px;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -157,17 +201,8 @@ textarea{resize:vertical;min-height:130px;line-height:1.4}
 .rm .screen{width:1920px;height:1080px;aspect-ratio:auto;border-radius:0}
 .rm .stage{transform:none!important}
 /* ipad */
-.duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
-.ipad{background:#111;border-radius:26px;padding:14px}
-.pad{border-radius:14px;background:var(--lime);padding:18px;color:var(--olive);display:flex;flex-direction:column;min-height:360px}
-.pad h4{margin:0 0 2px;font:800 22px/1.1 Outfit,Figtree;text-transform:uppercase}
-.pad p{margin:0 0 12px;font-size:14px;font-weight:500}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1}
-.grid button{border:0;border-radius:var(--r);background:var(--olive);color:var(--sage);font:800 16px/1.15 Outfit,Figtree;text-transform:uppercase;text-align:left;padding:12px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:84px}
-.grid button small{font:italic 400 17px 'DM Serif Display',serif;text-transform:none;color:var(--lime)}
-.grid button.on{background:#fff8;color:var(--olive)}
-.grid button.on small{color:var(--olive)}
 .status{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600}
+.istat{font-weight:600}
 .meter{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--olive)}
 @media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}.specs{grid-template-columns:repeat(2,minmax(0,1fr))}.sec{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sec .col.m{grid-column:1/-1}}
@@ -267,19 +302,36 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 </section>
 
 <section id="v2" hidden>
- <div class="duo">
-  <div>
-   <div class="ipad"><div class="pad">
-    <h4>Our mission partners</h4><p>Tap a partner to see their story on the screen.</p>
-    <div class="grid" id="pgrid"></div>
-   </div></div>
-   <div class="status"><span id="stxt">Showing the standby card</span><div class="meter"><i id="meter"></i></div></div>
-  </div>
-  <div>
-   <div class="tv"><div class="screen" id="scr2"><div class="stage" id="st2"></div></div></div>
-   <p class="note" style="margin-top:10px">Same title card, slide design and motion. After 20 seconds the TV wipes back to the standby card and the iPad resets. Partner text is sample wording.</p>
-  </div>
+ <div class="tv"><div class="screen" id="scr2"><div class="stage" id="st2"></div></div></div>
+ <div class="transport"><span class="istat" id="stxt">Waiting for someone to tap the iPad</span><div class="meter"><i id="meter"></i></div></div>
+ <div class="pplace" id="pplace" hidden></div>
+
+ <div class="padwrap">
+  <div class="ipad2"><div class="pad2">
+   <div class="pview" id="pview"><div class="pmz" id="pmz"><img class="pwm" src="worldmap.svg" alt="" draggable="false"><div class="ppins" id="ppins"></div></div></div>
+   <div class="ptop"><b>Our Mission Partners</b><span>Tap a pin to learn more</span></div>
+   <div class="pzoom"><button id="pzi" aria-label="Zoom in">+</button><button id="pzo" aria-label="Zoom out">−</button></div>
+   <div class="pnow" id="pnow" hidden></div>
+   <button class="pbrowse" id="pbrowse">Browse all partners</button>
+   <div class="plist" id="plist" hidden><div class="plhead"><b>All partners</b><button id="plclose">Close</button></div><div class="plitems" id="plitems"></div></div>
+  </div></div>
+  <p class="note">iPad preview. Drag to move the map, pinch or use + and − to zoom, and tap a pin. Browse all partners opens a list.</p>
  </div>
+
+ <div class="sheetHead">
+  <div><h3>Mission Partners</h3><p class="note">Each partner gets a pin on the map and a slide when someone taps it.</p></div>
+ </div>
+ <div class="bar">
+  <button class="btn" id="pundo" disabled>Undo</button>
+  <button class="btn" id="predo" disabled>Redo</button>
+  <span class="sstat" id="psstat">No changes</span>
+  <span class="grow"></span>
+  <button class="btn save" id="psave" disabled>Save</button>
+ </div>
+ <div class="glnote" id="pnote"></div>
+ <div class="warn" id="pwarn" role="alert" hidden></div>
+ <div class="secs" id="psecs"></div>
+ <button class="btn addf" id="addPartner">+ Add Partner</button>
 </section>
 
 <section id="v3" hidden>
@@ -303,9 +355,10 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
   </div>
   <div id="setInter" class="set" hidden>
   <div class="card">
-   <h3>Not set up yet</h3>
-   <p class="note">The Interactive Display is a preview of the iPad-controlled screen. Once it’s built, its stream link for ProDisplay, the iPad controller link and the partner list will be here.</p>
+   <h3>Not on the TV yet</h3>
+   <p class="note">The map, pins, partner slides and iPad controls are built and preview here, and partners save like the Focus content. Putting it on the real TV and iPad is the next step. Once it’s set up, the TV link and the iPad link will be here.</p>
   </div>
+ </div>
   </div>
  </div>
 </section>
@@ -831,30 +884,224 @@ async function realFonts(kit){
   '.rf .badge i{'+it+'font-size:43px}.rf .badge b{'+HV+'font-size:43.6px;letter-spacing:.04em}'+
   '.rf .qr .t i{'+it+'font-size:53px}.rf .qr .t b{'+HV+'font-size:56.7px;letter-spacing:0}'+
   '.rf .tc .bb i{'+it+'font-size:120px}.rf .tc .bb b{'+HV+'font-size:129px;letter-spacing:.04em}'+
-  '.rf .tc .mf{'+HV+'font-size:153px;letter-spacing:0}';
+  '.rf .tc .mf{'+HV+'font-size:153px;letter-spacing:0}'+
+  '.rf .prompt i{'+it+'font-size:44px}.rf .prompt b{'+HV+'font-size:58px;letter-spacing:0}';
  document.head.appendChild(css);document.documentElement.classList.add('rf');
  return nexa+' + '+nave}
 
-/* ---------- iPad screen ---------- */
-const partners=[
- {n:'Zambia',w:'Africa',p:'Sample text: South Main teams have served alongside partners in Zambia. Updates from the field play here.'},
- {n:'Western NC',w:'Disaster relief',p:'Sample text: Volunteers from South Main helped rebuild homes in western North Carolina.'},
- {n:'Greater Greenwood United Ministries',w:'Greenwood, SC',p:'Our ministry partner for the emergency food pantry, serving neighbors right here in Greenwood.'},
- {n:'IMB Missionaries',w:'Around the world',p:'Through the Lottie Moon Christmas Offering, we send and sustain Southern Baptist missionaries worldwide.'},
- {n:'Prison Ministry',w:'South Carolina',p:'Christmas joy packets carry hope to inmates through the SC Department of Corrections.'},
- {n:'Medical Missions',w:'Global health',p:'Sample text: Medical mission teams share care and the gospel. Their story video plays here.'}];
-const P2=new Player($('st2'));fit($('scr2'),$('st2'));
-let pState={i:-1,t0:0};
-function partnerData(i){const p=partners[i]||partners[0];return {m:'Our',y:'Partners',right:'MISSION\nPARTNERS',s:[{k:p.w,h:p.n,h2:'',p:p.p,qr:false,media:[null]}]}}
-$('pgrid').innerHTML=partners.map((p,i)=>'<button data-i="'+i+'">'+esc(p.n.replace(/\s*\/\s*/g,' '))+'<small>'+esc(p.w)+'</small></button>').join('');
-$('pgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;P2.build(partnerData(i));pState={i,t0:performance.now()};
- document.querySelectorAll('#pgrid button').forEach((x,j)=>x.classList.toggle('on',j===i))});
-function tick2(now){if(pState.i>=0&&!$('v2').hidden){const e=(now-pState.t0)/1000;let u;
-  const D=P2.durs[0];if(e<.5)u=1+e;else if(e<20)u=1.5+Math.min(e-.5,D-3.1);else if(e<21.5)u=D-1.5+(e-20);else{u=0;pState.i=-1;document.querySelectorAll('#pgrid button').forEach(x=>x.classList.remove('on'));$('stxt').textContent='Showing the standby card';$('meter').style.width='0'}
-  P2.render(u);if(pState.i>=0){$('meter').style.width=Math.min(100,e/20*100)+'%';$('stxt').textContent='Showing '+partners[pState.i].n.replace(/\s*\/\s*/g,' ')+(e<20?', back in '+Math.ceil(20-e)+'s':'')}}
+/* ---------- Interactive Display: branded world map, partner pins, iPad control ---------- */
+/* Natural Earth projection fitted to the 1920x1080 map artwork (worldmap.svg) */
+const PJ={k:328.6267593082721,tx:958.001084697019,ty:613.8252998952105};
+const neX=p2=>{const p4=p2*p2;return 0.8707-0.131979*p2+p4*(-0.013791+p4*(0.003971*p2-0.001529*p4))};
+const neY=(p,p2)=>{const p4=p2*p2;return p*(1.007226+p2*(0.015085+p4*(-0.044475+0.028874*p2-0.005916*p4)))};
+function proj(lng,lat){const l=lng*Math.PI/180,p=lat*Math.PI/180,p2=p*p;return [PJ.tx+PJ.k*l*neX(p2),PJ.ty-PJ.k*neY(p,p2)]}
+function unproj(X,Y){const x=(X-PJ.tx)/PJ.k,y=(PJ.ty-Y)/PJ.k;let p=y;
+ for(let n=0;n<25;n++){const p2=p*p,p4=p2*p2,f=neY(p,p2)-y,df=1.007226+p2*(3*0.015085+p4*(7*-0.044475+9*0.028874*p2-11*0.005916*p4));const d=f/df;p-=d;if(Math.abs(d)<1e-9)break}
+ const lng=x/neX(p*p)*180/Math.PI,lat=p*180/Math.PI;return [Math.max(-180,Math.min(180,lng)),Math.max(-85,Math.min(85,lat))]}
+
+const PLIM={h:34,m1:11,m2:8};
+const PDURS=[20,30,45,60];
+const newPartner=()=>({h:'',m1:'',m2:'',lat:20,lng:0,p:'',media:[],qr:false,qa:'Learn',qb:'MORE',u:'https://www.southmain.church',dur:30});
+const SAMPLE_PARTNERS=[
+ {h:'Zambia Partners',m1:'Lusaka',m2:'ZAMBIA',lat:-15.39,lng:28.32,p:'Sample text: South Main teams have served alongside partners in Zambia. Updates from the field play here.'},
+ {h:'Western NC Relief',m1:'Asheville',m2:'NC',lat:35.6,lng:-82.55,p:'Sample text: Volunteers from South Main helped rebuild homes in western North Carolina.'},
+ {h:'Greenwood United Ministries',m1:'Greenwood',m2:'SC',lat:34.19,lng:-82.16,p:'Our ministry partner for the emergency food pantry, serving neighbors right here in Greenwood.'},
+ {h:'IMB Missionaries',m1:'Richmond',m2:'VA',lat:37.54,lng:-77.43,p:'Through the Lottie Moon Christmas Offering, we send and sustain Southern Baptist missionaries worldwide.'},
+ {h:'Prison Ministry',m1:'Columbia',m2:'SC',lat:34.0,lng:-81.03,p:'Christmas joy packets carry hope to inmates through the SC Department of Corrections.'},
+ {h:'Medical Missions',m1:'Tegucigalpa',m2:'HONDURAS',lat:14.07,lng:-87.19,p:'Sample text: Medical mission teams share care and the gospel. Their story video plays here.'}
+].map(p=>Object.assign(newPartner(),p));
+let pdata={partners:JSON.parse(JSON.stringify(SAMPLE_PARTNERS))};
+
+/* a partner shown as a Focus-style slide: map on the photo side, text on the right */
+const asFocus=p=>({k:'',h:p.h,h2:'',p:p.p,qr:p.qr,qa:p.qa,qb:p.qb,u:p.u,media:p.media||[]});
+const lerp=(a,b,q)=>a+(b-a)*q;
+
+function MapPlayer(stage){this.stage=stage;this.mode='idle';this.sel=-1;this.t0=0;this.cur={s:1,x:0,y:0};this.from={s:1,x:0,y:0};this.keepPanel=false;this.onchange=null}
+MapPlayer.prototype.build=function(){const st=this.stage;
+ st.innerHTML='<div class="L bgL">'+TOPO_SVG+'</div>'+
+  '<div class="L sea"></div><div class="L mz"><img class="wmap" src="worldmap.svg" alt=""></div>'+
+  '<div class="L pins"></div>'+
+  '<img class="mwm" src="wordmark.svg" alt="">'+
+  '<div class="prompt"><i>Tap a pin on the iPad to meet</i><b>Our Mission Partners</b></div>'+
+  '<div class="L tpanel"><div class="L bgL">'+TOPO_SVG+'</div></div><div class="L slot"></div>';
+ this.topo=[...st.querySelectorAll('.bgL')[0].querySelectorAll('path[data-i]')];
+ this.topo2=[...st.querySelectorAll('.tpanel path[data-i]')];
+ this.mz=st.querySelector('.mz');this.sea=st.querySelector('.sea');this.pinL=st.querySelector('.pins');this.prompt=st.querySelector('.prompt');this.mwm=st.querySelector('.mwm');
+ this.panel=st.querySelector('.tpanel');this.slot=st.querySelector('.slot');
+ this.pins();if(this.sel>=0&&this.mode==='in')this.section()};
+MapPlayer.prototype.pins=function(){this.P=pdata.partners.map(p=>proj(+p.lng||0,+p.lat||0));
+ this.pinL.innerHTML=pdata.partners.map((p,i)=>'<i class="pin" data-i="'+i+'"></i>').join('');this.pinEls=[...this.pinL.children]};
+MapPlayer.prototype.section=function(){const p=pdata.partners[this.sel];if(!p){this.slot.innerHTML='';return}
+ const s=asFocus(p);this.slot.innerHTML=Player.prototype.sectionHTML(s,0,p.m1||' ',p.m2||' ');
+ const el=this.slot.firstElementChild;el.style.visibility='visible';
+ el.querySelectorAll('.code').forEach(c=>{try{new QRCode(c,{text:c.dataset.u,width:328,height:328,colorDark:'#e9ec6b',colorLight:'#3e4938',correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
+ Player.prototype.layout.call({issues:[]},el,s,0);this.ct=el;this.D=+p.dur||30};
+MapPlayer.prototype.target=function(i){const P=this.P[i]||[960,540],Z=3.4;return {s:Z,x:435-P[0]*Z,y:540-P[1]*Z}};
+MapPlayer.prototype.select=function(i,now){const was=this.mode==='in'&&this.sel>=0;
+ this.from=Object.assign({},this.cur);this.sel=i;this.mode='in';this.t0=now;this.keepPanel=was;this.section();this.onchange&&this.onchange()};
+MapPlayer.prototype.release=function(now){if(this.mode!=='in')return;this.from=Object.assign({},this.cur);this.mode='out';this.t0=now;this.onchange&&this.onchange()};
+MapPlayer.prototype.idle=function(){this.mode='idle';this.sel=-1;this.cur={s:1,x:0,y:0};this.slot.innerHTML='';this.ct=null;this.onchange&&this.onchange()};
+MapPlayer.prototype.render=function(now){const e=(now-this.t0)/1000,ts=now/1000;
+ let to={s:1,x:0,y:0},z=1,panelP=0,textO=1,promptO=1;
+ if(this.mode==='in'){to=this.target(this.sel);z=eio(clamp(e/1.4));panelP=this.keepPanel?1:eio(clamp((e-.9)/.6));promptO=1-clamp(e/.4);
+  if(e>this.D)this.release(now)}
+ else if(this.mode==='out'){z=eio(clamp((e-.3)/1.3));panelP=1-eio(clamp((e-.2)/.6));textO=1-clamp(e/.3);promptO=clamp((e-1.1)/.5);
+  if(e>1.7){this.idle();return this.render(now)}}
+ const c=this.cur={s:lerp(this.from.s,to.s,z),x:lerp(this.from.x,to.x,z),y:lerp(this.from.y,to.y,z)};
+ if(this.mode==='idle')this.from={s:1,x:0,y:0};
+ this.mz.style.transform='translate('+c.x+'px,'+c.y+'px) scale('+c.s+')';
+ this.sea.style.opacity=clamp((c.s-1)/2.4);
+ this.pinEls.forEach((el,i)=>{const P=this.P[i];el.style.transform='translate('+(P[0]*c.s+c.x)+'px,'+(P[1]*c.s+c.y)+'px)';
+  const on=i===this.sel&&this.mode!=='idle';el.classList.toggle('on',on);el.style.opacity=this.mode==='idle'||on?1:Math.max(.0,1-z)});
+ this.prompt.style.opacity=promptO;this.mwm.style.opacity=promptO;
+ // text panel: slides in from the right with the same breathing edge as the Focus slides
+ const wob=wobble(MASK.l,ts);
+ this.panel.style.transform='translateX('+((1-panelP)*1180)+'px)';this.panel.style.visibility=panelP>0?'visible':'hidden';
+ this.panel.style.clipPath='path(evenodd,"M-40 -40H1960V1120H-40Z '+wob+'")';
+ if(this.ct){const ct=this.ct,u=this.keepPanel?e+.9:e;
+  [['.a0',1.35],['.a1',1.5],['.a2',2.05],['.a3',2.75]].forEach(([sel,st])=>{const el=ct.querySelector(sel);if(!el)return;const p=clamp((u-st)/.7);
+   el.style.opacity=eout(p)*textO;el.style.transform='translateY('+((1-eout(p))*36)+'px)'});
+  const rl=ct.querySelector('.rl');if(rl){const p=eio(clamp((u-2.35)/.75));rl.style.clipPath='inset(-8px -8px '+((1-p)*(+rl.getAttribute('height')+8))+'px -8px)'}
+  const ul=ct.querySelector('.ul');if(ul){const p=eio(clamp((u-3.2)/.55)),W=+ul.getAttribute('width');ul.style.clipPath='inset(-8px -8px -8px '+((1-p)*(W+8))+'px)'}
+  // photos and videos fade in over the map after it has shown the pin
+  const ph=ct.querySelector('.ph');ph.style.clipPath='path("'+wob+'")';
+  const ms=[...ph.children].filter(x=>!x.classList.contains('ph0')),M=ms.length;ph.querySelectorAll('.ph0').forEach(x=>x.style.display='none');
+  const start=4.5,slot=M?(this.D-start-1.5)/M:1;
+  ms.forEach((el,j)=>{const b=start+j*slot,nxt=start+(j+1)*slot,last=j===M-1;
+   let op=clamp((u-b)/.75);if(!last&&u>=nxt+.75)op=0;if(this.mode==='out')op*=textO;   // each one stays until the next has faded in over it
+   el.style.opacity=this.mode==='in'||this.mode==='out'?op:0;
+   const q=clamp((u-b)/Math.max(1,(last?this.D:nxt+.375)-b)),mv=j%4,Zm=.045,X=26;
+   el.style.transform=mv===0?'scale('+(1+Zm*q)+')':mv===2?'scale('+(1+Zm*(1-q))+')':'translateX('+((mv===1?1:-1)*X*(1-2*q))+'px) scale('+(1+Zm*.8)+')';
+   if(el.tagName==='VIDEO'){const vis=op>0;if(vis&&el.paused)el.play().catch(()=>{});if(!vis&&!el.paused)el.pause()}})}
+ topoFrame(this.topo,ts);if(panelP>0)topoFrame(this.topo2,ts)};
+MapPlayer.prototype.left=function(now){return this.mode==='in'?Math.max(0,this.D-(now-this.t0)/1000):0};
+
+const MP=new MapPlayer($('st2'));fit($('scr2'),$('st2'));
+let placing=-1;
+
+/* ---------- iPad preview: pannable, zoomable map with pins, plus a list ---------- */
+const PAD={s:1,x:0,y:0,b:1,W:0,H:0};
+function padFit(){const v=$('pview');PAD.W=v.clientWidth;PAD.H=v.clientHeight;PAD.b=PAD.W/1920;PAD.min=PAD.H/(1080*PAD.b);if(PAD.s<PAD.min)padReset()}
+function padReset(){PAD.s=PAD.min||1;PAD.x=0;PAD.y=(PAD.H-1080*PAD.b*PAD.s)/2;padApply()}
+function padClamp(){const w=1920*PAD.b*PAD.s,h=1080*PAD.b*PAD.s;PAD.x=w<=PAD.W?(PAD.W-w)/2:Math.min(0,Math.max(PAD.W-w,PAD.x));PAD.y=h<=PAD.H?(PAD.H-h)/2:Math.min(0,Math.max(PAD.H-h,PAD.y))}
+function padApply(){padClamp();const k=PAD.b*PAD.s;$('pmz').style.transform='translate('+PAD.x+'px,'+PAD.y+'px) scale('+k+')';$('pmz').style.setProperty('--inv',1/k);
+ $('pmz').classList.toggle('labels',PAD.s>=PAD.min*2.2)}
+function padZoom(f,cx,cy){const s0=PAD.s,s1=Math.max(PAD.min,Math.min(PAD.min*9,s0*f));cx=cx??PAD.W/2;cy=cy??PAD.H/2;
+ PAD.x=cx-(cx-PAD.x)*s1/s0;PAD.y=cy-(cy-PAD.y)*s1/s0;PAD.s=s1;padApply()}
+function padPins(){$('ppins').innerHTML=pdata.partners.map((p,i)=>{const P=proj(+p.lng||0,+p.lat||0);
+ return '<button class="ppin'+(MP.sel===i&&MP.mode==='in'?' on':'')+'" data-i="'+i+'" style="left:'+P[0]+'px;top:'+P[1]+'px" aria-label="'+esc(p.h||'Partner '+(i+1))+'"><i></i><span>'+esc(p.h||'Partner '+(i+1))+'</span></button>'}).join('');
+ $('plitems').innerHTML=pdata.partners.map((p,i)=>'<button data-i="'+i+'"><b>'+esc(p.h||'Partner '+(i+1))+'</b><small>'+esc([p.m1,p.m2].filter(Boolean).join(', '))+'</small></button>').join('')}
+function padShow(i){MP.select(i,performance.now());$('plist').hidden=true;const P=proj(+pdata.partners[i].lng,+pdata.partners[i].lat);
+ // glide the iPad map to the pin as well
+ const s1=Math.max(PAD.s,PAD.min*2.4),k=PAD.b*s1;PAD.s=s1;PAD.x=PAD.W/2-P[0]*k;PAD.y=PAD.H/2-P[1]*k;$('pmz').classList.add('glide');padApply();setTimeout(()=>$('pmz').classList.remove('glide'),650)}
+(()=>{const v=$('pview'),pts=new Map();let moved=0,last=null,pinch=null,downPin=null;
+ v.addEventListener('pointerdown',e=>{downPin=e.target.closest('.ppin');v.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:PAD.s}}});
+ v.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);const r=v.getBoundingClientRect();
+  if(pts.size===2&&pinch){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);padZoom(pinch.s*d/pinch.d/PAD.s,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);moved=9;return}
+  const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);PAD.x+=dx;PAD.y+=dy;padApply()});
+ const up=e=>{v.releasePointerCapture&&v.releasePointerCapture(e.pointerId);const had=pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+  if(!had||moved>6||e.type==='pointercancel')return;
+  const pin=downPin;downPin=null;const r=v.getBoundingClientRect(),k=PAD.b*PAD.s;
+  if(placing>=0){const X=(e.clientX-r.left-PAD.x)/k,Y=(e.clientY-r.top-PAD.y)/k;placeAt(X,Y);return}
+  if(pin)padShow(+pin.dataset.i)};
+ v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
+ v.addEventListener('wheel',e=>{e.preventDefault();const r=v.getBoundingClientRect();padZoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ $('pzi').onclick=()=>padZoom(1.6);$('pzo').onclick=()=>padZoom(1/1.6);
+ $('pbrowse').onclick=()=>{$('plist').hidden=false};$('plclose').onclick=()=>{$('plist').hidden=true};
+ $('plitems').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)padShow(+b.dataset.i)});
+ new ResizeObserver(()=>{padFit();padApply()}).observe(v)})();
+/* clicking the TV preview while placing a pin */
+$('scr2').addEventListener('click',e=>{if(placing<0)return;const r=$('scr2').getBoundingClientRect(),c=MP.cur;
+ const X=((e.clientX-r.left)/r.width*1920-c.x)/c.s,Y=((e.clientY-r.top)/r.height*1080-c.y)/c.s;placeAt(X,Y)});
+function placeAt(X,Y){const i=placing;if(i<0)return;const [lng,lat]=unproj(X,Y);const p=pdata.partners[i];p.lat=+lat.toFixed(3);p.lng=+lng.toFixed(3);
+ placing=-1;document.body.classList.remove('placing');$('pplace').hidden=true;psnap(true);prebuild();psheet()}
+
+/* status under the TV, and the iPad's "now showing" line */
+MP.onchange=()=>{padPins();const n=MP.mode==='in'?pdata.partners[MP.sel]:null;$('pnow').hidden=!n;if(n)$('pnow').innerHTML='Now on the screen: <b>'+esc(n.h)+'</b>'};
+function tick2(now){if(!$('v2').hidden){MP.render(now);
+  const left=MP.left(now);$('meter').style.width=MP.mode==='in'?Math.min(100,(1-left/MP.D)*100)+'%':'0';
+  $('stxt').textContent=placing>=0?'Click the spot for this partner’s pin, on the TV or the iPad map':MP.mode==='in'?'Showing '+(pdata.partners[MP.sel]||{}).h+', back to the map in '+Math.ceil(left)+'s':MP.mode==='out'?'Going back to the map':'Waiting for someone to tap the iPad'}
  requestAnimationFrame(tick2)}
 
-let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('.tabs').style.visibility=n===3?'hidden':'';document.querySelector('#t3 .lbBack').hidden=n!==3;$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2&&pState.i<0)P2.render(0)}
+/* ---------- partner content cards (same pieces as the Focus cards) ---------- */
+let psaved=null;const PST={undo:[],redo:[],last:JSON.stringify(pdata),t:0};
+const pdirty=()=>JSON.stringify(pdata)!==psaved;
+function psnap(force){const j=JSON.stringify(pdata);if(j===PST.last)return;const now=Date.now();
+ if(force||now-PST.t>1200||!PST.undo.length){PST.undo.push(PST.last);if(PST.undo.length>200)PST.undo.shift()}PST.t=force?0:now;PST.last=j;PST.redo=[];pstatus()}
+function prestore(j){pdata=JSON.parse(j);PST.last=j;prebuild();psheet();pstatus()}
+$('pundo').onclick=()=>{if(!PST.undo.length)return;PST.redo.push(PST.last);prestore(PST.undo.pop())};
+$('predo').onclick=()=>{if(!PST.redo.length)return;PST.undo.push(PST.last);prestore(PST.redo.pop())};
+let pbusy=false;
+function pstatus(){const d=pdirty();$('pundo').disabled=!PST.undo.length;$('predo').disabled=!PST.redo.length;$('psave').disabled=pbusy||!d;
+ const st=$('psstat');st.className='sstat'+(d?' dirty':'');st.textContent=pbusy||(d?'Unsaved changes':psaved?'Saved':'Not saved yet')}
+function prebuild(){if(MP.sel>=pdata.partners.length)MP.idle();MP.build();padPins();pwarn()}
+/* text checks use the same layout rules as the Focus slides */
+const MEAS=(()=>{const d=document.createElement('div');d.className='stage';d.setAttribute('aria-hidden','true');d.style.cssText='position:fixed;left:-4000px;top:0;visibility:hidden;pointer-events:none';document.body.appendChild(d);return d})();
+function pissues(){const out=[];pdata.partners.forEach((p,i)=>{const s=asFocus(p);MEAS.innerHTML=Player.prototype.sectionHTML(s,0,p.m1||' ',p.m2||' ');
+  const L={issues:[]};Player.prototype.layout.call(L,MEAS.firstElementChild,s,0);L.issues.forEach(x=>out.push({i,soft:x.soft,msg:x.msg.replace(/^Focus \d+/,'Partner '+(i+1))}));
+  if((p.m1||'').length>PLIM.m1||(p.m2||'').length>PLIM.m2)out.push({i,msg:'Partner '+(i+1)+': the place lines are too long for the badge.'});
+  (p.media||[]).forEach((m,j)=>{const r=MINFO.get(mUrl(m));if(r&&r.msg)out.push({i,soft:!r.hard,msg:'Partner '+(i+1)+', item '+(j+1)+': '+r.msg})})});MEAS.innerHTML='';return out}
+function pwarn(){const w=$('pwarn'),iss=pissues(),hard=iss.filter(x=>!x.soft);w.hidden=!iss.length;w.style.borderColor=hard.length?'':'var(--line)';w.style.background=hard.length?'':'var(--panel)';
+ w.innerHTML=(hard.length?'<b>Fix before going live</b>':'<b style="color:var(--ink)">Heads up</b>')+'<ul>'+iss.map(x=>'<li>'+esc(x.msg)+'</li>').join('')+'</ul>';
+ document.querySelectorAll('#psecs .sec').forEach((el,i)=>{el.style.borderColor=hard.some(x=>x.i===i)?'var(--warn)':''})}
+function psheet(){const L=pdata.partners;$('addPartner').hidden=L.length>=24;L.forEach(p=>(p.media||[]).forEach(checkOne));
+ $('psecs').innerHTML=L.map((p,i)=>{const M=(p.media||[]).filter(Boolean).length;
+  return '<div class="sec" data-i="'+i+'"><h4>Partner '+(i+1)+'<span class="fctl"><button data-mv="-1" aria-label="Move partner '+(i+1)+' up"'+(i?'':' disabled')+'>↑</button><button data-mv="1" aria-label="Move partner '+(i+1)+' down"'+(i<L.length-1?'':' disabled')+'>↓</button>'+(L.length>1?'<button data-del aria-label="Remove partner '+(i+1)+'">Remove</button>':'')+'</span></h4>'+
+  '<div class="col"><label class="f">Name<input data-k="h" value="'+esc(p.h)+'"></label><div class="cnt" data-c="h"></div>'+
+   '<div class="two"><label class="f">Badge top line<input data-k="m1" value="'+esc(p.m1)+'" placeholder="e.g. Lusaka"></label><label class="f">Badge bottom line<input data-k="m2" value="'+esc(p.m2)+'" placeholder="e.g. ZAMBIA"></label></div><div class="cnt" data-c="m"></div>'+
+   '<div class="f">Map pin</div><div class="pinrow"><span class="cnt">'+(+p.lat).toFixed(2)+'°, '+(+p.lng).toFixed(2)+'°</span><button class="btn qrbtn" data-place>Place on map</button></div>'+
+   '<div class="two"><label class="f">Latitude<input data-k="lat" inputmode="decimal" value="'+esc(p.lat)+'"></label><label class="f">Longitude<input data-k="lng" inputmode="decimal" value="'+esc(p.lng)+'"></label></div></div>'+
+  '<div class="col"><div class="f" id="pdl'+i+'">Description</div><div class="rtebar"><button class="fmt" data-cmd="bold"><b>Bold</b></button><button class="fmt" data-cmd="italic"><i>Italics</i></button><span>'+HINT+'</span></div><div class="rte" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="pdl'+i+'" data-k="p">'+mdHtml(p.p)+'</div><div class="cnt" data-c="p"></div></div>'+
+  '<div class="col m"><div class="timing"><label class="f">Time on screen<select data-k="dur">'+PDURS.map(x=>'<option value="'+x+'"'+((+p.dur||30)===x?' selected':'')+'>'+x+' seconds</option>').join('')+'</select></label><div class="cnt">'+(M?M+(M>1?' photos or videos':' photo or video')+' after the map':'Shows the map only. Add photos or a video.')+'</div></div>'+
+  '<div class="thumbs">'+(p.media||[]).map((src,j)=>{const u=src?(typeof src==='object'?src.url:src):'';const v=src&&typeof src==='object'&&src.v;
+    return '<label class="thumb">'+(u?(v?'<video src="'+esc(mu(u))+'" muted></video>':'<img src="'+esc(mu(u))+'" alt="">'):'')+'<span>'+(v?'Video ':'Photo ')+(j+1)+'</span><input type="file" accept="image/*,video/*" data-m="'+j+'" aria-label="Replace item '+(j+1)+' for partner '+(i+1)+'"><button class="rm" data-rm="'+j+'" aria-label="Remove item '+(j+1)+'">×</button></label>'}).join('')+
+   ((p.media||[]).length<6?'<label class="thumb add"><span>+ Add photo or video</span><input type="file" accept="image/*,video/*" data-m="'+(p.media||[]).length+'" aria-label="Add a photo or video for partner '+(i+1)+'"></label>':'')+'</div>'+
+  (p.qr?'<div class="qrf"><label class="f">QR card words<input data-k="qa" value="'+esc(p.qa)+'" placeholder="Small word, e.g. Learn"></label><input data-k="qb" value="'+esc(p.qb)+'" placeholder="Big word, e.g. MORE" aria-label="QR big word"><input data-k="u" value="'+esc(p.u)+'" placeholder="Link for the QR code" aria-label="QR link"><button class="btn qrbtn" data-qr="0">Remove QR card</button></div>'
+   :'<button class="btn qrbtn" data-qr="1">+ Add QR card</button>')+'</div></div>'}).join('');
+ L.forEach((_,i)=>pcounts(i))}
+function pcounts(i){const p=pdata.partners[i],el=document.querySelector('#psecs .sec[data-i="'+i+'"]');if(!el)return;
+ const c=(txt,bad,x)=>{const e=el.querySelector('[data-c='+x+']');e.textContent=txt;e.className='cnt'+(bad?' bad':'')};
+ c(p.h.length+' / '+PLIM.h+(p.h.length>PLIM.h?' · over the limit':''),p.h.length>PLIM.h,'h');
+ const m1=(p.m1||'').length,m2=(p.m2||'').length;c('Top '+m1+' / '+PLIM.m1+' · bottom '+m2+' / '+PLIM.m2+(m1>PLIM.m1||m2>PLIM.m2?' · too long for the badge':''),m1>PLIM.m1||m2>PLIM.m2,'m');
+ const n=plain(p.p).length,max=p.qr?LIM.pQR:LIM.pNo;c(n+' / '+max+(n>max?' · over the limit':''),n>max,'p')}
+const pshow=i=>{MP.select(i,performance.now())};
+let pdeb;
+$('psecs').addEventListener('input',e=>{const sec=e.target.closest('.sec'),k=e.target.dataset.k;if(!sec||!k)return;const i=+sec.dataset.i,p=pdata.partners[i];
+ let v=e.target.classList.contains('rte')?htmlMd(e.target):e.target.value;if(k==='lat'||k==='lng'){v=parseFloat(v);if(!isFinite(v))return}if(k==='dur')v=+v;p[k]=v;psnap();pcounts(i);
+ clearTimeout(pdeb);pdeb=setTimeout(()=>{MP.pins();padPins();if(MP.sel===i&&MP.mode==='in')MP.section();else if(k!=='lat'&&k!=='lng')pshow(i);pwarn()},300)});
+$('psecs').addEventListener('paste',e=>{if(!e.target.closest('.rte'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
+$('psecs').addEventListener('mousedown',e=>{const f=e.target.closest('.fmt');if(!f)return;e.preventDefault();const ed=f.closest('.col').querySelector('.rte');if(document.activeElement!==ed)ed.focus();document.execCommand(f.dataset.cmd);ed.dispatchEvent(new Event('input',{bubbles:true}))});
+$('psecs').addEventListener('click',e=>{if(e.target.closest('.fmt'))return;const sec=e.target.closest('.sec');if(!sec)return;const i=+sec.dataset.i,L=pdata.partners;
+ const mv=e.target.closest('[data-mv]'),dl=e.target.closest('[data-del]'),rm=e.target.closest('[data-rm]'),q=e.target.closest('[data-qr]'),pl=e.target.closest('[data-place]');
+ if(mv){const j=i+(+mv.dataset.mv);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];psnap(true);MP.idle();prebuild();psheet();return}
+ if(dl){L.splice(i,1);psnap(true);MP.idle();prebuild();psheet();return}
+ if(rm){e.preventDefault();L[i].media.splice(+rm.dataset.rm,1);psnap(true);MP.section();psheet();pwarn();return}
+ if(q){L[i].qr=q.dataset.qr==='1';psnap(true);psheet();pshow(i);pwarn();return}
+ if(pl){placing=i;MP.release(performance.now());document.body.classList.add('placing');$('pplace').hidden=false;
+  $('pplace').innerHTML='<span>Placing the pin for <b>'+esc(L[i].h||'Partner '+(i+1))+'</b>: click the spot on the TV preview or the iPad map. Zoom in on the iPad map for a precise spot.</span><button class="btn" id="pplaceX">Cancel</button>';
+  $('pplaceX').onclick=()=>{placing=-1;document.body.classList.remove('placing');$('pplace').hidden=true};$('scr2').scrollIntoView({block:'center',behavior:'smooth'});return}});
+$('psecs').addEventListener('change',e=>{const j=e.target.dataset.m;if(j==null)return;const i=+e.target.closest('.sec').dataset.i,f=e.target.files[0];if(!f)return;
+ const url=URL.createObjectURL(f);FILES.set(url,f);(pdata.partners[i].media=pdata.partners[i].media||[])[+j]={url,v:f.type.startsWith('video'),f:'l'};psnap(true);psheet();pshow(i);pwarn()});
+$('addPartner').onclick=()=>{pdata.partners.push(newPartner());psnap(true);prebuild();psheet();
+ const el=document.querySelector('#psecs .sec[data-i="'+(pdata.partners.length-1)+'"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})};
+
+/* save: this browser for the draft, the GitHub repo for the live editor */
+$('psave').onclick=async()=>{if(pbusy)return;if(LIVE&&!TOKEN){connectBox(true);return}pbusy='Saving…';pstatus();
+ try{const files=[],c=await withUploads({s:pdata.partners},'partners',files);const out={partners:c.s};
+  if(LIVE){files.push({path:'partners/partners.json',text:JSON.stringify(out,null,1)+'\n'});await GH.commit(files,'Save mission partners'+(who()?' ('+who()+')':''));
+   pdata.partners.forEach(p=>(p.media||[]).forEach((m,j)=>{const u=m&&(typeof m==='object'?m.url:m),pth=u&&UPLOADED.get(u);if(pth)p.media[j]=typeof m==='object'?Object.assign({},m,{url:pth}):pth}))}
+  else if(!ls.set('mc_partners',JSON.stringify(out)))throw new Error('This browser would not store it');
+  psaved=JSON.stringify(pdata);PST.last=psaved;$('pnote').innerHTML='<span class="ok">Saved the mission partners.</span>'}
+ catch(err){$('pnote').innerHTML='<span class="bad">Couldn’t save.</span> '+esc(err.message)}
+ pbusy=false;pstatus()};
+async function pload(){try{let d=null;
+  if(LIVE)d=await readJSON('partners/partners.json');else{const j=ls.get('mc_partners');d=j&&JSON.parse(j)}
+  if(d&&Array.isArray(d.partners)&&d.partners.length)pdata={partners:d.partners.map(p=>Object.assign(newPartner(),p))}}catch(e){}
+ psaved=JSON.stringify(pdata);PST.last=psaved;PST.undo=[];PST.redo=[];prebuild();psheet();pstatus()}
+
+
+let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('.tabs').style.visibility=n===3?'hidden':'';document.querySelector('#t3 .lbBack').hidden=n!==3;$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2){padFit();padReset()}}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab($('v3').hidden?3:screen);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const inp=$(b.dataset.copy);
  try{await navigator.clipboard.writeText(inp.value)}catch(err){inp.select();try{document.execCommand('copy')}catch(e2){}}
@@ -864,10 +1111,10 @@ window.__render=x=>{playing=false;t=x;P1.render(x)};
 /* export: the content as JSON, for the renderer */
 window.__content=()=>JSON.stringify(data,null,1);
 if(!RM){
-rebuild();sheet();P2.build(partnerData(0));P2.render(0);
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{rebuild();P2.build(partnerData(0));P2.render(0)});
+rebuild();sheet();pload();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{rebuild();prebuild()});
 initEditor();
-if(LIVE)realFonts(KIT).then(r=>{if(r){rebuild();P2.build(partnerData(0));P2.render(0)}});
+if(LIVE)realFonts(KIT).then(r=>{if(r){rebuild();prebuild()}});
 requestAnimationFrame(tick);requestAnimationFrame(tick2);
 }else{
 /* render mode: the bare 1920x1080 stage, content from content.json, real fonts when the kit loads */

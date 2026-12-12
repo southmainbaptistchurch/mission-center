@@ -35,7 +35,7 @@ jobs:
       - name: Add the editor
         run: |
           mkdir -p site/editor
-          cp web/index.html web/wordmark.svg web/go.svg web/sm-logo.svg site/editor/
+          cp web/index.html web/wordmark.svg web/go.svg web/sm-logo.svg web/worldmap.svg site/editor/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
