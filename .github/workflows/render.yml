@@ -3,9 +3,10 @@ name: Render Mission Center loop
 on:
   push:
     branches: [main]
-    # Saving a month (months/*.json) or uploading media (web/media/) does not render.
-    # Go Live writes web/content.json, which does.
-    paths: ['web/content.json', 'web/index.html', 'web/*.svg', 'scripts/**', '.github/workflows/render.yml']
+    # Go Live writes web/content.json, which renders. Saving a month, uploading media,
+    # or changing the editor page does not (editor changes publish through editor.yml).
+    # When a template change affects the video's look, start this workflow by hand.
+    paths: ['web/content.json', 'scripts/**', '.github/workflows/render.yml']
   # Just after midnight Eastern on the 1st: switch to that month's saved content.
   schedule:
     - cron: '7 5 1 * *'
@@ -17,7 +18,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: render
   cancel-in-progress: true
 
 jobs:
@@ -85,10 +86,19 @@ jobs:
           PRESET: medium
         # Google Chrome (preinstalled on the runner) decodes H.264 video clips; plain Chromium does not.
         run: node scripts/render.mjs --scale 2 --fps 60 --out site --channel chrome
-      - name: Add the editor to the site
+      # Keep the finished video so editor-only updates can republish without rendering again.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: site
+          retention-days: 90
+          compression-level: 0
+      - name: Add the latest editor to the site
         run: |
+          # use the newest editor on main, even if it changed while this render ran
+          git fetch -q origin main
           mkdir -p site/editor
-          cp web/index.html web/wordmark.svg web/go.svg site/editor/
+          for f in index.html wordmark.svg go.svg; do git show origin/main:web/$f > site/editor/$f; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -96,6 +106,9 @@ jobs:
   deploy:
     needs: render
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
