@@ -75,8 +75,7 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .prompt b{display:block;font:800 58px/1 Outfit;letter-spacing:.035em;color:var(--sage);text-transform:uppercase}
 .pslot{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;padding:56px}
 .pp{position:relative;flex:none;width:840px;max-height:100%;background:var(--lime);border-radius:var(--r);padding:48px;display:flex;flex-direction:column;overflow:hidden;color:var(--olive);will-change:transform}
-.pp.has-m{height:100%}
-.pmed{position:relative;flex:1 1 0;min-height:210px;width:100%;border-radius:var(--r);overflow:hidden;background:var(--olive);margin-bottom:28px}
+.pmed{position:relative;flex:none;aspect-ratio:16/9;width:100%;border-radius:var(--r);overflow:hidden;background:var(--olive);margin-bottom:28px}
 .pmed>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .pp .loc{font:italic 400 48px/1.1 'DM Serif Display',serif;letter-spacing:.032em;margin-bottom:10px}
 .pp .nm{font:800 84px/88px Outfit;letter-spacing:.035em;text-transform:uppercase;text-wrap:balance;margin-bottom:26px}
@@ -592,16 +591,13 @@ async function sniff(f){ // look for the video codec tag at the start and end of
  const n=Math.min(f.size,2e6),parts=[f.slice(0,n),f.slice(Math.max(0,f.size-n))];let txt='';
  for(const b of parts){const u=new Uint8Array(await b.arrayBuffer());for(let k=0;k<u.length;k++)txt+=String.fromCharCode(u[k]>31&&u[k]<127?u[k]:46)}
  return /hvc1|hev1/.test(txt)?'hevc':/avc1/.test(txt)?'avc':/ap4[hx]|apch|apcn|apcs|apco/.test(txt)?'prores':''}
-function checkOne(m){const url=mUrl(m);if(!url||MINFO.has(url)||/^media2\//.test(url))return; // media/ = the draft's preview stillsMINFO.set(url,{});
+function checkOne(m){const url=mUrl(m);if(!url||MINFO.has(url)||/^media2\//.test(url))return;MINFO.set(url,{}); // media/ = the draft's preview stills
  const isV=typeof m==='object'?!!m.v:/\.(mp4|mov|m4v|webm)$/i.test(url),f=FILES.get(url),done=r=>{MINFO.set(url,r);warnings()};
  if(!isV){const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight;
    done(w<2560||h<1440?{msg:'this photo is only '+w+' \u00d7 '+h+' and may look soft on the 4K TV. Use one at least 3840 \u00d7 2160 if you can.'}:{})};
   im.onerror=()=>done({hard:1,msg:'this photo couldn\u2019t be opened. Use a JPG or PNG.'});im.src=mu(url);return}
  (async()=>{let r={};
-  if(f){const ok=/\.(mp4|m4v)$/i.test(f.name)||f.type==='video/mp4';const c=await sniff(f).catch(()=>'');
-   if(c==='hevc')r={hard:1,msg:'this video is HEVC (H.265), which the TV render can\u2019t use. Export it as MP4 with H.264.'};
-   else if(c==='prores')r={hard:1,msg:'this video is ProRes. Export it as MP4 with H.264.'};
-   else if(!ok)r={hard:1,msg:'export this video as MP4 with H.264 so the TV render can use it.'}}
+  // .mov, HEVC and ProRes are fine: the render converts any video to H.264 before it starts
   if(!r.msg){const v=document.createElement('video');v.muted=true;v.preload='metadata';
    const meta=await new Promise(res=>{v.onloadedmetadata=()=>res([v.videoWidth,v.videoHeight]);v.onerror=()=>res(null);setTimeout(()=>res(null),8000);v.src=mu(url)});
    if(meta&&(meta[0]<1920||meta[1]<1080))r={msg:'this video is only '+meta[0]+' \u00d7 '+meta[1]+' and may look soft on the 4K TV.'}}
@@ -654,7 +650,7 @@ function sheet(){$('addFocus').hidden=data.s.length>=6;checkAll();
   '<div class="col"><div class="f" id="dl'+i+'">Description</div><div class="rtebar"><button class="fmt" data-cmd="bold"><b>Bold</b></button><button class="fmt" data-cmd="italic"><i>Italics</i></button><span>'+HINT+'</span></div><div class="rte" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="dl'+i+'" data-k="p">'+mdHtml(s.p)+'</div><div class="cnt" data-c="p"></div></div>'+
   '<div class="col m"><div class="timing"><label class="f">Focus length<select data-k="dur">'+[15,20,25,30].map(x=>'<option value="'+x+'"'+((+s.dur||SEC)===x?' selected':'')+'>'+x+' seconds</option>').join('')+'</select></label>'+(()=>{const M=Math.max(1,s.media.filter(Boolean).length),each=((+s.dur||SEC)-.5)/M;return '<div class="cnt'+(each<3?' bad':'')+'">'+M+(M>1?' photos or videos':' photo or video')+' · about '+each.toFixed(1)+'s each'+(each<3?' · too quick to take in':'')+'</div>'})()+'</div>'+
   '<div class="thumbs">'+s.media.map((src,j)=>{const u=src?(typeof src==='object'?src.url:src):'';const v=src&&typeof src==='object'&&src.v;
-   return '<label class="thumb">'+(u?(v?'<video src="'+esc(mu(u))+'" muted></video>':'<img src="'+esc(mu(u))+'" alt="">'):'')+'<span>'+(v?'Video ':'Photo ')+(j+1)+'</span><input type="file" accept="image/*,video/*" data-m="'+j+'" aria-label="Replace item '+(j+1)+' in focus '+(i+1)+'"><button class="rm" data-rm="'+j+'" aria-label="Remove item '+(j+1)+'">×</button></label>'}).join('')+(s.media.length<6?'<label class="thumb add"><span>+ Add photo or video</span><input type="file" accept="image/*,video/*" data-m="'+s.media.length+'" aria-label="Add a photo or video to focus '+(i+1)+'"></label>':'')+'</div>'+
+   return '<label class="thumb">'+(u?(v?'<video src="'+esc(mu(u))+'" muted></video>':'<img src="'+esc(mu(u))+'" alt="">'):'')+'<span>'+(v?'Video ':'Photo ')+(j+1)+'</span><input type="file" accept="image/*,video/*,.mov,.m4v,.mp4" data-m="'+j+'" aria-label="Replace item '+(j+1)+' in focus '+(i+1)+'"><button class="rm" data-rm="'+j+'" aria-label="Remove item '+(j+1)+'">×</button></label>'}).join('')+(s.media.length<6?'<label class="thumb add"><span>+ Add photo or video</span><input type="file" accept="image/*,video/*,.mov,.m4v,.mp4" data-m="'+s.media.length+'" aria-label="Add a photo or video to focus '+(i+1)+'"></label>':'')+'</div>'+
   (s.qr?'<div class="qrf"><label class="f">QR card words<input data-k="qa" value="'+esc(s.qa)+'" placeholder="Small word, e.g. Scan to"></label><input data-k="qb" value="'+esc(s.qb)+'" placeholder="Big word, e.g. GIVE" aria-label="QR big word"><input data-k="u" value="'+esc(s.u)+'" placeholder="Link for the QR code" aria-label="QR link"><button class="btn qrbtn" data-qr="0">Remove QR card</button></div>'
    :'<button class="btn qrbtn" data-qr="1">+ Add QR card</button>')+'</div></div>').join('');
  data.s.forEach((_,i)=>counts(i));
@@ -675,7 +671,7 @@ $('secs').addEventListener('click',e=>{if(e.target.closest('.fmt'))return;
   snap(true);rebuild();sheet();if(mv)jump(i+(+mv.dataset.mv));return}const r=e.target.closest('[data-rm]');if(r){e.preventDefault();const i=+r.closest('.sec').dataset.i;data.s[i].media.splice(+r.dataset.rm,1);snap(true);rebuild();sheet();jump(i);return}
  const b=e.target.closest('[data-qr]');if(!b)return;const i=+b.closest('.sec').dataset.i;data.s[i].qr=b.dataset.qr==='1';snap(true);rebuild();sheet();jump(i)});
 $('secs').addEventListener('change',e=>{const j=e.target.dataset.m;if(j==null)return;const i=+e.target.closest('.sec').dataset.i,f=e.target.files[0];if(!f)return;
- {const url=URL.createObjectURL(f);FILES.set(url,f);data.s[i].media[+j]={url,v:f.type.startsWith('video'),f:photoSide(i)}}snap(true);rebuild();sheet();const D=P1.durs[i],M=data.s[i].media.length;t=P1.starts[i]+(+j?(+j)*(D-.5)/M+.6:1.8);P1.render(t)});
+ {const url=URL.createObjectURL(f);FILES.set(url,f);data.s[i].media[+j]={url,v:f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name),f:photoSide(i)}}snap(true);rebuild();sheet();const D=P1.durs[i],M=data.s[i].media.length;t=P1.starts[i]+(+j?(+j)*(D-.5)/M+.6:1.8);P1.render(t)});
 /* ---------- months, undo, save, versions, Go Live ---------- */
 const FILES=new Map();            // blob: url -> File picked this session
 const UPLOADED=new Map();         // blob: url -> 'media/…' once uploaded
@@ -1090,7 +1086,7 @@ function prebuild(){if(MP.sel>=pdata.partners.length)MP.idle();MP.build();padPin
 /* text checks use the same layout rules as the Focus slides */
 const MEAS=(()=>{const d=document.createElement('div');d.className='stage';d.setAttribute('aria-hidden','true');d.style.cssText='position:fixed;left:-4000px;top:0;visibility:hidden;pointer-events:none';document.body.appendChild(d);return d})();
 function pissues(){const out=[];pdata.partners.forEach((p,i)=>{MEAS.innerHTML='<div class="pslot">'+panelHTML(p)+'</div>';const pp=MEAS.querySelector('.pp');
-  pp.querySelectorAll('.pmed').forEach(m=>m.innerHTML='');   // the photo box shrinks to its minimum before text is cut
+  pp.querySelectorAll('.pmed').forEach(m=>m.innerHTML='');   // the 16:9 box keeps its size while measuring
   const over=pp.scrollHeight-pp.clientHeight;
   if(!hasLoc(p))out.push({i,msg:'Partner '+(i+1)+': pick a location from the list so it gets a pin on the map.'});
   if(over>2){const lines=Math.ceil(over/46);out.push({i,msg:'Partner '+(i+1)+': too much to fit on the panel. Cut about '+Math.ceil(lines*24)+' characters ('+lines+' line'+(lines>1?'s':'')+').'})}
@@ -1108,8 +1104,8 @@ function psheet(){const L=pdata.partners;$('addPartner').hidden=L.length>=24;L.f
   '<div class="col"><label class="f">Description<textarea data-k="p" rows="7">'+esc(p.p||'')+'</textarea></label><div class="cnt" data-c="p"></div></div>'+
   '<div class="col m"><div class="timing"><label class="f">Time on screen<select data-k="dur">'+PDURS.map(x=>'<option value="'+x+'"'+((+p.dur||30)===x?' selected':'')+'>'+x+' seconds</option>').join('')+'</select></label><div class="cnt">'+(M?M+(M>1?' photos or videos':' photo or video')+' after the map':'Shows the map only. Add photos or a video.')+'</div></div>'+
   '<div class="thumbs">'+(p.media||[]).map((src,j)=>{const u=src?(typeof src==='object'?src.url:src):'';const v=src&&typeof src==='object'&&src.v;
-    return '<label class="thumb">'+(u?(v?'<video src="'+esc(mu(u))+'" muted></video>':'<img src="'+esc(mu(u))+'" alt="">'):'')+'<span>'+(v?'Video ':'Photo ')+(j+1)+'</span><input type="file" accept="image/*,video/*" data-m="'+j+'" aria-label="Replace item '+(j+1)+' for partner '+(i+1)+'"><button class="rm" data-rm="'+j+'" aria-label="Remove item '+(j+1)+'">×</button></label>'}).join('')+
-   ((p.media||[]).length<6?'<label class="thumb add"><span>+ Add photo or video</span><input type="file" accept="image/*,video/*" data-m="'+(p.media||[]).length+'" aria-label="Add a photo or video for partner '+(i+1)+'"></label>':'')+'</div>'+
+    return '<label class="thumb">'+(u?(v?'<video src="'+esc(mu(u))+'" muted></video>':'<img src="'+esc(mu(u))+'" alt="">'):'')+'<span>'+(v?'Video ':'Photo ')+(j+1)+'</span><input type="file" accept="image/*,video/*,.mov,.m4v,.mp4" data-m="'+j+'" aria-label="Replace item '+(j+1)+' for partner '+(i+1)+'"><button class="rm" data-rm="'+j+'" aria-label="Remove item '+(j+1)+'">×</button></label>'}).join('')+
+   ((p.media||[]).length<6?'<label class="thumb add"><span>+ Add photo or video</span><input type="file" accept="image/*,video/*,.mov,.m4v,.mp4" data-m="'+(p.media||[]).length+'" aria-label="Add a photo or video for partner '+(i+1)+'"></label>':'')+'</div>'+
   '</div></div>'}).join('');
  L.forEach((_,i)=>pcounts(i))}
 function pcounts(i){const p=pdata.partners[i],el=document.querySelector('#psecs .sec[data-i="'+i+'"]');if(!el)return;
@@ -1152,7 +1148,7 @@ $('psecs').addEventListener('click',e=>{if(e.target.closest('.fmt'))return;const
   $('pplace').innerHTML='<span>Placing the pin for <b>'+esc(L[i].h||'Partner '+(i+1))+'</b>: click the spot on the TV preview or the iPad map. Zoom in on the iPad map for a precise spot.</span><button class="btn" id="pplaceX">Cancel</button>';
   $('pplaceX').onclick=()=>{placing=-1;document.body.classList.remove('placing');$('pplace').hidden=true};$('scr2').scrollIntoView({block:'center',behavior:'smooth'});return}});
 $('psecs').addEventListener('change',e=>{const j=e.target.dataset.m;if(j==null)return;const i=+e.target.closest('.sec').dataset.i,f=e.target.files[0];if(!f)return;
- const url=URL.createObjectURL(f);FILES.set(url,f);(pdata.partners[i].media=pdata.partners[i].media||[])[+j]={url,v:f.type.startsWith('video'),f:'l'};psnap(true);psheet();pshow(i);pwarn()});
+ const url=URL.createObjectURL(f);FILES.set(url,f);(pdata.partners[i].media=pdata.partners[i].media||[])[+j]={url,v:f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name),f:'l'};psnap(true);psheet();pshow(i);pwarn()});
 $('addPartner').onclick=()=>{pdata.partners.push(newPartner());psnap(true);prebuild();psheet();
  const el=document.querySelector('#psecs .sec[data-i="'+(pdata.partners.length-1)+'"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})};
 

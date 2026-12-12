@@ -51,6 +51,9 @@ jobs:
           else:
               print(f'Playing {live_key or "current content"} (this month is {key})')
           PY
+      - name: Convert videos for the render (.mov, HEVC, ProRes to H.264)
+        run: |
+          python3 scripts/prep_media.py
       - name: Check the Adobe Fonts kit
         run: |
           pip install -q fonttools brotli
