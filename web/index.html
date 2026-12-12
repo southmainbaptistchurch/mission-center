@@ -40,6 +40,8 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .chips button.go .gl{width:22px;height:20px;background:#e9ec6b;-webkit-mask:url(go.svg) center/contain no-repeat;mask:url(go.svg) center/contain no-repeat}
 .chips button.go.on .gl{background:#3e4938}
 .up{display:grid;gap:6px;max-width:420px}.up b{font:700 15px Figtree;color:var(--ink)}.pbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--olive);border-radius:5px;transition:width .9s linear}
+.set{display:grid;gap:14px;max-width:760px}.set .card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 18px;display:grid;gap:10px}.set h3{margin:0;font:700 18px Figtree}.set ul{margin:0;padding-left:20px;display:grid;gap:4px}.set a{color:inherit}
+.copyrow{display:flex;gap:8px}.copyrow input{flex:1;font:14px ui-monospace,Menlo,monospace}
 .chips button.on{background:var(--lime);color:#283023;border-color:#b9bd4a}
 .note{color:var(--mute);font-size:14px;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -129,7 +131,7 @@ textarea{resize:vertical;min-height:130px;line-height:1.4}
 .tog input{width:auto}
 .rm body{margin:0;overflow:hidden;background:#000}
 .rm .wrap{padding:0!important;max-width:none;margin:0}
-.rm header,.rm #v2,.rm #v1>*:not(.tv){display:none!important}
+.rm header,.rm #v2,.rm #v3,.rm #v1>*:not(.tv){display:none!important}
 .rm .tv{padding:0;border-radius:0;background:none}
 .rm .screen{width:1920px;height:1080px;aspect-ratio:auto;border-radius:0}
 .rm .stage{transform:none!important}
@@ -174,7 +176,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 .pop ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .pop li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:6px}
 .pop li .btn{min-height:36px;padding:6px 12px}
-.conn{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 16px;margin:0 0 12px;display:grid;gap:10px}
+.conn{display:grid;gap:10px}
 .conn .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
 .conn label.f{flex:1 1 240px}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -186,6 +188,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
  <div class="tabs" role="tablist">
   <button role="tab" id="t1" aria-selected="true">Right screen: Monthly loop</button>
   <button role="tab" id="t2" aria-selected="false">Left screen: iPad</button>
+  <button role="tab" id="t3" aria-selected="false">Settings</button>
  </div>
 </header>
 
@@ -214,17 +217,9 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
   <button class="btn live" id="golive">Go Live</button>
  </div>
  <div class="glnote" id="glnote"></div>
- <div class="conn" id="conn" hidden></div>
  <div class="empty" id="empty" hidden></div>
  <div class="warn" id="warn" role="alert" hidden></div>
  <div class="secs" id="secs"></div>
- <div class="specs">
-  <div><b>Fixed type sizes</b><ul><li>Heading: Nexa Heavy 98px</li><li>Event date: Nave Bold Italic 96px</li><li>Description: Nexa Regular 37px on 46px lines</li><li>Month badge fits September at Nave 43px</li><li>Preview stand-ins are calibrated to the same widths and heights</li></ul></div>
-  <div><b>Fixed spacing</b><ul><li>96px side margins, 56px top and bottom</li><li>40px below the month badge</li><li>36px from heading to description</li><li>48px between text and QR card</li><li>64px clearance from the photo mask</li></ul></div>
-  <div><b>Automatic layout</b><ul><li>Focuses alternate sides: photos left on odd Focuses, right on even ones</li><li>Text centers in the space left by the badge and QR card</li><li>Width narrows to keep clear of the mask</li><li>Description limit: 420 characters, or 220 with a QR card</li><li>Never shrinks: too much text gets a warning</li></ul></div>
-  <div><b>Motion</b><ul><li>Title card pushes up, text fades and rises in</li><li>Mask edge breathes on a 5 second cycle</li><li>Topo lines draw in and out; photos zoom slowly</li><li>Focus length split evenly across its photos and videos</li></ul></div>
- </div>
- <p class="note" style="margin-top:12px">Sample photos are stills from your December video. Outfit and DM Serif stand in for Nexa and Nave here, sized and spaced from measurements of your fonts so text wraps the same way; final renders use your Adobe Fonts at 3840 by 2160.</p>
 </section>
 
 <section id="v2" hidden>
@@ -239,6 +234,30 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
   <div>
    <div class="tv"><div class="screen" id="scr2"><div class="stage" id="st2"></div></div></div>
    <p class="note" style="margin-top:10px">Same title card, slide design and motion. After 20 seconds the TV wipes back to the standby card and the iPad resets. Partner text is sample wording.</p>
+  </div>
+ </div>
+</section>
+
+<section id="v3" hidden>
+ <div class="set">
+  <div class="card">
+   <h3>TV stream</h3>
+   <p class="note">Paste this link into ProDisplay on the right-screen Apple TV. It always plays whatever is live.</p>
+   <div class="copyrow"><input id="hlsUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center-loop/hls/index.m3u8" aria-label="TV stream link"><button class="btn save" data-copy="hlsUrl">Copy</button></div>
+   <p class="note">Other links: <a href="https://southmainbaptistchurch.github.io/mission-center-loop/" target="_blank" rel="noopener">watch the live loop</a> · <a href="https://southmainbaptistchurch.github.io/mission-center-loop/loop.mp4" target="_blank" rel="noopener">download it as an MP4</a></p>
+  </div>
+  <div class="card">
+   <h3>Editor</h3>
+   <p class="note">Use this link on any computer to edit and publish the loop.</p>
+   <div class="copyrow"><input id="edUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center-loop/editor/" aria-label="Editor link"><button class="btn save" data-copy="edUrl">Copy</button></div>
+  </div>
+  <div class="card">
+   <h3>This computer</h3>
+   <div id="conn"></div>
+  </div>
+  <div class="card">
+   <h3>How publishing works</h3>
+   <ul class="note"><li><b>Save</b> stores a month without changing the TVs.</li><li><b>Go Live</b> sends the current month to the TVs. It takes about 9 minutes.</li><li>Saved future months go on the TVs by themselves just after midnight on the 1st.</li><li>Brand fonts come from the church’s Adobe Fonts web project (ndq6oja). It needs Nexa Heavy, Extra Bold, Regular, Regular Italic and Nave Bold Italic.</li></ul>
   </div>
  </div>
 </section>
@@ -546,8 +565,8 @@ function liveLine(){
  if(!LIVE){note('This is the design draft: <b>Save</b> keeps months in this browser. To send to the TVs, use the live editor at <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">'+EDITOR_URL.replace('https://','')+'</a>.');return}
  note((liveInfo?'On the TVs now: <b>'+esc(liveInfo.label)+'</b>'+(liveInfo.when?', sent '+liveInfo.when:'')+'. ':'')+
   (editing===NOW?'<b>Go Live</b> sends this month to the TVs.':'<b>'+label(editing)+'</b> goes on the TVs by itself just after midnight on '+nameOf(editing).m+' 1, once it\u2019s saved.')+
-  (TOKEN?' <button class="linkbtn" id="disc">Disconnect this computer</button>':''));
- const dc=$('disc');if(dc)dc.onclick=()=>{ls.set('mc_token',null);TOKEN=null;connectBox();liveLine()}}
+  (TOKEN?'':' <button class="linkbtn" id="toSet">Connect this computer in Settings</button> to save and go live.'));
+ const ts=$('toSet');if(ts)ts.onclick=()=>tab(3)}
 
 /* ---------- storage: this browser (draft) ---------- */
 const Local={
@@ -649,14 +668,16 @@ async function watchRender(sha){
 
 /* connect this computer to the church's GitHub (live editor only) */
 function connectBox(show){const c=$('conn');
- if(!LIVE||TOKEN){c.hidden=true;return}
- c.hidden=false;c.innerHTML='<b>Connect this computer to publish</b><span class="note">Paste the access token for the church’s GitHub. You only do this once on each computer; it stays in this browser.</span>'+
-  '<div class="row"><label class="f">Access token<input type="password" id="tok" autocomplete="off" spellcheck="false"></label><label class="f">Your name<input id="whoIn" value="'+esc(who())+'"></label><button class="btn save" id="connGo">Connect</button></div><span class="note" id="connMsg"></span>';
- $('connGo').onclick=async()=>{const v=$('tok').value.trim();if(!v)return;TOKEN=v;$('connMsg').textContent='Checking…';
-  try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('That token can’t make changes to '+REPO+'.');
-   ls.set('mc_token',v);ls.set('mc_who',$('whoIn').value.trim());c.hidden=true;await loadAll()}
+ if(!LIVE){c.innerHTML='<p class="note">This copy saves in this browser only. To publish to the TVs, open the editor link above.</p>';return}
+ if(TOKEN){c.innerHTML='<p class="note">Connected to the church\u2019s GitHub'+(who()?' as <b>'+esc(who())+'</b>':'')+'. Save and Go Live work on this computer.</p><div><button class="btn" id="disc">Disconnect this computer</button></div>';
+  $('disc').onclick=()=>{ls.set('mc_token',null);TOKEN=null;connectBox();liveLine()};return}
+ c.innerHTML='<p class="note">Paste the access token for the church\u2019s GitHub to save and go live. You only do this once on each computer; it stays in this browser.</p>'+
+  '<div class="conn"><div class="row"><label class="f">Access token<input type="password" id="tok" autocomplete="off" spellcheck="false"></label><label class="f">Your name<input id="whoIn" value="'+esc(who())+'"></label><button class="btn save" id="connGo">Connect</button></div><span class="note" id="connMsg"></span></div>';
+ $('connGo').onclick=async()=>{const v=$('tok').value.trim();if(!v)return;TOKEN=v;$('connMsg').textContent='Checking\u2026';
+  try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('That token can\u2019t make changes to '+REPO+'.');
+   ls.set('mc_token',v);ls.set('mc_who',$('whoIn').value.trim());await loadAll()}
   catch(e){TOKEN=null;$('connMsg').textContent=e.message}};
- if(show)c.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ if(show)tab(3)}
 
 async function loadAll(){
  busy='Loading…';status();
@@ -719,8 +740,11 @@ function tick2(now){if(pState.i>=0&&!$('v2').hidden){const e=(now-pState.t0)/100
   P2.render(u);if(pState.i>=0){$('meter').style.width=Math.min(100,e/20*100)+'%';$('stxt').textContent='Showing '+partners[pState.i].n.replace(/\s*\/\s*/g,' ')+(e<20?', back in '+Math.ceil(20-e)+'s':'')}}
  requestAnimationFrame(tick2)}
 
-function tab(n){$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);$('v1').hidden=n!==1;$('v2').hidden=n!==2;last=performance.now();if(n===2&&pState.i<0)P2.render(0)}
-$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+function tab(n){[1,2,3].forEach(k=>{$('t'+k).setAttribute('aria-selected',n===k);$('v'+k).hidden=n!==k});last=performance.now();if(n===2&&pState.i<0)P2.render(0)}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab(3);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const inp=$(b.dataset.copy);
+ try{await navigator.clipboard.writeText(inp.value)}catch(err){inp.select();try{document.execCommand('copy')}catch(e2){}}
+ b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)});
 
 window.__render=x=>{playing=false;t=x;P1.render(x)};
 /* export: the content as JSON, for the renderer */
