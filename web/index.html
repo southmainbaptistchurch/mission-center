@@ -64,10 +64,10 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .copyrow{display:flex;gap:8px}.copyrow input{flex:1;font:14px ui-monospace,Menlo,monospace}
 .mz{transform-origin:0 0}.sea{background:#a9bd8f;opacity:0}.wmap{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .pins{pointer-events:none}
-.pin{position:absolute;left:0;top:0;width:0;height:0}
-.pin img{position:absolute;left:-32px;top:-78px;width:64px;height:78px;transform-origin:32px 78px;transition:transform .4s}
-.pin::before{content:"";position:absolute;left:-22px;top:-8px;width:44px;height:16px;border-radius:50%;background:#e9ec6b;opacity:.0;animation:pinpulse 2.6s ease-out infinite}
-.pin.on img{transform:scale(1.3)}
+.pin{position:absolute;left:-32px;top:-78px;width:64px;height:78px;display:block}
+.pin svg{position:absolute;left:0;top:0;width:64px;height:78px;transform-origin:32px 78px;transition:transform .4s;overflow:visible}
+.pin::before{content:"";position:absolute;left:10px;top:70px;width:44px;height:16px;border-radius:50%;background:#e9ec6b;opacity:.0;animation:pinpulse 2.6s ease-out infinite}
+.pin.on svg{transform:scale(1.3)}
 @keyframes pinpulse{0%{opacity:.55;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
 .plab{position:absolute;left:0;top:0;white-space:nowrap;background:var(--lime);color:var(--olive);border:3px solid var(--olive);border-radius:10px;padding:6px 13px 5px;font:800 26px/1 Outfit;letter-spacing:.04em;text-transform:uppercase}
 .mwm{position:absolute;left:799px;top:57px;width:322px;height:85px}
@@ -85,10 +85,10 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .pmz.glide{transition:transform .6s cubic-bezier(.4,0,.2,1)}
 .pwm{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none}
 .ppins{position:absolute;inset:0;pointer-events:none}
-.ppin{position:absolute;width:0;height:0;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto}
-.ppin img{position:absolute;left:-15px;top:-37px;width:30px;height:37px;transform-origin:15px 37px;transition:transform .3s;pointer-events:none}
-.ppin::before{content:"";position:absolute;left:-22px;top:-44px;width:44px;height:50px}
-.ppin.on img{transform:scale(1.35)}
+.ppin{position:absolute;width:30px;height:37px;margin:-37px 0 0 -15px;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto;overflow:visible;-webkit-appearance:none;appearance:none}
+.ppin svg{position:absolute;left:0;top:0;width:30px;height:37px;transform-origin:15px 37px;transition:transform .3s;pointer-events:none;overflow:visible}
+.ppin::before{content:"";position:absolute;left:-7px;top:-7px;width:44px;height:50px}
+.ppin.on svg{transform:scale(1.35)}
 .pplab{position:absolute;left:0;top:0;white-space:nowrap;font:800 13px/1 Figtree;color:#3e4938;background:#e9ec6b;border:2px solid #3e4938;border-radius:6px;padding:3px 6px;text-transform:uppercase;letter-spacing:.03em;pointer-events:none}
 .ptop{position:absolute;left:14px;top:14px;background:#3e4938ee;color:#d0debb;border-radius:12px;padding:10px 14px;display:grid;gap:2px;pointer-events:none}
 .ptop b{font:800 17px Figtree;text-transform:uppercase;letter-spacing:.04em}.ptop span{font:500 13px Figtree;color:#e9ec6b}
@@ -899,6 +899,7 @@ function unproj(X,Y){const x=(X-PJ.tx)/PJ.k,y=(PJ.ty-Y)/PJ.k;let p=y;
  for(let n=0;n<25;n++){const p2=p*p,p4=p2*p2,f=neY(p,p2)-y,df=1.007226+p2*(3*0.015085+p4*(7*-0.044475+9*0.028874*p2-11*0.005916*p4));const d=f/df;p-=d;if(Math.abs(d)<1e-9)break}
  const lng=x/neX(p*p)*180/Math.PI,lat=p*180/Math.PI;return [Math.max(-180,Math.min(180,lng)),Math.max(-85,Math.min(85,lat))]}
 
+const PIN_SVG='<svg viewBox="0 0 100 122" aria-hidden="true"><path d=\"M50 120C37 101 8 74 8 44A42 42 0 1 1 92 44C92 74 63 101 50 120Z\" fill=\"#e9ec6b\"/><path d=\"M1336.51,481.84l-115.12-115.11c-32.12-32.12-84.19-32.12-116.31,0l-115.12,115.11c-32.12,32.12-32.12,84.2,0,116.32l115.12,115.11c32.12,32.12,84.19,32.12,116.31,0l115.12-115.11C1368.63,566.04,1368.63,513.96,1336.51,481.84ZM1300.62,496.96h-125.44v31.48h33.93c4.25,0,7.71,3.46,7.71,7.71s-3.46,7.72-7.71,7.72h-33.93v111.6c0,4.25-3.46,7.71-7.72,7.71s-7.71-3.46-7.71-7.71v-111.6h-33.02v63.92c0,4.25-3.46,7.71-7.71,7.71s-7.72-3.46-7.72-7.71v-63.92h-85.45c-4.25,0-7.71-3.46-7.71-7.72s3.46-7.71,7.71-7.71h85.45v-31.48h-50.07c-4.26,0-7.71-3.46-7.71-7.71s3.45-7.72,7.71-7.72h50.07v-57c0-4.25,3.46-7.71,7.72-7.71s7.71,3.46,7.71,7.71v57h33.02v-21.62c0-4.26,3.46-7.72,7.71-7.72s7.72,3.46,7.72,7.72v21.62h125.44c4.25,0,7.71,3.46,7.71,7.72S1304.87,496.96,1300.62,496.96ZM1126.73,528.44h33.02v-31.48h-33.02V528.44Z\" fill=\"#3e4938\" transform=\"translate(51.17 46.2) scale(.1395) translate(-1170.8 -540)\"/></svg>';
 const PLIM={h:34,m1:11,m2:8};
 /* pins: list of [x,y] tip positions; pw/ph: pin size; labels: elements to place; blocks: extra rectangles to keep clear */
 function placeLabels(pts,pw,ph,labels,W,H,blocks,gap){const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
@@ -945,7 +946,7 @@ MapPlayer.prototype.build=function(){const st=this.stage;
  this.pins();if(this.sel>=0&&this.mode==='in')this.section();
  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>this.labelLayout())};
 MapPlayer.prototype.pins=function(){this.P=pdata.partners.map(p=>proj(+p.lng||0,+p.lat||0));
- this.pinL.innerHTML=pdata.partners.map((p,i)=>'<i class="pin" data-i="'+i+'"><img src="pin.svg" alt=""></i>').join('')+pdata.partners.map((p,i)=>'<span class="plab">'+esc(p.h||'')+'</span>').join('');
+ this.pinL.innerHTML=pdata.partners.map((p,i)=>'<i class="pin" data-i="'+i+'">'+PIN_SVG+'</i>').join('')+pdata.partners.map((p,i)=>'<span class="plab">'+esc(p.h||'')+'</span>').join('');
  this.pinEls=[...this.pinL.querySelectorAll('.pin')];this.labEls=[...this.pinL.querySelectorAll('.plab')];this.labelLayout()};
 MapPlayer.prototype.labelLayout=function(){const pr=this.prompt,pw=pr?pr.offsetWidth:0,ph=pr?pr.offsetHeight:0;
  placeLabels(this.P,64,78,this.labEls,1920,1080,[{x:780,y:40,w:360,h:120},{x:960-pw/2-20,y:1080-56-ph-20,w:pw+40,h:ph+40}],14)};
@@ -1010,7 +1011,7 @@ function padApply(){padClamp();const k=PAD.b*PAD.s;$('pmz').style.transform='tra
 function padZoom(f,cx,cy){const s0=PAD.s,s1=Math.max(PAD.min,Math.min(PAD.min*9,s0*f));cx=cx??PAD.W/2;cy=cy??PAD.H/2;
  PAD.x=cx-(cx-PAD.x)*s1/s0;PAD.y=cy-(cy-PAD.y)*s1/s0;PAD.s=s1;padApply()}
 function padPins(){PAD.P=pdata.partners.map(p=>proj(+p.lng||0,+p.lat||0));
- $('ppins').innerHTML=pdata.partners.map((p,i)=>'<button class="ppin'+(MP.sel===i&&MP.mode==='in'?' on':'')+'" data-i="'+i+'" aria-label="'+esc(p.h||'Partner '+(i+1))+'"><img src="pin.svg" alt=""></button>').join('')+
+ $('ppins').innerHTML=pdata.partners.map((p,i)=>'<button class="ppin'+(MP.sel===i&&MP.mode==='in'?' on':'')+'" data-i="'+i+'" aria-label="'+esc(p.h||'Partner '+(i+1))+'">'+PIN_SVG+'</button>').join('')+
   pdata.partners.map((p,i)=>'<span class="pplab">'+esc(p.h||'Partner '+(i+1))+'</span>').join('');padApply();
  $('plitems').innerHTML=pdata.partners.map((p,i)=>'<button data-i="'+i+'"><b>'+esc(p.h||'Partner '+(i+1))+'</b><small>'+esc([p.m1,p.m2].filter(Boolean).join(', '))+'</small></button>').join('')}
 function padShow(i){MP.select(i,performance.now());$('plist').hidden=true;const P=proj(+pdata.partners[i].lng,+pdata.partners[i].lat);
