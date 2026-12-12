@@ -36,6 +36,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:Outfit,Figtree,sans-serif;color:var(--olive)}
 .transport{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:12px 0 6px}
 .btn{font:600 15px Figtree,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer}
+.playbtn{width:44px;padding:0;display:inline-grid;place-items:center}.playbtn svg{display:block}
 .btn:hover{border-color:var(--mute)}
 .btn.on{background:var(--olive);color:#f3f5ee;border-color:var(--olive)}
 .scrub{flex:1 1 260px;accent-color:#3e4938;min-height:44px}
@@ -223,7 +224,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 <section id="v1">
  <div class="tv"><div class="screen" id="scr1"><div class="stage" id="st1"></div></div></div>
  <div class="transport">
-  <button class="btn on" id="play">Pause</button>
+  <button class="btn on playbtn" id="play" aria-label="Pause"></button>
   <input class="scrub" id="scrub" type="range" min="0" max="64" step="0.01" value="0" aria-label="Loop position">
   <span class="time" id="time">0:00.0 / 1:04</span>
   <label class="tog"><input type="checkbox" id="guides"> Show safe zones</label>
@@ -528,7 +529,10 @@ function warnings(){const w=$('warn'),iss=allIssues(),hard=iss.filter(x=>!x.soft
 function fmt(x){const m=Math.floor(x/60),s=(x%60);return m+':'+(s<10?'0':'')+s.toFixed(1)}
 function chips(){$('chips').innerHTML=['Title card',...data.s.map((s,i)=>'Focus '+(i+1))].map((l,j)=>'<button data-t="'+(j?P1.starts[j-1]+3:P1.durs[0]-1.4)+'"'+(j?'':' class="go" aria-label="Title card"')+'>'+(j?esc(l):'<span class="gl"></span>')+'</button>').join('')}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){t=+b.dataset.t;P1.render(t)}});
-$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';$('play').classList.toggle('on',playing);last=performance.now()};
+const ICON_PAUSE='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+ ICON_PLAY='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+function playUI(){const b=$('play');b.innerHTML=playing?ICON_PAUSE:ICON_PLAY;b.setAttribute('aria-label',playing?'Pause':'Play');b.classList.toggle('on',playing)}
+$('play').onclick=()=>{playing=!playing;playUI();last=performance.now()};playUI();
 $('scrub').addEventListener('input',e=>{t=+e.target.value;P1.render(t)});
 function tick(now){if(playing&&!$('v1').hidden){t=(t+(now-last)/1000)%P1.total;P1.render(t)}last=now;
  $('scrub').value=t;$('time').textContent=fmt(t)+' / '+fmt(P1.total).replace(/\.0$/,'');
@@ -574,7 +578,7 @@ function counts(i){const s=data.s[i],el=document.querySelector('.sec[data-i="'+i
  const c=(n,max,x)=>{const e=el.querySelector('[data-c='+x+']');e.textContent=n+' / '+max+(n>max?' · over the limit':'');e.className='cnt'+(n>max?' bad':'')};
  c(s.h.length,LIM.h,'h');c(plain(s.p).length,s.qr?LIM.pQR:LIM.pNo,'p')}
 let deb;
-function jump(i){t=P1.starts[i]+3;playing=false;$('play').textContent='Play';$('play').classList.remove('on');P1.render(t)}
+function jump(i){t=P1.starts[i]+3;playing=false;playUI();P1.render(t)}
 $('secs').addEventListener('input',e=>{const sec=e.target.closest('.sec'),k=e.target.dataset.k;if(!sec||!k)return;const i=+sec.dataset.i;data.s[i][k]=e.target.classList.contains('rte')?htmlMd(e.target):e.target.value;snap();if(k==='dur'){rebuild();sheet();jump(i);return}counts(i);
  clearTimeout(deb);deb=setTimeout(()=>{rebuild();jump(i)},250)});
 $('secs').addEventListener('paste',e=>{if(!e.target.closest('.rte'))return;e.preventDefault();const tx=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,tx)});
