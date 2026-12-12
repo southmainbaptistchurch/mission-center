@@ -163,14 +163,21 @@ textarea{resize:vertical;min-height:130px;line-height:1.4}
 select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237a846f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
  background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px}
-.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 12px}@media(max-width:820px){.months{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.months button{font:600 14px Figtree;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 10px;min-height:56px;cursor:pointer;display:grid;gap:2px}
-.months button:hover{border-color:var(--mute)}
-.months button.on{background:var(--olive);border-color:var(--olive);color:#f3f5ee}
-.months small{font:500 12px Figtree;color:var(--mute);display:flex;align-items:center;gap:5px}
-.months button.on small{color:#d0debb}
-.months .dot{width:8px;height:8px;border-radius:4px;background:var(--line);flex:none}
-.months .ready .dot{background:#4f8a3c}.months .part .dot{background:#d9a21b}
+.msel{position:relative;display:grid;gap:4px;min-width:290px}
+.mlab{font:600 13px Figtree;color:var(--mute)}
+.mbtn,.mlist button{font:600 15px Figtree;color:var(--ink);text-align:left;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer}
+.mbtn{background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237a846f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center/12px 8px;border:1px solid var(--line);border-radius:8px;padding:9px 44px 9px 12px;min-height:44px}
+.mbtn:hover{border-color:var(--mute)}
+.mlist{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:100%;min-width:290px;max-height:min(460px,70vh);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.mlist button{border:0;background:none;border-radius:8px;padding:9px 10px;min-height:44px}
+.mlist button:hover,.mlist button:focus-visible{background:light-dark(#eef2e6,#2c3328);outline:none}
+.mlist button.on{background:var(--olive);color:#f3f5ee}
+.mname{flex:1}
+.mst{font:500 13px Figtree;color:var(--mute)}
+.mlist button.on .mst{color:#d0debb}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--line);flex:none}
+.ready .dot{background:#4f8a3c}.part .dot{background:#d9a21b}
+@media(max-width:600px){.msel{min-width:0;width:100%}}
 .sec h4 .fctl{display:flex;gap:6px}
 .sec h4 .fctl button{font:600 13px Figtree;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;min-width:36px;min-height:32px;padding:0 10px;cursor:pointer}
 .sec h4 .fctl button:disabled{opacity:.35;cursor:default}
@@ -224,8 +231,9 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 
  <div class="sheetHead">
   <div><h3 id="sheetTitle">Content</h3><p class="note" id="modeNote">Edit a cell and the loop updates. Click a photo to replace it.</p></div>
-</div>
- <div class="months" id="mon" aria-label="Months"></div>
+  <div class="msel"><span class="f mlab" id="mlab">Month</span><button class="mbtn" id="mbtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="mlab mbtn"></button>
+   <div class="mlist" id="mon" role="listbox" aria-label="Months" hidden></div></div>
+ </div>
  <div class="bar" id="bar">
   <button class="btn" id="undo" disabled>Undo</button>
   <button class="btn" id="redo" disabled>Redo</button>
@@ -611,15 +619,22 @@ $('undo').onclick=undo;$('redo').onclick=redo;
 document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z'||e.target.closest('input,textarea,.rte'))return;e.preventDefault();e.shiftKey?redo():undo()});
 
 function monthState(k){const d=drafts[k]?drafts[k].data:saved[k]?JSON.parse(saved[k]):null;
- if(!d)return['empty','Empty'];const S=d.s||[];
- const any=S.some(x=>(x.h||'').trim()||(x.p||'').trim()||(x.media||[]).some(Boolean));if(!any)return['empty','Empty'];
+ if(!d)return['none','Empty'];const S=d.s||[];
+ const any=S.some(x=>(x.h||'').trim()||(x.p||'').trim()||(x.media||[]).some(Boolean));if(!any)return['none','Empty'];
  const all=S.length&&S.every(x=>(x.h||'').trim()&&(x.media||[]).some(Boolean));return all?['ready','Ready']:['part','In progress']}
+function monthRow(k,cls,txt){const n=nameOf(k);return '<i class="dot"></i><span class="mname">'+n.m+' '+n.y+'</span><span class="mst">'+(k===NOW?'Now \u00b7 ':'')+txt+(isDirty(k)?' \u00b7 unsaved':'')+'</span>'}
 function monthList(){
  const ks=[NOW];for(let i=1;i<12;i++)ks.push(addMonths(NOW,i));
  if(editing&&!ks.includes(editing))ks.unshift(editing);
- $('mon').innerHTML=ks.map(k=>{const n=nameOf(k),[cls,txt]=monthState(k);
-  return '<button class="'+cls+(k===editing?' on':'')+'" data-k="'+k+'">'+n.m.slice(0,3)+' '+n.y+'<small><i class="dot"></i>'+(k===NOW?'Now \u00b7 ':'')+txt+(isDirty(k)?' \u00b7 unsaved':'')+'</small></button>'}).join('')}
-$('mon').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&b.dataset.k!==editing)openMonth(b.dataset.k)});
+ $('mon').innerHTML=ks.map(k=>{const[cls,txt]=monthState(k);
+  return '<button role="option" aria-selected="'+(k===editing)+'" class="'+cls+(k===editing?' on':'')+'" data-k="'+k+'">'+monthRow(k,cls,txt)+'</button>'}).join('');
+ if(editing){const[cls,txt]=monthState(editing);$('mbtn').className='mbtn '+cls;$('mbtn').innerHTML=monthRow(editing,cls,txt)}}
+const monOpen=o=>{$('mon').hidden=!o;$('mbtn').setAttribute('aria-expanded',o);if(o){const c=$('mon').querySelector('.on')||$('mon').firstChild;c&&c.focus()}};
+$('mbtn').onclick=()=>monOpen($('mon').hidden);
+document.addEventListener('click',e=>{if(!$('mon').hidden&&!e.target.closest('.msel'))monOpen(false)});
+$('mon').addEventListener('keydown',e=>{const bs=[...$('mon').querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+ if(e.key==='Escape'){monOpen(false);$('mbtn').focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=bs[Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowDown'?1:-1)))];n&&n.focus()}});
+$('mon').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;monOpen(false);$('mbtn').focus();if(b.dataset.k!==editing)openMonth(b.dataset.k)});
 
 function openMonth(k){editing=k;liveLine();$('sheetTitle').textContent=label(k)+' Content';const d=draftFor(k);data=d.data;rebuild();sheet();status();
  const prev=[...Object.keys(saved)].filter(x=>x<k).sort().pop()||(k!==NOW&&saved[NOW]?NOW:null);
