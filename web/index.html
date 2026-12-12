@@ -755,7 +755,7 @@ function tick2(now){if(pState.i>=0&&!$('v2').hidden){const e=(now-pState.t0)/100
  requestAnimationFrame(tick2)}
 
 let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);$('t3').setAttribute('aria-pressed',n===3);$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2&&pState.i<0)P2.render(0)}
-const pick=n=>{if(!$('v3').hidden){screen=n;tab(3)}else tab(n)};$('t1').onclick=()=>pick(1);$('t2').onclick=()=>pick(2);$('t3').onclick=()=>tab($('v3').hidden?3:screen);
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab($('v3').hidden?3:screen);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const inp=$(b.dataset.copy);
  try{await navigator.clipboard.writeText(inp.value)}catch(err){inp.select();try{document.execCommand('copy')}catch(e2){}}
  b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)});
