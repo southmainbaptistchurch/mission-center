@@ -39,7 +39,13 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .playbtn{width:44px;padding:0;display:inline-grid;place-items:center}.playbtn svg{display:block}
 .btn:hover{border-color:var(--mute)}
 .btn.on{background:var(--olive);color:#f3f5ee;border-color:var(--olive)}
-.scrub{flex:1 1 260px;accent-color:#3e4938;min-height:44px}
+input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;width:auto;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;--p:0%}
+.scrub::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,#4a5a40 var(--p),#e9ece4 var(--p))}
+.scrub::-moz-range-track{height:6px;border-radius:3px;background:#e9ece4}
+.scrub::-moz-range-progress{height:6px;border-radius:3px;background:#4a5a40}
+.scrub::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#4a5a40;border:0;margin-top:-6px}
+.scrub::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#4a5a40;border:0}
+.scrub:focus-visible{outline:2px solid #e9ec6b;outline-offset:4px;border-radius:4px}
 .time{font:600 15px Figtree;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{font:600 13px Figtree;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
@@ -535,7 +541,7 @@ function playUI(){const b=$('play');b.innerHTML=playing?ICON_PAUSE:ICON_PLAY;b.s
 $('play').onclick=()=>{playing=!playing;playUI();last=performance.now()};playUI();
 $('scrub').addEventListener('input',e=>{t=+e.target.value;P1.render(t)});
 function tick(now){if(playing&&!$('v1').hidden){t=(t+(now-last)/1000)%P1.total;P1.render(t)}last=now;
- $('scrub').value=t;$('time').textContent=fmt(t)+' / '+fmt(P1.total).replace(/\.0$/,'');
+ $('scrub').value=t;$('scrub').style.setProperty('--p',(P1.total?t/P1.total*100:0)+'%');$('time').textContent=fmt(t)+' / '+fmt(P1.total).replace(/\.0$/,'');
  let k=0;while(k<P1.starts.length-1&&t>=P1.starts[k+1])k++;const u=t-P1.starts[k],D=P1.durs[k];document.querySelectorAll('#chips button').forEach((b,j)=>b.classList.toggle('on',(j===0&&(u<1.5||u>=D-1.5))||(j===k+1&&u>=1.5&&u<D-1.5)));
  requestAnimationFrame(tick)}
 
