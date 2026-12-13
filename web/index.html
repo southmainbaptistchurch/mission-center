@@ -534,7 +534,7 @@ Player.prototype.layout=function(el,s,i){
  const tooTall=h>bottom-top,narrow=w<560,headTall=hd.offsetHeight>420;
  blk.classList.toggle('over',tooTall||narrow);
  if(tooTall){const bh=bd.offsetHeight,extra=h-(bottom-top),lines=Math.ceil(extra/46),chars=Math.ceil(lines*Math.max(26,w/19));
-  this.issues.push({i,msg:'Focus '+(i+1)+': too much text to stay legible'+(s.qr?' with a QR card':'')+'. Cut about '+chars+' characters ('+lines+' line'+(lines>1?'s':'')+')'+(s.qr?', or remove the QR card.':'.')})}
+  this.issues.push({i,msg:'Focus '+(i+1)+': too much text to stay legible'+(s.qr?' with a QR code':'')+'. Cut about '+chars+' characters ('+lines+' line'+(lines>1?'s':'')+')'+(s.qr?', or remove the QR code.':'.')})}
  else if(headTall)this.issues.push({i,soft:1,msg:'Focus '+(i+1)+': the heading runs to '+Math.round(hd.offsetHeight/100)+' lines. Two or three reads best from across the room.'});
  // hand-drawn rule beside the first block, and crayon underline on the QR word
  const p1=bd.querySelector('.p1');if(p1&&p1.textContent.trim()){const L=Math.max(30,p1.offsetHeight-8);p1.insertAdjacentHTML('beforeend','<svg class="rl" width="8" height="'+L+'" viewBox="-4 0 8 '+L+'">'+rough(L,STROKE,i*31+7,.22,'#3e4938',true)+'</svg>')}
@@ -666,8 +666,8 @@ function sheet(){$('addFocus').hidden=data.s.length>=6;checkAll();
   '<div class="col m"><div class="timing"><label class="f">Focus length<select data-k="dur">'+[15,20,25,30].map(x=>'<option value="'+x+'"'+((+s.dur||SEC)===x?' selected':'')+'>'+x+' seconds</option>').join('')+'</select></label>'+(()=>{const M=Math.max(1,s.media.filter(Boolean).length),each=((+s.dur||SEC)-.5)/M;return '<div class="cnt'+(each<3?' bad':'')+'">'+M+(M>1?' photos or videos':' photo or video')+' · about '+each.toFixed(1)+'s each'+(each<3?' · too quick to take in':'')+'</div>'})()+'</div>'+
   '<div class="thumbs">'+s.media.map((src,j)=>{const u=src?(typeof src==='object'?src.url:src):'';const v=src&&typeof src==='object'&&src.v;
    return '<label class="thumb">'+(u?(v?'<video src="'+esc(mu(u))+'" muted></video>':'<img src="'+esc(mu(u))+'" alt="">'):'')+'<span>'+(v?'Video ':'Photo ')+(j+1)+'</span><input type="file" accept="image/*,video/*,.mov,.m4v,.mp4" data-m="'+j+'" aria-label="Replace item '+(j+1)+' in focus '+(i+1)+'"><button class="rm" data-rm="'+j+'" aria-label="Remove item '+(j+1)+'">×</button></label>'}).join('')+(s.media.length<6?'<label class="thumb add"><span>+ Add photo or video</span><input type="file" accept="image/*,video/*,.mov,.m4v,.mp4" data-m="'+s.media.length+'" aria-label="Add a photo or video to focus '+(i+1)+'"></label>':'')+'</div>'+
-  (s.qr?'<div class="qrf"><label class="f">QR card words<input data-k="qa" value="'+esc(s.qa)+'" placeholder="Small word, e.g. Scan to"></label><input data-k="qb" value="'+esc(s.qb)+'" placeholder="Big word, e.g. GIVE" aria-label="QR big word"><input data-k="u" value="'+esc(s.u)+'" placeholder="Link for the QR code" aria-label="QR link"><button class="btn qrbtn" data-qr="0">Remove QR card</button></div>'
-   :'<button class="btn qrbtn" data-qr="1">+ Add QR card</button>')+'</div></div>').join('');
+  (s.qr?'<div class="qrf"><label class="f">QR code words<input data-k="qa" value="'+esc(s.qa)+'" placeholder="Small word, e.g. Scan to"></label><input data-k="qb" value="'+esc(s.qb)+'" placeholder="Big word, e.g. GIVE" aria-label="QR big word"><input data-k="u" value="'+esc(s.u)+'" placeholder="Link for the QR code" aria-label="QR link"><button class="btn qrbtn" data-qr="0">Remove QR code</button></div>'
+   :'<button class="btn qrbtn" data-qr="1">+ Add QR code</button>')+'</div></div>').join('');
  data.s.forEach((_,i)=>counts(i));
 }
 function counts(i){const s=data.s[i],el=document.querySelector('.sec[data-i="'+i+'"]');
