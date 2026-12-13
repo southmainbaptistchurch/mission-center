@@ -124,6 +124,15 @@ body.placing #scr2,body.placing .pview{cursor:crosshair}
 .pinrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .chips button.on{background:var(--lime);color:#283023;border-color:#b9bd4a}
 .note{color:var(--mute);font-size:14px;margin:0}
+@media(min-width:1100px){
+ .wrap{max-width:1840px}
+ .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+ .lcol{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin;padding-bottom:6px}
+ .rcol .sheetHead{margin-top:0}
+ .rcol .sec{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rcol .sec .col.m{grid-column:1/-1}
+ .lcol .padwrap{margin-top:14px}.lcol .ipad2{width:min(100%,600px)}
+}
+@media(min-width:1600px){.rcol .sec{grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1fr)}.rcol .sec .col.m{grid-column:auto}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ---------- stage ---------- */
 .L{position:absolute;inset:0;will-change:transform}
@@ -288,6 +297,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 </header>
 
 <section id="v1">
+<div class="split"><div class="lcol">
  <div class="tv"><div class="screen" id="scr1"><div class="stage" id="st1"></div></div></div>
  <div class="transport">
   <button class="btn on playbtn" id="play" aria-label="Pause"></button>
@@ -296,7 +306,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
   <label class="tog"><input type="checkbox" id="guides"> Show safe zones</label>
  </div>
  <div class="chips" id="chips"></div>
-
+</div><div class="rcol">
  <div class="sheetHead">
   <div><h3 id="sheetTitle">Content</h3><p class="note" id="modeNote">Edit a cell and the loop updates. Click a photo to replace it.</p></div>
   <div class="msel"><span class="f mlab" id="mlab">Month</span><button class="mbtn" id="mbtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="mlab mbtn"></button>
@@ -315,9 +325,11 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
  <div class="warn" id="warn" role="alert" hidden></div>
  <div class="secs" id="secs"></div>
  <button class="btn addf" id="addFocus">+ Add Focus</button>
+</div></div>
 </section>
 
 <section id="v2" hidden>
+<div class="split"><div class="lcol">
  <div class="tv"><div class="screen" id="scr2"><div class="stage" id="st2"></div></div></div>
  <div class="transport"><span class="istat" id="stxt">Waiting for someone to tap the iPad</span><div class="meter"><i id="meter"></i></div></div>
  <div class="pplace" id="pplace" hidden></div>
@@ -333,7 +345,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
   </div></div>
   <p class="note">iPad preview. Drag to move the map, pinch or use + and − to zoom, and tap a pin. Browse all partners opens a list.</p>
  </div>
-
+</div><div class="rcol">
  <div class="sheetHead">
   <div><h3>Mission Partners</h3><p class="note">Each partner gets a pin on the map and a panel when someone taps it. Locations come from GeoNames (CC BY 4.0) and the Countries States Cities database (ODbL).</p></div>
  </div>
@@ -348,6 +360,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
  <div class="warn" id="pwarn" role="alert" hidden></div>
  <div class="secs" id="psecs"></div>
  <button class="btn addf" id="addPartner">+ Add Partner</button>
+</div></div>
 </section>
 
 <section id="v3" hidden>
