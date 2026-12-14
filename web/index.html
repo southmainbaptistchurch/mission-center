@@ -1203,6 +1203,11 @@ window.__content=()=>JSON.stringify(data,null,1);
 if(!RM){
 rebuild();sheet();pload();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{rebuild();prebuild()});
+/* any font that finishes loading later (a slow Adobe kit, a first visit with nothing cached) changes text sizes,
+   so lay the slides out again whenever one arrives, and once more when the page has fully loaded */
+let relayT;const relayout=()=>{clearTimeout(relayT);relayT=setTimeout(()=>{window.__relayouts=(window.__relayouts||0)+1;rebuild();prebuild()},120)};
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',relayout);
+window.addEventListener('load',relayout);
 initEditor();
 if(LIVE)realFonts(KIT).then(r=>{if(r){rebuild();prebuild()}});
 requestAnimationFrame(tick);requestAnimationFrame(tick2);
