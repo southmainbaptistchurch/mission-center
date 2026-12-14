@@ -1242,7 +1242,35 @@ $('psecs').addEventListener('click',e=>{if(e.target.closest('.fmt'))return;const
  if(pl){placing=i;MP.release(performance.now());document.body.classList.add('placing');$('pplace').hidden=false;
   $('pplace').innerHTML='<span>Placing the pin for <b>'+esc(L[i].h||'Partner '+(i+1))+'</b>: click the spot on the TV preview or the iPad map. Zoom in on the iPad map for a precise spot.</span><button class="btn" id="pplaceX">Cancel</button>';
   $('pplaceX').onclick=()=>{placing=-1;document.body.classList.remove('placing');$('pplace').hidden=true};$('scr2').scrollIntoView({block:'center',behavior:'smooth'});return}});
-$('psecs').addEventListener('change',e=>{const j=e.target.dataset.m;if(j==null)return;const i=+e.target.closest('.sec').dataset.i,f=e.target.files[0];if(!f)return;
+/* partner videos show in a box about 1728 x 972 on the 4K TV, so any size video is shrunk in the browser to 1080p
+   H.264 before it is kept. The bitrate is set from the length so the file stays under the 90 MB upload limit. */
+const MB_CDN='https://cdn.jsdelivr.net/npm/mediabunny@1.66.7/dist/bundles/mediabunny.min.mjs';let MBL=null;
+async function shrinkVideo(file,onp){
+ if(!('VideoEncoder' in window))throw new Error('This browser can\u2019t shrink videos. Use Chrome, Edge or Safari on a computer.');
+ const M=await(MBL||(MBL=import(MB_CDN)));
+ const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(file)});
+ const vt=await input.getPrimaryVideoTrack().catch(()=>null);if(!vt)throw new Error(file.name+' couldn\u2019t be read as a video.');
+ const at=await input.getPrimaryAudioTrack().catch(()=>null),dw=vt.displayWidth,dh=vt.displayHeight,dur=Math.max(1,await input.computeDuration());
+ const k=Math.min(1,Math.max(1920/dw,1080/dh)),w=Math.round(dw*k/2)*2;
+ if(file.size<=60e6&&k===1&&vt.codec==='avc'&&(!at||at.codec==='aac')&&/\.(mp4|m4v)$/i.test(file.name))return {file,same:1}; // already small and plays everywhere
+ const vb=Math.round(Math.max(1e6,Math.min(8e6,74e6*8/dur-200e3)));
+ const ac=!at||at.codec==='aac'?{}:(await M.canEncodeAudio('aac'))?{codec:'aac',bitrate:160e3}:{codec:'opus',bitrate:160e3};
+ const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
+ const conv=await M.Conversion.init({input,output,video:{width:w,codec:'avc',bitrate:vb,keyFrameInterval:2,forceTranscode:true},audio:ac,showWarnings:false});
+ if(!conv.isValid||conv.discardedTracks.some(d=>d.track.type==='video'))throw new Error(file.name+' is in a format this browser can\u2019t convert (ProRes, for example). Export it from Final Cut or Photos as H.264 or HEVC, then add it again.');
+ const noSound=at&&conv.discardedTracks.some(d=>d.track.type==='audio');
+ conv.onProgress=p=>onp&&onp(p);await conv.execute();
+ const buf=output.target.buffer;if(buf.byteLength>90e6)throw new Error(file.name+' is too long to fit under 90 MB even after shrinking. Trim it, then add it again.');
+ return {file:new File([buf],file.name.replace(/\.[^.]+$/,'')+'.mp4',{type:'video/mp4'}),from:file.size,w,h:Math.round(dh*k/2)*2,noSound}}
+const mbSize=b=>(b/1e6>=100?Math.round(b/1e6):(b/1e6).toFixed(1))+' MB';
+$('psecs').addEventListener('change',async e=>{const j=e.target.dataset.m;if(j==null)return;const i=+e.target.closest('.sec').dataset.i;let f=e.target.files[0];if(!f)return;
+ if(f.type.startsWith('video')||/\.(mov|mp4|m4v|webm|mkv|avi)$/i.test(f.name)){if(pbusy)return;
+  const note=$('pnote');pbusy='Preparing video\u2026';pstatus();
+  note.innerHTML='<div class="up"><b>Shrinking '+esc(f.name)+' for the TV\u2026</b><div class="pbar"><i style="transition:none"></i></div></div>';
+  try{const r=await shrinkVideo(f,p=>{const b=note.querySelector('.pbar i');if(b)b.style.width=Math.round(p*100)+'%'});f=r.file;
+   note.innerHTML='<span class="ok">'+(r.same?'Video added.':'Video ready: '+r.w+' \u00d7 '+r.h+', '+mbSize(r.from)+' \u2192 '+mbSize(f.size)+'.')+'</span>'+(r.noSound?' <span class="bad">Its sound couldn\u2019t be kept in this browser. Try Chrome or Safari on a Mac.</span>':'')}
+  catch(err){note.innerHTML='<span class="bad">Couldn\u2019t add the video.</span> '+esc(err.message);pbusy=false;pstatus();return}
+  pbusy=false;pstatus()}
  const url=URL.createObjectURL(f);FILES.set(url,f);(pdata.partners[i].media=pdata.partners[i].media||[])[+j]={url,v:f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name),f:'l'};psnap(true);psheet();pshow(i);pwarn();faceScan()});
 $('addPartner').onclick=()=>{pdata.partners.push(newPartner());psnap(true);prebuild();psheet();
  const el=document.querySelector('#psecs .sec[data-i="'+(pdata.partners.length-1)+'"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})};
