@@ -1151,7 +1151,9 @@ MapPlayer.prototype.render=function(now){const e=(now-this.t0)/1000;
    const q=clamp((u-b)/Math.max(1,(last?this.D:nxt+.375)-b)),mv=j%4,Zm=.06,X=18;
    el.style.transform=mv===0?'scale('+(1+Zm*q)+')':mv===2?'scale('+(1+Zm*(1-q))+')':'translateX('+((mv===1?1:-1)*X*(1-2*q))+'px) scale('+(1+Zm*.8)+')';
    if(el.tagName==='VIDEO'){const vis=op>0&&panelP>0&&u<nxt+.75;el.volume=this.mode==='out'?textO:1;
-    if(vis&&el.paused&&!el.ended){if(!el._started){el.currentTime=0;el._started=1}el.play().catch(()=>{el.muted=true;el.play().catch(()=>{})})}
+    if(vis&&el.paused&&!el.ended&&!el._pending){if(!el._started){el.currentTime=0;el._started=1;el.muted=false}
+     // only fall back to silent when the browser blocks sound (not when a play is merely interrupted), and on the TV ask for a click
+     el._pending=1;el.play().then(()=>{el._pending=0},err=>{el._pending=0;if(err&&err.name==='NotAllowedError'){el.muted=true;el.play().catch(()=>{});if(APP==='tv')soundNeeded()}})}
     if(!vis&&!el.paused)el.pause()}})}};
 MapPlayer.prototype.left=function(now){return this.mode==='in'?Math.max(0,this.D-(now-this.t0)/1000):0};
 
@@ -1243,7 +1245,7 @@ function appSetup(){
  if(APP==='tv'){
   // a click is needed once so the browser lets partner videos play with sound (and to go full screen)
   const start=appMsg('Mission Partners','<p>Click anywhere to start the display.</p><p style="font-size:16px;opacity:.7">This lets videos play with sound. Press F (or the full-screen key) any time to fill the screen.</p>');
-  start.onclick=async()=>{appMsg();try{await document.documentElement.requestFullscreen()}catch(e){}keepAwake()};
+  start.onclick=async()=>{appMsg();document.querySelectorAll('#scr2 video').forEach(v=>{v.muted=false;if(!v.paused)v.play().catch(()=>{})});try{await document.documentElement.requestFullscreen()}catch(e){}keepAwake()};
   document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}});
   let ct;document.addEventListener('mousemove',()=>{document.documentElement.classList.remove('nocur');clearTimeout(ct);ct=setTimeout(()=>document.documentElement.classList.add('nocur'),2000)});
   document.documentElement.classList.add('nocur');
@@ -1257,6 +1259,9 @@ function appSetup(){
  setInterval(()=>{if(document.visibilityState==='visible')appReload()},10*60*1000); // a safety net
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){appReload();keepAwake()}});
 }
+/* the browser wouldn't play sound yet: a click anywhere on the TV turns it on for the rest of the session */
+function soundNeeded(){if($('appmsg'))return;const m=appMsg('Sound is off','<p>Click anywhere on this screen to turn on partner video sound.</p>');
+ m.onclick=()=>{appMsg();document.querySelectorAll('#scr2 video').forEach(v=>{v.muted=false;if(!v.paused)v.play().catch(()=>{})});keepAwake()}}
 let wake=null;async function keepAwake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
 function padNow(){const live=REM.mode==='in'&&Date.now()<REM.end,n=$('pnow');n.hidden=!live;if(live)n.innerHTML='Now on the screen: <b>'+esc(REM.h)+'</b>';
  $('ppins').querySelectorAll('.ppin').forEach(b=>b.classList.toggle('on',onScreen(+b.dataset.i)))}
