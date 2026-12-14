@@ -309,7 +309,9 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 #auth .logo{width:64px;height:64px;background:var(--lime);-webkit-mask:url(go.svg) center/contain no-repeat;mask:url(go.svg) center/contain no-repeat;margin-bottom:4px}
 #auth h1{margin:0;font:800 26px Figtree;color:var(--ink)}#auth p{margin:0}
 html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-behavior:none}#auth{overscroll-behavior:contain}
-#auth .btn{justify-self:start}#auth .conn label.f{flex:1 1 150px}#auth .msg{min-height:20px;font:600 14px Figtree;color:#f2a29a}
+#auth .btn{justify-self:start}
+.pwr{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font:600 12.5px Figtree;color:var(--mute)}
+.pwr li::before{content:'○';display:inline-block;width:18px}.pwr li.ok{color:#9ee09e}.pwr li.ok::before{content:'✓'}#auth .conn label.f{flex:1 1 150px}#auth .msg{min-height:20px;font:600 14px Figtree;color:#f2a29a}
 .ppl{display:grid;gap:8px;margin-bottom:14px}.ppl .pr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
 .ppl .pr{flex-wrap:nowrap}.ppl .pr b{flex:0 0 160px}.ppl .pr span{opacity:.75;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.ppl .pr .me{flex:0 0 auto;opacity:1}.ppl select{width:auto!important;flex:0 0 110px;font:600 13px Figtree;padding:6px 8px}.ppl .linkbtn{flex:0 0 auto;font-size:13px}
 .invlink{display:grid;gap:6px;margin-top:10px}
@@ -987,6 +989,13 @@ async function watchRender(sha){
  step()}
 
 /* ---------- accounts (live editor only) ---------- */
+/* passwords follow Apple Account rules (the server checks the same thing) */
+const PW_RULES=[['8 or more characters',p=>p.length>=8],['Uppercase and lowercase letters',p=>/[a-z]/.test(p)&&/[A-Z]/.test(p)],['At least one number',p=>/[0-9]/.test(p)],['No character 3 times in a row',p=>p.length>0&&!/(.)\1\1/.test(p)]];
+
+function pwWatch(id){const i=$(id);if(!i)return;i.setAttribute('passwordrules','minlength: 8; required: lower; required: upper; required: digit; max-consecutive: 2;');
+ const ul=document.createElement('ul');ul.className='pwr';ul.setAttribute('aria-live','polite');i.insertAdjacentElement('afterend',ul);
+ const up=()=>{ul.innerHTML=PW_RULES.map(([t,f])=>'<li'+(f(i.value)?' class="ok"':'')+'>'+t+'</li>').join('')};i.addEventListener('input',up);up()}
+const pwOk=id=>{const v=$(id).value;const miss=PW_RULES.find(([,f])=>!f(v));if(miss)throw new Error('Your password needs: '+miss[0].toLowerCase()+'.')};
 function connectBox(){accountBox()}
 function signedOut(){SESS=null;ME=null;ls.set('mc_session',null);authShow()}
 function authDone(j){SESS=j.token;ME=j.user;ls.set('mc_session',SESS);ls.set('mc_token',null);
@@ -997,22 +1006,24 @@ async function authShow(){if(!LIVE||APP)return;let a=$('auth');if(!a){a=document
  const box=(h,inner)=>{a.innerHTML='<div class="box"><div class="logo"></div><h1>'+h+'</h1>'+inner+'<div class="msg" id="aMsg"></div></div>'};
  const msg=t=>{$('aMsg').textContent=t},f=(id,lab,type,ac,val)=>'<label class="f">'+lab+'<input id="'+id+'" type="'+(type||'text')+'"'+(ac?' autocomplete="'+ac+'"':'')+(val?' value="'+esc(val)+'"':'')+'></label>';
  const go=(btn,fn)=>{const b=$(btn);const run=async()=>{b.disabled=true;msg('');try{await fn()}catch(e){msg(e.message)}b.disabled=false};b.onclick=run;
-  a.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')run()})};
+  a.querySelectorAll('input').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter')run()};i.addEventListener('input',()=>msg(''))})};
  const nm=(full)=>{const p=String(full||'').trim().split(/\s+/),fi=p.shift()||'',la=p.join(' ');
   return '<div class="conn"><div class="row">'+f('aFirst','First name','text','given-name',fi)+f('aLast','Last name','text','family-name',la)+'</div></div>'};
  const fullName=()=>{const fi=$('aFirst').value.trim(),la=$('aLast').value.trim();if(!fi||!la)throw new Error('Enter your first and last name.');return fi+' '+la};
  const code=QS.get('invite');
  if(code){let inv;try{inv=await api('/invite?code='+encodeURIComponent(code))}catch(e){box('Invite link',"<p class=\"note\">"+esc(e.message)+'</p><button class="btn" id="aBack">Go to sign in</button>');$('aBack').onclick=()=>{history.replaceState(null,'',location.pathname);location.reload()};return}
   box(inv.reset?'Set a new password':'Welcome to the Mission Center editor','<p class="note">'+(inv.reset?'Choose a new password for ':'Set up your account for ')+'<b>'+esc(inv.email)+'</b>.</p>'+
-   nm(inv.name)+f('aPw','Password (at least 8 characters)','password','new-password')+f('aPw2','Type it again','password','new-password')+'<button class="btn save" id="aGo">'+(inv.reset?'Save password':'Create account')+'</button>');
-  go('aGo',async()=>{if($('aPw').value!==$('aPw2').value)throw new Error('The two passwords don’t match.');
+   nm(inv.name)+f('aPw','Password','password','new-password')+f('aPw2','Type it again','password','new-password')+'<button class="btn save" id="aGo">'+(inv.reset?'Save password':'Create account')+'</button>');
+  pwWatch('aPw');
+  go('aGo',async()=>{pwOk('aPw');if($('aPw').value!==$('aPw2').value)throw new Error('The two passwords don’t match.');
    authDone(await api('/accept',{body:{code,name:fullName(),password:$('aPw').value}}))});return}
  let st;try{st=await api('/state')}catch(e){box('Mission Center editor','<p class="note">'+esc(e.message)+'</p>');return}
  if(!st.setup){const key=ls.get('mc_token');
   box('Set up the editor','<p class="note">Create the first admin account. After this, people sign in with an email and password, and you can invite others in Settings.</p>'+
-   nm(ls.get('mc_who')||'')+f('aEmail','Email','email','username')+f('aPw','Password (at least 8 characters)','password','new-password')+
+   nm(ls.get('mc_who')||'')+f('aEmail','Email','email','username')+f('aPw','Password','password','new-password')+
    (key?'<p class="note">This browser already has the church’s GitHub key, so the editor will keep saving with it.</p>':f('aKey','GitHub access key','password','off'))+'<button class="btn save" id="aGo">Create admin account</button>');
-  go('aGo',async()=>authDone(await api('/setup',{body:{name:fullName(),email:$('aEmail').value,password:$('aPw').value,ghKey:key||$('aKey').value.trim()}})));return}
+  pwWatch('aPw');
+  go('aGo',async()=>{pwOk('aPw');authDone(await api('/setup',{body:{name:fullName(),email:$('aEmail').value,password:$('aPw').value,ghKey:key||$('aKey').value.trim()}}))});return}
  box('Sign in','<p class="note">Mission Center editor</p>'+f('aEmail','Email','email','username')+f('aPw','Password','password','current-password')+'<button class="btn save" id="aGo">Sign in</button><p class="note">Forgot your password? Ask an admin to send you a new link.</p>');
  go('aGo',async()=>authDone(await api('/login',{body:{email:$('aEmail').value,password:$('aPw').value}})))}
 /* Settings: your account, and for admins the people list and the GitHub connection */
@@ -1022,8 +1033,8 @@ function accountBox(){const c=$('acct');if(!c)return;
  c.innerHTML='<p class="okline">'+esc(ME.name)+'</p><p class="note">'+esc(ME.email)+' · '+(isAdmin()?'Admin':'Editor')+'</p>'+
   '<div class="conn"><div class="row"><button class="btn" id="pwBtn">Change password</button><button class="btn" id="outBtn">Sign out</button></div><div id="pwBox"></div></div>';
  $('outBtn').onclick=async()=>{if(Object.keys(drafts).some(isDirty)&&!confirm('You have unsaved changes. Sign out anyway?'))return;try{await api('/logout',{body:{},quiet:1})}catch(e){}signedOut()};
- $('pwBtn').onclick=()=>{const b=$('pwBox');b.innerHTML='<div class="row"><label class="f">Current password<input type="password" id="pwOld" autocomplete="current-password"></label><label class="f">New password<input type="password" id="pwNew" autocomplete="new-password"></label><button class="btn save" id="pwGo">Save</button></div><span class="note" id="pwMsg"></span>';
-  $('pwGo').onclick=async()=>{try{await api('/password',{body:{old:$('pwOld').value,password:$('pwNew').value}});b.innerHTML='<span class="note">Password changed.</span>'}catch(e){$('pwMsg').textContent=e.message}}};
+ $('pwBtn').onclick=()=>{const b=$('pwBox');b.innerHTML='<div class="row"><label class="f">Current password<input type="password" id="pwOld" autocomplete="current-password"></label><label class="f">New password<input type="password" id="pwNew" autocomplete="new-password"></label><button class="btn save" id="pwGo">Save</button></div><span class="note" id="pwMsg"></span>';pwWatch('pwNew');
+  $('pwGo').onclick=async()=>{try{pwOk('pwNew');await api('/password',{body:{old:$('pwOld').value,password:$('pwNew').value}});b.innerHTML='<span class="note">Password changed.</span>'}catch(e){$('pwMsg').textContent=e.message}}};
  $('peopleCard').hidden=$('keyCard').hidden=!isAdmin();if(isAdmin()){peopleBox();keyBox()}}
 async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}catch(e){c.innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
  const rows=d.users.sort((x,y)=>x.name.localeCompare(y.name)).map(u=>'<div class="pr"><b>'+esc(u.name)+'</b><span>'+esc(u.email)+'</span>'+

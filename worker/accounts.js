@@ -16,6 +16,18 @@ async function hashPw(pw, salt) {
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 100000 }, key, 256);
   return hex(bits);
 }
+// Same rules as an Apple Account password: 8+ characters, upper and lower case letters, a number,
+// no character three times in a row, and not a common password.
+const COMMON = new Set(['password','password1','password12','password123','password1234','passw0rd','p@ssw0rd','p@ssword','qwerty123','qwertyuiop','qwerty12','1q2w3e4r','1qaz2wsx','abc12345','abcd1234','letmein1','welcome1','welcome123','iloveyou1','admin123','administrator1','changeme1','trustno1','football1','baseball1','sunshine1','princess1','monkey123','dragon123','master123','superman1','jesus123','jesuslovesme','godisgood1','blessed1','church123','faith123','grace123','hallelujah1','mission123','missions1','southmain1','summer2026','winter2026','spring2026','fall2026','december2026','christmas1','christmas2026','zaq12wsx','asdf1234','asdfghjk1','11111111a','aa123456','a1234567','a12345678','q1w2e3r4','1234qwer','12345678a','12345abc']);
+export function pwProblem(pw) {
+  pw = String(pw || '');
+  if (pw.length < 8) return 'Use at least 8 characters.';
+  if (!/[a-z]/.test(pw) || !/[A-Z]/.test(pw)) return 'Use both uppercase and lowercase letters.';
+  if (!/[0-9]/.test(pw)) return 'Include at least one number.';
+  if (/(.)\1\1/.test(pw)) return 'Don’t repeat the same character three times in a row.';
+  if (COMMON.has(pw.toLowerCase())) return 'That password is too common. Choose another.';
+  return '';
+}
 const cleanEmail = e => String(e || '').trim().toLowerCase();
 const okEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const pub = u => u && { email: u.email, name: u.name, role: u.role };
@@ -72,7 +84,7 @@ export class Accounts {
       const b = await body(), email = cleanEmail(b.email), name = String(b.name || '').trim().slice(0, 60);
       if (!okEmail(email)) return this.err('Enter a valid email.');
       if (!name) return this.err('Enter your name.');
-      if (String(b.password || '').length < 8) return this.err('Use a password of at least 8 characters.');
+      { const bad = pwProblem(b.password); if (bad) return this.err(bad); }
       const bad = await this.checkKey(String(b.ghKey || ''));
       if (bad) return this.err(bad);
       const salt = rand(16);
@@ -103,7 +115,7 @@ export class Accounts {
     if (p === '/accept' && req.method === 'POST') {
       const b = await body(), k = 'inv:' + b.code, inv = await this.st.get(k);
       if (!inv || inv.exp < Date.now()) return this.err('This invite link has expired or was already used. Ask an admin for a new one.', 404);
-      if (String(b.password || '').length < 8) return this.err('Use a password of at least 8 characters.');
+      { const bad = pwProblem(b.password); if (bad) return this.err(bad); }
       const users = await this.users(), old = users[inv.email], salt = rand(16);
       const name = String(b.name || inv.name || '').trim().slice(0, 60) || inv.email;
       users[inv.email] = { email: inv.email, name, role: old ? old.role : inv.role, salt, hash: await hashPw(b.password, salt), since: old ? old.since : Date.now() };
@@ -122,7 +134,7 @@ export class Accounts {
     if (p === '/password' && req.method === 'POST') {
       const b = await body();
       if ((await hashPw(String(b.old || ''), me.salt)) !== me.hash) return this.err('Your current password isn’t right.', 401);
-      if (String(b.password || '').length < 8) return this.err('Use a password of at least 8 characters.');
+      { const bad = pwProblem(b.password); if (bad) return this.err(bad); }
       const users = await this.users(), salt = rand(16);
       users[me.email] = Object.assign({}, me, { salt, hash: await hashPw(b.password, salt) });
       await this.saveUsers(users);
