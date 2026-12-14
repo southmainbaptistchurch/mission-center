@@ -80,7 +80,9 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .pslot{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;padding:56px}
 .pp{position:relative;flex:none;width:1040px;max-height:100%;background:var(--lime);border-radius:var(--r);padding:48px;display:flex;flex-direction:column;overflow:hidden;color:var(--olive);will-change:transform}
 .pmed{position:relative;flex:none;aspect-ratio:16/9;width:100%;border-radius:var(--r);overflow:hidden;background:var(--olive);margin-bottom:28px}
-.pp.has-m .pmed{width:760px}
+.pp.has-v{width:960px}
+.pp .phead{display:flex;align-items:center;gap:36px;margin-bottom:26px}.pp .phead .ptx{min-width:0;flex:1}.pp .phead .nm{margin-bottom:0}
+.pp.has-p .pmed{width:240px;height:240px;aspect-ratio:auto;border-radius:50%;margin:0}
 .pmed>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .pp .loc{font:italic 400 48px/1.1 'DM Serif Display',serif;letter-spacing:.032em;margin-bottom:10px;display:flex;align-items:center;gap:14px}
 .pp .locpin{width:34px;height:42px;flex:none}
@@ -941,7 +943,7 @@ function unproj(X,Y){const x=(X-PJ.tx)/PJ.k,y=(PJ.ty-Y)/PJ.k;let p=y;
  const lng=x/neX(p*p)*180/Math.PI,lat=p*180/Math.PI;return [Math.max(-180,Math.min(180,lng)),Math.max(-85,Math.min(85,lat))]}
 
 const PIN_SVG='<svg viewBox="0 0 100 122" aria-hidden="true"><path d=\"M50 120C37 101 8 74 8 44A42 42 0 1 1 92 44C92 74 63 101 50 120Z\" fill=\"#e9ec6b\"/><path d=\"M1336.51,481.84l-115.12-115.11c-32.12-32.12-84.19-32.12-116.31,0l-115.12,115.11c-32.12,32.12-32.12,84.2,0,116.32l115.12,115.11c32.12,32.12,84.19,32.12,116.31,0l115.12-115.11C1368.63,566.04,1368.63,513.96,1336.51,481.84ZM1300.62,496.96h-125.44v31.48h33.93c4.25,0,7.71,3.46,7.71,7.71s-3.46,7.72-7.71,7.72h-33.93v111.6c0,4.25-3.46,7.71-7.72,7.71s-7.71-3.46-7.71-7.71v-111.6h-33.02v63.92c0,4.25-3.46,7.71-7.71,7.71s-7.72-3.46-7.72-7.71v-63.92h-85.45c-4.25,0-7.71-3.46-7.71-7.72s3.46-7.71,7.71-7.71h85.45v-31.48h-50.07c-4.26,0-7.71-3.46-7.71-7.71s3.45-7.72,7.71-7.72h50.07v-57c0-4.25,3.46-7.71,7.72-7.71s7.71,3.46,7.71,7.71v57h33.02v-21.62c0-4.26,3.46-7.72,7.71-7.72s7.72,3.46,7.72,7.72v21.62h125.44c4.25,0,7.71,3.46,7.71,7.72S1304.87,496.96,1300.62,496.96ZM1126.73,528.44h33.02v-31.48h-33.02V528.44Z\" fill=\"#3e4938\" transform=\"translate(51.17 46.2) scale(.1395) translate(-1170.8 -540)\"/></svg>';
-const PLIM={h:34},PANEL_W=1040;
+const PLIM={h:34},PANEL_W=1040,PANEL_WV=960;
 /* ---------- places for the Location field: countries, states and regions, and towns of 1,000+ people (offline list) ---------- */
 let PLACES=null,placesP=null;
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.'’]/g,'').trim();
@@ -989,12 +991,15 @@ const SAMPLE_PARTNERS=[
 let pdata={partners:JSON.parse(JSON.stringify(SAMPLE_PARTNERS))};
 
 /* a selected partner: the map zooms to the pin and a lime panel slides in from the right */
-const panelHTML=p=>{const M=(p.media||[]).filter(Boolean),loc=p.loc||'';
- return '<div class="pp '+(M.length?'has-m':'no-m')+'">'+
-  (M.length?'<div class="pmed a1">'+M.map(src=>{const v=typeof src==='object'?src:{url:src,v:/\.(mp4|mov|webm)$/i.test(src)};
-   return v.v?'<video src="'+esc(mu(v.url))+'" playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'" alt="">'}).join('')+'</div>':'')+
-  (loc?'<div class="loc a2"><svg class="locpin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29C9 24.5 2 18.5 2 11.5a10 10 0 0 1 20 0C22 18.5 15 24.5 12 29Z" fill="#3e4938"/><circle cx="12" cy="11.5" r="4" fill="#e9ec6b"/></svg>'+esc(loc)+'</div>':'')+
-  '<div class="nm a2">'+esc(p.h||'')+'</div>'+
+const mIsV=src=>typeof src==='object'?!!src.v:/\.(mp4|mov|m4v|webm)$/i.test(src);
+const panelHTML=p=>{const M=(p.media||[]).filter(Boolean),loc=p.loc||'',V=M.some(mIsV);
+ const med=M.length?'<div class="pmed a1">'+M.map(src=>{const v=typeof src==='object'?src:{url:src,v:mIsV(src)};
+   return v.v?'<video src="'+esc(mu(v.url))+'" playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'" alt="">'}).join('')+'</div>':'';
+ const txt=(loc?'<div class="loc a2"><svg class="locpin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29C9 24.5 2 18.5 2 11.5a10 10 0 0 1 20 0C22 18.5 15 24.5 12 29Z" fill="#3e4938"/><circle cx="12" cy="11.5" r="4" fill="#e9ec6b"/></svg>'+esc(loc)+'</div>':'')+
+  '<div class="nm a2">'+esc(p.h||'')+'</div>';
+ // a video gets the full width; photos sit in a round picture beside the name so there is room for more text
+ return '<div class="pp '+(V?'has-m has-v':M.length?'has-m has-p':'no-m')+'">'+
+  (V||!M.length?med+txt:'<div class="phead">'+med+'<div class="ptx">'+txt+'</div></div>')+
   '<div class="ds a3">'+esc(p.p||'')+'</div>'+
   '</div>'};
 window.__panelHTML=panelHTML;
@@ -1023,7 +1028,8 @@ MapPlayer.prototype.timeline=function(){const ms=this.pp?[...this.pp.querySelect
  this.tl=ms.map(el=>{const len=el.tagName==='VIDEO'?(isFinite(el.duration)&&el.duration>0?el.duration:8):6;const r={b:t,e:t+len};t+=len;return r});
  this.D=Math.max(this.base,t+1.2)};
 /* the pin lands in the middle of the space left of the panel */
-MapPlayer.prototype.target=function(i){const P=this.P[i]||[960,540],Z=3.4;return {s:Z,x:(1920-PANEL_W-56)/2-P[0]*Z,y:540-P[1]*Z}};
+const panelW=p=>p&&(p.media||[]).filter(Boolean).some(mIsV)?PANEL_WV:PANEL_W;
+MapPlayer.prototype.target=function(i){const P=this.P[i]||[960,540],Z=3.4;return {s:Z,x:(1920-panelW(pdata.partners[i])-56)/2-P[0]*Z,y:540-P[1]*Z}};
 MapPlayer.prototype.select=function(i,now){const was=this.mode==='in'&&this.sel>=0;
  this.from=Object.assign({},this.cur);this.sel=i;this.mode='in';this.t0=now;this.keepPanel=was;this.section();this.onchange&&this.onchange()};
 MapPlayer.prototype.release=function(now){if(this.mode!=='in')return;this.from=Object.assign({},this.cur);this.mode='out';this.t0=now;this.onchange&&this.onchange()};
@@ -1042,7 +1048,7 @@ MapPlayer.prototype.render=function(now){const e=(now-this.t0)/1000;
  const lo=clamp(1-(c.s-1)*3);if(this.labEls)this.labEls.forEach(el=>el.style.opacity=lo);
  this.prompt.style.opacity=promptO;
  if(this.pp){const pp=this.pp,u=this.keepPanel?e+.9:e;
-  pp.style.transform='translateX('+((1-panelP)*(PANEL_W+120))+'px)';
+  pp.style.transform='translateX('+((1-panelP)*(pp.offsetWidth+120))+'px)';
   [['.a1',1.3],['.a2',1.5],['.a3',1.75],['.a4',2.1]].forEach(([sel,st])=>pp.querySelectorAll(sel).forEach(el=>{const p=clamp((u-st)/.6);
    el.style.opacity=eout(p)*textO;el.style.transform='translateY('+((1-eout(p))*28)+'px)'}));
   // photos and videos take turns in the rounded box, each moving slowly
@@ -1155,7 +1161,7 @@ let CPW=0;const pcap=p=>{MEAS.innerHTML='<div class="pslot">'+panelHTML(Object.a
 function pcounts(i){const p=pdata.partners[i],el=document.querySelector('#psecs .sec[data-i="'+i+'"]');if(!el)return;
  const c=(txt,bad,x)=>{const e=el.querySelector('[data-c='+x+']');e.textContent=txt;e.className='cnt'+(bad?' bad':'')};
  c(p.h.length+' / '+PLIM.h+(p.h.length>PLIM.h?' · over the limit':''),p.h.length>PLIM.h,'h');
- const n=(p.p||'').length,max=pcap(p),M=(p.media||[]).some(Boolean);c(n+' / '+max+(n>max?' · over the limit':'')+(M?' · less room with a photo or video':''),n>max,'p')}
+ const n=(p.p||'').length,max=pcap(p),V=(p.media||[]).filter(Boolean).some(mIsV);c(n+' / '+max+(n>max?' · over the limit':'')+(V?' · less room with a video':''),n>max,'p')}
 const pshow=i=>{MP.select(i,performance.now())};
 function locPick(i,x){const p=pdata.partners[i];p.loc=x.lab;p.lat=x.lat;p.lng=x.lng;p.lt=x.t;psnap(true);
  const sec=document.querySelector('#psecs .sec[data-i="'+i+'"]');if(sec){const inp=sec.querySelector('.locin');inp.value=x.lab;locClose(inp);const c=sec.querySelector('[data-c=loc]');c.textContent='The pin goes on '+x.lab;c.className='cnt'}
