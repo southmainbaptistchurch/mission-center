@@ -42,6 +42,8 @@ jobs:
           u="$URL"
           if [ -z "$u" ]; then u=$(printf '%s' "$OUT" | grep -o 'https://[a-z0-9.-]*workers\.dev' | head -1); fi
           if [ -z "$u" ]; then echo "::error::Couldn't find the relay address. Open Workers & Pages in Cloudflare once so it sets up your workers.dev address, then run this again."; exit 1; fi
+          # the deploy step leaves its own scratch changes behind; clear them so only the address is committed
+          git reset -q --hard && git clean -qfd
           printf '{\n "url": "%s"\n}\n' "$u" > web/relay.json
           cat web/relay.json
           git config user.name "Mission Center"
@@ -49,5 +51,7 @@ jobs:
           git add web/relay.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Relay address"
-          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 5; done
+          ok=0
+          for i in 1 2 3 4 5; do if git pull --rebase -q origin main && git push origin HEAD:main; then ok=1; break; fi; sleep 5; done
+          [ "$ok" = 1 ] || { echo "::error::Couldn't save the relay address to the repo."; exit 1; }
           gh workflow run editor.yml -R "$GITHUB_REPOSITORY" --ref main
