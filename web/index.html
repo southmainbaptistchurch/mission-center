@@ -397,8 +397,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
   <div class="card">
    <h3>TV stream</h3>
    <p class="note">Paste this link into ProDisplay on the Focus Display Apple TV. It always plays whatever is live.</p>
-   <div class="copyrow"><input id="hlsUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center-loop/hls/index.m3u8" aria-label="Focus Display stream link"><button class="btn save" data-copy="hlsUrl">Copy</button></div>
-   <p class="note">Other links: <a href="https://southmainbaptistchurch.github.io/mission-center-loop/" target="_blank" rel="noopener">watch the live loop</a> · <a href="https://southmainbaptistchurch.github.io/mission-center-loop/loop.mp4" target="_blank" rel="noopener">download it as an MP4</a></p>
+   <div class="copyrow"><input id="hlsUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center/hls/index.m3u8" aria-label="Focus Display stream link"><button class="btn save" data-copy="hlsUrl">Copy</button></div>
+   <p class="note">Other links: <a href="https://southmainbaptistchurch.github.io/mission-center/" target="_blank" rel="noopener">watch the live loop</a> · <a href="https://southmainbaptistchurch.github.io/mission-center/loop.mp4" target="_blank" rel="noopener">download it as an MP4</a></p>
   </div>
   <div class="card">
    <h3>GitHub access key</h3>
@@ -413,12 +413,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
   <div class="card">
    <h3>TV display</h3>
    <p class="note">Open this link in Chrome on the computer plugged into the Interactive Display TV. Click once to start (so videos play with sound), and it fills the screen. In Chrome you can also choose Install from the address bar to give it its own app icon.</p>
-   <div class="copyrow"><input id="tvUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center-loop/tv/" aria-label="TV display link"><button class="btn save" data-copy="tvUrl">Copy</button></div>
+   <div class="copyrow"><input id="tvUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center/tv/" aria-label="TV display link"><button class="btn save" data-copy="tvUrl">Copy</button></div>
   </div>
   <div class="card">
    <h3>iPad controller</h3>
    <p class="note">Open this link in Safari on the iPad, tap Share, then Add to Home Screen. Open it from the new Mission Partners icon so it runs full screen.</p>
-   <div class="copyrow"><input id="ipadUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center-loop/ipad/" aria-label="iPad controller link"><button class="btn save" data-copy="ipadUrl">Copy</button></div>
+   <div class="copyrow"><input id="ipadUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center/ipad/" aria-label="iPad controller link"><button class="btn save" data-copy="ipadUrl">Copy</button></div>
   </div>
   <div class="card">
    <h3>iPad and TV connection</h3>
@@ -429,8 +429,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
      <li>Make a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">dash.cloudflare.com</a>, then open <b>Workers &amp; Pages</b> once so it gives you a workers.dev address.</li>
      <li>Copy your <b>Account ID</b> (on the Workers &amp; Pages overview, or under Account home → the account’s menu).</li>
      <li>Under My Profile → <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">API Tokens</a>, choose Create Token → the <b>Edit Cloudflare Workers</b> template → Create, and copy the token.</li>
-     <li>In GitHub, open the repo’s <a href="https://github.com/southmainbaptistchurch/mission-center-loop/settings/secrets/actions" target="_blank" rel="noopener">Settings → Secrets and variables → Actions</a> and add two secrets: <b>CLOUDFLARE_ACCOUNT_ID</b> and <b>CLOUDFLARE_API_TOKEN</b>.</li>
-     <li>Run <a href="https://github.com/southmainbaptistchurch/mission-center-loop/actions/workflows/relay.yml" target="_blank" rel="noopener">Deploy iPad-TV relay</a> (Run workflow). In about a minute the status above turns green.</li>
+     <li>In GitHub, open the repo’s <a href="https://github.com/southmainbaptistchurch/mission-center/settings/secrets/actions" target="_blank" rel="noopener">Settings → Secrets and variables → Actions</a> and add two secrets: <b>CLOUDFLARE_ACCOUNT_ID</b> and <b>CLOUDFLARE_API_TOKEN</b>.</li>
+     <li>Run <a href="https://github.com/southmainbaptistchurch/mission-center/actions/workflows/relay.yml" target="_blank" rel="noopener">Deploy iPad-TV relay</a> (Run workflow). In about a minute the status above turns green.</li>
     </ol>
    </div>
    <p class="note">When you save partners, the TV and iPad update by themselves. New videos are ready on them about 2 minutes later. A small red dot in the bottom corner of either screen means it has lost the connection; it reconnects on its own.</p>
@@ -454,7 +454,7 @@ const LIVE=!RM&&/\.github\.io$/.test(location.hostname);
    (?app=tv or ?app=ipad does the same anywhere, for testing.) */
 const QS=new URLSearchParams(location.search);
 const APP=RM?'':(QS.get('app')||(location.pathname.match(/\/(tv|ipad)\/?(index\.html)?$/)||[])[1]||'');
-const OWNER='southmainbaptistchurch',REPO='mission-center-loop',KIT='https://use.typekit.net/ndq6oja.css';
+const OWNER='southmainbaptistchurch',REPO='mission-center',KIT='https://use.typekit.net/ndq6oja.css';
 const RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/main/web/';
 const EDITOR_URL='https://'+OWNER+'.github.io/'+REPO+'/editor/';
 const LOCAL=new Map(); // media/… -> this session's copy, so new uploads show before GitHub serves them
