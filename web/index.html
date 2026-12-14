@@ -412,7 +412,8 @@ html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-
   <h2 class="seth">Account Settings</h2>
   <div id="setShared" class="set">
   <div class="card"><h3>Your account</h3><div id="acct"></div></div>
-  <div class="card" id="peopleCard" hidden><h3>People</h3><div id="people"></div></div>
+  <div class="card" id="peopleCard" hidden><h3>Users</h3><div id="people"></div></div>
+  <div class="card" id="inviteCard" hidden><h3>Invite</h3><div id="invite"></div></div>
   <div class="card" id="keyCard" hidden><h3>GitHub connection</h3><div id="keybox"></div></div>
   </div>
  </div>
@@ -1037,25 +1038,28 @@ async function authShow(){if(!LIVE||APP)return;let a=$('auth');if(!a){a=document
  go('aGo',async()=>authDone(await api('/login',{body:{email:$('aEmail').value,password:$('aPw').value}})))}
 /* Settings: your account, and for admins the people list and the GitHub connection */
 function accountBox(){const c=$('acct');if(!c)return;
- if(!LIVE){c.innerHTML='<p class="note">This copy saves in this browser only. To publish to the TVs, use the <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">live editor</a>.</p>';$('peopleCard').hidden=$('keyCard').hidden=true;return}
+ if(!LIVE){c.innerHTML='<p class="note">This copy saves in this browser only. To publish to the TVs, use the <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">live editor</a>.</p>';$('peopleCard').hidden=$('inviteCard').hidden=$('keyCard').hidden=true;return}
  if(!ME){c.innerHTML='<p class="note">Not signed in.</p>';return}
  c.innerHTML='<p class="okline">'+esc(ME.name)+'</p><p class="note">'+esc(ME.email)+' · '+(isAdmin()?'Admin':'Editor')+'</p>'+
   '<div class="conn"><div class="row"><button class="btn" id="pwBtn">Change password</button><button class="btn" id="outBtn">Sign out</button></div><div id="pwBox"></div></div>';
  $('outBtn').onclick=async()=>{if(Object.keys(drafts).some(isDirty)&&!confirm('You have unsaved changes. Sign out anyway?'))return;try{await api('/logout',{body:{},quiet:1})}catch(e){}signedOut()};
  $('pwBtn').onclick=()=>{const b=$('pwBox');b.innerHTML='<div class="row"><label class="f">Current password<input type="password" id="pwOld" autocomplete="current-password"></label><label class="f">New password<input type="password" id="pwNew" autocomplete="new-password"></label><button class="btn save" id="pwGo">Save</button></div><span class="note" id="pwMsg"></span>';pwWatch('pwNew');
   $('pwGo').onclick=async()=>{try{pwOk('pwNew');await api('/password',{body:{old:$('pwOld').value,password:$('pwNew').value}});b.innerHTML='<span class="note">Password changed.</span>'}catch(e){$('pwMsg').textContent=e.message}}};
- $('peopleCard').hidden=$('keyCard').hidden=!isAdmin();if(isAdmin()){peopleBox();keyBox()}}
+ $('peopleCard').hidden=$('inviteCard').hidden=$('keyCard').hidden=!isAdmin();if(isAdmin()){peopleBox();keyBox()}}
 async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}catch(e){c.innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
  const rows=d.users.sort((x,y)=>x.name.localeCompare(y.name)).map(u=>'<div class="pr"><b>'+esc(u.name)+'</b><span>'+esc(u.email)+'</span>'+
    (u.email===ME.email?'<span class="me">'+(u.role==='admin'?'Admin':'Editor')+' (you)</span>':
    '<select data-role="'+esc(u.email)+'" aria-label="Role for '+esc(u.name)+'"><option value="editor"'+(u.role==='editor'?' selected':'')+'>Editor</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>Admin</option></select>'+
    '<button class="linkbtn" data-reset="'+esc(u.email)+'" data-name="'+esc(u.name)+'">New password link</button><button class="linkbtn" data-rm="'+esc(u.email)+'">Remove</button>')+'</div>').join('')+
-  d.invites.filter(i=>!d.users.some(u=>u.email===i.email)).map(i=>'<div class="pr"><b>'+esc(i.name||i.email)+'</b><span>'+esc(i.email)+' · invited</span><button class="linkbtn" data-rm="'+esc(i.email)+'">Cancel</button></div>').join('');
- c.innerHTML='<div class="ppl">'+rows+'</div><div class="f">Invite someone</div><div class="conn"><div class="row"><label class="f">First name<input id="invFirst"></label><label class="f">Last name<input id="invLast"></label><label class="f">Email<input id="invEmail" type="email"></label>'+
+  d.invites.filter(i=>!d.users.some(u=>u.email===i.email)).map(i=>'<div class="pr"><b>'+esc(i.email)+'</b><span>Invited · '+(i.role==='admin'?'Admin':'Editor')+'</span><button class="linkbtn" data-rm="'+esc(i.email)+'">Cancel</button></div>').join('');
+ c.innerHTML='<div class="ppl">'+rows+'</div>';
+ const iv=$('invite');iv.innerHTML='<p class="note">Enter their email and choose an account level. They add their own name when they open the link.</p><div class="conn"><div class="row"><label class="f">Email<input id="invEmail" type="email" autocomplete="off"></label>'+
+  '<label class="f" style="flex:0 0 150px">Account level<select id="invRole"><option value="editor">Editor</option><option value="admin">Admin</option></select></label><button class="btn save" id="invGo">Create invite</button></div><div id="invOut"></div></div>'+
+  '<p class="note">Editors can edit and save. Admins can also Go Live and manage users.</p>';
   '<label class="f" style="flex:0 0 130px">Role<select id="invRole"><option value="editor">Editor</option><option value="admin">Admin</option></select></label><button class="btn save" id="invGo">Create invite</button></div><div id="invOut"></div></div>'+
   '<p class="note">Editors can edit and save. Admins can also Go Live and manage people.</p>';
  const link=(code,who)=>{$('invOut').innerHTML='<div class="invlink"><span class="note">Send this link to '+esc(who)+'. It works once and expires in 7 days.</span><div class="copyrow"><input id="invLink" readonly value="'+EDITOR_URL+'?invite='+code+'"><button class="btn save" data-copy="invLink">Copy</button></div></div>'};
- $('invGo').onclick=async()=>{const nmv=($('invFirst').value.trim()+' '+$('invLast').value.trim()).trim();try{const r=await api('/invite',{body:{name:nmv,email:$('invEmail').value,role:$('invRole').value}});const who=nmv||$('invEmail').value;await peopleBox();link(r.code,who)}catch(e){$('invOut').innerHTML='<span class="note">'+esc(e.message)+'</span>'}};
+ $('invGo').onclick=async()=>{try{const em=$('invEmail').value.trim();const r=await api('/invite',{body:{name:'',email:em,role:$('invRole').value}});const who=em;await peopleBox();link(r.code,who)}catch(e){$('invOut').innerHTML='<span class="note">'+esc(e.message)+'</span>'}};
  c.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{try{await api('/users/role',{body:{email:s.dataset.role,role:s.value}})}catch(e){alert(e.message)}peopleBox()});
  c.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.rm+'? They won’t be able to sign in.'))return;try{await api('/users/remove',{body:{email:b.dataset.rm}})}catch(e){alert(e.message)}peopleBox()});
  c.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{try{const u=d.users.find(x=>x.email===b.dataset.reset);const r=await api('/invite',{body:{name:u.name,email:u.email,role:u.role}});await peopleBox();link(r.code,u.name)}catch(e){alert(e.message)}})}
