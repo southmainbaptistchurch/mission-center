@@ -66,7 +66,7 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .set{display:grid;gap:14px;max-width:760px}.seth{margin:0;font:800 24px Figtree;letter-spacing:-.01em}.set .card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 18px;display:grid;gap:10px}.set h3{margin:0;font:700 18px Figtree}.set ul{margin:0;padding-left:20px;display:grid;gap:4px}.set a{color:inherit}
 .okline{margin:0;display:flex;gap:8px;align-items:center;font:700 16px Figtree;color:#9ee09e}
 .copyrow{display:flex;gap:8px}.copyrow input{flex:1;font:14px ui-monospace,Menlo,monospace}
-.mz{transform-origin:0 0}.wmap{position:absolute;left:0;top:0;width:1920px;height:1080px}.mbg{background:var(--sage)}.mbg::after{content:"";position:absolute;inset:0;background:#3e4938;opacity:.5}
+.mz{transform-origin:0 0}.wmap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:translate(38.4px,105.44px) scale(.96)}.mbg{background:var(--sage)}.mbg::after{content:"";position:absolute;inset:0;background:#3e4938;opacity:.5}
 .pins{pointer-events:none}
 .pin{position:absolute;left:-32px;top:-78px;width:64px;height:78px;display:block}
 .pin svg{position:absolute;left:0;top:0;width:64px;height:78px;transform-origin:32px 78px;transition:transform .4s;overflow:visible}
@@ -1050,7 +1050,9 @@ MapPlayer.prototype.build=function(){const st=this.stage;
  this.mz=st.querySelector('.mz');this.pinL=st.querySelector('.pins');this.prompt=st.querySelector('.prompt');this.slot=st.querySelector('.pslot');
  this.pins();if(this.sel>=0&&this.mode==='in')this.section();
  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>this.labelLayout())};
-MapPlayer.prototype.pins=function(){this.P=pdata.partners.map(p=>hasLoc(p)?proj(+p.lng,+p.lat):null);
+/* the TV map sits a little lower and smaller so the title card at the top doesn't cover any land (same numbers as .wmap) */
+const TVB=q=>q&&[38.4+q[0]*.96,105.44+q[1]*.96];
+MapPlayer.prototype.pins=function(){this.P=pdata.partners.map(p=>hasLoc(p)?TVB(proj(+p.lng,+p.lat)):null);
  this.pinL.innerHTML=pdata.partners.map((p,i)=>'<i class="pin" data-i="'+i+'">'+PIN_SVG+'</i>').join('')+pdata.partners.map((p,i)=>'<span class="plab">'+esc(p.h||'')+'</span>').join('');
  this.pinEls=[...this.pinL.querySelectorAll('.pin')];this.labEls=[...this.pinL.querySelectorAll('.plab')];this.labelLayout()};
 MapPlayer.prototype.labelLayout=function(){const pr=this.prompt,pw=pr?pr.offsetWidth:0,ph=pr?pr.offsetHeight:0;
