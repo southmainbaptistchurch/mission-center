@@ -1,0 +1,46 @@
+{
+ "m": "January",
+ "y": "2027",
+ "s": [
+  {
+   "k": "",
+   "h": "Ukraine Something",
+   "h2": "",
+   "p": "Hello this is ",
+   "qr": true,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": [
+    {
+     "url": "media/2027-01-mxnph5tv0xym.jpeg",
+     "v": false,
+     "f": "l"
+    }
+   ]
+  },
+  {
+   "k": "",
+   "h": "",
+   "h2": "",
+   "p": "",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": []
+  },
+  {
+   "k": "",
+   "h": "",
+   "h2": "",
+   "p": "",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": []
+  }
+ ],
+ "fontKit": "https://use.typekit.net/ndq6oja.css"
+}
