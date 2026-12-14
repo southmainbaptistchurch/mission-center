@@ -656,11 +656,11 @@ async function sniff(f){ // look for the video codec tag at the start and end of
  for(const b of parts){const u=new Uint8Array(await b.arrayBuffer());for(let k=0;k<u.length;k++)txt+=String.fromCharCode(u[k]>31&&u[k]<127?u[k]:46)}
  return /hvc1|hev1/.test(txt)?'hevc':/avc1/.test(txt)?'avc':/ap4[hx]|apch|apcn|apcs|apco/.test(txt)?'prores':''}
 /* size warnings go by how big the photo or video actually shows on the TV, not the whole screen:
-   focus = the photo side of a Focus slide, circle = the round partner photo, wide = the partner video box */
-const NEED={focus:[[1920,1080],[1280,720]],circle:[[500,500],[500,500]],wide:[[1280,720],[1280,720]]};
+   focus = a Focus slide, which fills the full 4K height (photos near 4K; 1080p video is fine), circle = the round partner photo, wide = the partner video box */
+const NEED={focus:[[3072,1728],[1920,1080]],circle:[[500,500],[500,500]],wide:[[1280,720],[1280,720]]};
 function sizeMsg(r,where){if(!r)return null;if(r.msg)return r;if(!r.w)return null;const n=NEED[where][r.v?1:0],lo=Math.min(r.w,r.h),need=Math.min(n[0],n[1]);
- const small=where==='circle'?lo<need:(r.w<n[0]||r.h<n[1]);
- return small?{msg:'this '+(r.v?'video':'photo')+' is only '+r.w+' \u00d7 '+r.h+' and may look soft on the TV. Use one at least '+(where==='circle'?need+' pixels on its short side':n[0]+' \u00d7 '+n[1])+'.'}:null}
+ const small=where==='circle'?lo<need:where==='focus'&&!r.v?Math.max(3840/r.w,2160/r.h)>1.25:(r.w<n[0]||r.h<n[1]);
+ return small?{msg:'this '+(r.v?'video':'photo')+' is only '+r.w+' \u00d7 '+r.h+' and may look soft on the TV. Use one at least '+(where==='circle'?need+' pixels on its short side':where==='focus'&&!r.v?'3840 \u00d7 2160 if you can':n[0]+' \u00d7 '+n[1])+'.'}:null}
 function checkOne(m){const url=mUrl(m);if(!url||MINFO.has(url)||/^media2\//.test(url))return;MINFO.set(url,{}); // media/ = the draft's preview stills
  const isV=typeof m==='object'?!!m.v:/\.(mp4|mov|m4v|webm)$/i.test(url),f=FILES.get(url),done=r=>{MINFO.set(url,r);warnings();try{pwarn()}catch(e){}};
  if(!isV){const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight;
