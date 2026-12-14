@@ -1053,7 +1053,7 @@ const lerp=(a,b,q)=>a+(b-a)*q;
 function MapPlayer(stage){this.stage=stage;this.mode='idle';this.sel=-1;this.t0=0;this.cur={s:1,x:0,y:0};this.from={s:1,x:0,y:0};this.keepPanel=false;this.onchange=null}
 MapPlayer.prototype.build=function(){const st=this.stage;
  st.innerHTML='<div class="L mbg"></div><div class="L mz"><img class="wmap" src="worldmap.svg" alt=""></div><div class="L pins"></div>'+
-  '<div class="badge tcard" style="opacity:0"><i>Local time</i><b></b></div><div class="prompt"><b>Mission Partners</b><i>Tap a pin on the iPad to learn more</i></div><div class="pslot"></div>';
+  '<div class="badge tcard" style="opacity:0"><i>Local Time</i><b></b></div><div class="prompt"><b>Mission Partners</b><i>Tap a pin on the iPad to learn more</i></div><div class="pslot"></div>';
  this.mz=st.querySelector('.mz');this.pinL=st.querySelector('.pins');this.prompt=st.querySelector('.prompt');this.tc=st.querySelector('.tcard');this.slot=st.querySelector('.pslot');
  this.pins();if(this.sel>=0&&this.mode==='in')this.section();
  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>this.labelLayout())};
