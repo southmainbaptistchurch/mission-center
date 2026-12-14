@@ -423,7 +423,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
    <div class="copyrow"><input id="ipadUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center/ipad/" aria-label="iPad controller link"><button class="btn save" data-copy="ipadUrl">Copy</button></div>
   </div>
   <div class="card">
-   <h3><span class="cdot" id="relayDot"></span>Device Connection</h3>
+   <h3><span class="cdot" id="relayDot"></span>Device Status</h3>
    <div id="relayDevs" class="devs"></div>
   </div>
   </div>
@@ -1415,7 +1415,7 @@ async function relayCheck(){clearTimeout(relayCk);const dot=$('relayDot'),box=$(
  const b=await Relay.find();let st=null;if(b)try{const r=await fetch(b+'/status',{cache:'no-store'});if(r.ok)st=await r.json()}catch(e){}
  dot.classList.toggle('ok',!!st);
  const row=(on,role,txt)=>'<div class="dev"><span class="cdot'+(on?' ok':'')+'"></span><b>'+role+'</b><span>'+txt+'</span></div>';
- if(!st)box.innerHTML=row(false,'Device Status',b?'Not answering':'Not set up');
+ if(!st)box.innerHTML=row(false,'Device Connection',b?'Not answering':'Not set up');
  else{const d=st.devices||[],ago=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   const list=(role,name)=>{const m=d.filter(x=>x.role===role);return m.length?m.map(x=>row(true,name,esc(x.dev||'Unknown device')+' · since '+ago(x.since))).join(''):row(false,name,'Not connected')};
   box.innerHTML=list('tv','TV Display')+list('ipad','Controller Display')}
