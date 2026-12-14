@@ -308,7 +308,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 #auth .box{width:min(420px,100%);display:grid;gap:14px}
 #auth .logo{width:64px;height:64px;background:var(--lime);-webkit-mask:url(go.svg) center/contain no-repeat;mask:url(go.svg) center/contain no-repeat;margin-bottom:4px}
 #auth h1{margin:0;font:800 26px Figtree;color:var(--ink)}#auth p{margin:0}
-#auth .btn{justify-self:start}#auth .msg{min-height:20px;font:600 14px Figtree;color:#f2a29a}
+#auth .btn{justify-self:start}#auth .conn label.f{flex:1 1 150px}#auth .msg{min-height:20px;font:600 14px Figtree;color:#f2a29a}
 .ppl{display:grid;gap:8px;margin-bottom:14px}.ppl .pr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
 .ppl .pr{flex-wrap:nowrap}.ppl .pr b{flex:0 0 160px}.ppl .pr span{opacity:.75;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.ppl .pr .me{flex:0 0 auto;opacity:1}.ppl select{width:auto!important;flex:0 0 110px;font:600 13px Figtree;padding:6px 8px}.ppl .linkbtn{flex:0 0 auto;font-size:13px}
 .invlink{display:grid;gap:6px;margin-top:10px}
@@ -997,18 +997,21 @@ async function authShow(){if(!LIVE||APP)return;let a=$('auth');if(!a){a=document
  const msg=t=>{$('aMsg').textContent=t},f=(id,lab,type,ac,val)=>'<label class="f">'+lab+'<input id="'+id+'" type="'+(type||'text')+'"'+(ac?' autocomplete="'+ac+'"':'')+(val?' value="'+esc(val)+'"':'')+'></label>';
  const go=(btn,fn)=>{const b=$(btn);const run=async()=>{b.disabled=true;msg('');try{await fn()}catch(e){msg(e.message)}b.disabled=false};b.onclick=run;
   a.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')run()})};
+ const nm=(full)=>{const p=String(full||'').trim().split(/\s+/),fi=p.shift()||'',la=p.join(' ');
+  return '<div class="conn"><div class="row">'+f('aFirst','First name','text','given-name',fi)+f('aLast','Last name','text','family-name',la)+'</div></div>'};
+ const fullName=()=>{const fi=$('aFirst').value.trim(),la=$('aLast').value.trim();if(!fi||!la)throw new Error('Enter your first and last name.');return fi+' '+la};
  const code=QS.get('invite');
  if(code){let inv;try{inv=await api('/invite?code='+encodeURIComponent(code))}catch(e){box('Invite link',"<p class=\"note\">"+esc(e.message)+'</p><button class="btn" id="aBack">Go to sign in</button>');$('aBack').onclick=()=>{history.replaceState(null,'',location.pathname);location.reload()};return}
   box(inv.reset?'Set a new password':'Welcome to the Mission Center editor','<p class="note">'+(inv.reset?'Choose a new password for ':'Set up your account for ')+'<b>'+esc(inv.email)+'</b>.</p>'+
-   f('aName','Your name','text','name',inv.name)+f('aPw','Password (at least 8 characters)','password','new-password')+f('aPw2','Type it again','password','new-password')+'<button class="btn save" id="aGo">'+(inv.reset?'Save password':'Create account')+'</button>');
+   nm(inv.name)+f('aPw','Password (at least 8 characters)','password','new-password')+f('aPw2','Type it again','password','new-password')+'<button class="btn save" id="aGo">'+(inv.reset?'Save password':'Create account')+'</button>');
   go('aGo',async()=>{if($('aPw').value!==$('aPw2').value)throw new Error('The two passwords don’t match.');
-   authDone(await api('/accept',{body:{code,name:$('aName').value,password:$('aPw').value}}))});return}
+   authDone(await api('/accept',{body:{code,name:fullName(),password:$('aPw').value}}))});return}
  let st;try{st=await api('/state')}catch(e){box('Mission Center editor','<p class="note">'+esc(e.message)+'</p>');return}
  if(!st.setup){const key=ls.get('mc_token');
   box('Set up the editor','<p class="note">Create the first admin account. After this, people sign in with an email and password, and you can invite others in Settings.</p>'+
-   f('aName','Your name','text','name',ls.get('mc_who')||'')+f('aEmail','Email','email','username')+f('aPw','Password (at least 8 characters)','password','new-password')+
+   nm(ls.get('mc_who')||'')+f('aEmail','Email','email','username')+f('aPw','Password (at least 8 characters)','password','new-password')+
    (key?'<p class="note">This browser already has the church’s GitHub key, so the editor will keep saving with it.</p>':f('aKey','GitHub access key','password','off'))+'<button class="btn save" id="aGo">Create admin account</button>');
-  go('aGo',async()=>authDone(await api('/setup',{body:{name:$('aName').value,email:$('aEmail').value,password:$('aPw').value,ghKey:key||$('aKey').value.trim()}})));return}
+  go('aGo',async()=>authDone(await api('/setup',{body:{name:fullName(),email:$('aEmail').value,password:$('aPw').value,ghKey:key||$('aKey').value.trim()}})));return}
  box('Sign in','<p class="note">Mission Center editor</p>'+f('aEmail','Email','email','username')+f('aPw','Password','password','current-password')+'<button class="btn save" id="aGo">Sign in</button><p class="note">Forgot your password? Ask an admin to send you a new link.</p>');
  go('aGo',async()=>authDone(await api('/login',{body:{email:$('aEmail').value,password:$('aPw').value}})))}
 /* Settings: your account, and for admins the people list and the GitHub connection */
@@ -1027,11 +1030,11 @@ async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}c
    '<select data-role="'+esc(u.email)+'" aria-label="Role for '+esc(u.name)+'"><option value="editor"'+(u.role==='editor'?' selected':'')+'>Editor</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>Admin</option></select>'+
    '<button class="linkbtn" data-reset="'+esc(u.email)+'" data-name="'+esc(u.name)+'">New password link</button><button class="linkbtn" data-rm="'+esc(u.email)+'">Remove</button>')+'</div>').join('')+
   d.invites.filter(i=>!d.users.some(u=>u.email===i.email)).map(i=>'<div class="pr"><b>'+esc(i.name||i.email)+'</b><span>'+esc(i.email)+' · invited</span><button class="linkbtn" data-rm="'+esc(i.email)+'">Cancel</button></div>').join('');
- c.innerHTML='<div class="ppl">'+rows+'</div><div class="f">Invite someone</div><div class="conn"><div class="row"><label class="f">Name<input id="invName"></label><label class="f">Email<input id="invEmail" type="email"></label>'+
+ c.innerHTML='<div class="ppl">'+rows+'</div><div class="f">Invite someone</div><div class="conn"><div class="row"><label class="f">First name<input id="invFirst"></label><label class="f">Last name<input id="invLast"></label><label class="f">Email<input id="invEmail" type="email"></label>'+
   '<label class="f" style="flex:0 0 130px">Role<select id="invRole"><option value="editor">Editor</option><option value="admin">Admin</option></select></label><button class="btn save" id="invGo">Create invite</button></div><div id="invOut"></div></div>'+
   '<p class="note">Editors can edit and save. Admins can also Go Live and manage people.</p>';
  const link=(code,who)=>{$('invOut').innerHTML='<div class="invlink"><span class="note">Send this link to '+esc(who)+'. It works once and expires in 7 days.</span><div class="copyrow"><input id="invLink" readonly value="'+EDITOR_URL+'?invite='+code+'"><button class="btn save" data-copy="invLink">Copy</button></div></div>'};
- $('invGo').onclick=async()=>{try{const r=await api('/invite',{body:{name:$('invName').value,email:$('invEmail').value,role:$('invRole').value}});const who=$('invName').value||$('invEmail').value;await peopleBox();link(r.code,who)}catch(e){$('invOut').innerHTML='<span class="note">'+esc(e.message)+'</span>'}};
+ $('invGo').onclick=async()=>{const nmv=($('invFirst').value.trim()+' '+$('invLast').value.trim()).trim();try{const r=await api('/invite',{body:{name:nmv,email:$('invEmail').value,role:$('invRole').value}});const who=nmv||$('invEmail').value;await peopleBox();link(r.code,who)}catch(e){$('invOut').innerHTML='<span class="note">'+esc(e.message)+'</span>'}};
  c.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{try{await api('/users/role',{body:{email:s.dataset.role,role:s.value}})}catch(e){alert(e.message)}peopleBox()});
  c.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.rm+'? They won’t be able to sign in.'))return;try{await api('/users/remove',{body:{email:b.dataset.rm}})}catch(e){alert(e.message)}peopleBox()});
  c.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{try{const u=d.users.find(x=>x.email===b.dataset.reset);const r=await api('/invite',{body:{name:u.name,email:u.email,role:u.role}});await peopleBox();link(r.code,u.name)}catch(e){alert(e.message)}})}
