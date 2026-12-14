@@ -449,6 +449,42 @@ function photoEdge(side,y0,y1){const e=EDGE[side];let v=side==='l'?0:1920;
  for(let y=Math.max(0,Math.floor(y0/4));y<=Math.min(269,Math.ceil(y1/4));y++)v=side==='l'?Math.max(v,e[y]):Math.min(v,e[y]);
  return side==='l'?v+WOB:v-WOB}
 
+/* faces: each photo is checked for people, and the framing moves (and zooms in a little if it must) so they sit
+   in the middle of the part of the photo that shows. Results are kept by photo address. */
+const FA_CDN='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/';
+const FACES=(()=>{try{return RM?{}:JSON.parse(localStorage.getItem('mc_faces')||'{}')}catch(e){return {}}})(),FPEND=new Map();
+let FAPI=null,faceT=0;window.__faces=FACES;
+const faceLib=()=>FAPI||(FAPI=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=FA_CDN+'dist/face-api.js';
+ sc.onload=async()=>{try{await faceapi.nets.ssdMobilenetv1.loadFromUri(FA_CDN+'model');res(faceapi)}catch(e){rej(e)}};sc.onerror=rej;document.head.appendChild(sc)}));
+const isVid=m=>typeof m==='object'?!!m.v:/\.(mp4|mov|m4v|webm)$/i.test(m);
+function findFaces(url){if(url in FACES)return Promise.resolve(FACES[url]);if(FPEND.has(url))return FPEND.get(url);
+ const pr=(async()=>{let r=null;try{const fa=await faceLib(),im=new Image();im.crossOrigin='anonymous';
+   await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=mu(url)});
+   const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.min(1,1024/Math.max(iw,ih)),cv=document.createElement('canvas');
+   cv.width=Math.round(iw*k);cv.height=Math.round(ih*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+   const det=await fa.detectAllFaces(cv,new fa.SsdMobilenetv1Options({minConfidence:.45}));r={a:iw/ih};
+   if(det.length){const bs=det.map(d=>d.box),big=Math.max(...bs.map(b=>b.height)),kp=bs.filter(b=>b.height>=big*.45); // the main people, not faces far in the back
+    const x0=Math.min(...kp.map(b=>b.x)),x1=Math.max(...kp.map(b=>b.x+b.width)),y0=Math.min(...kp.map(b=>b.y)),y1=Math.max(...kp.map(b=>b.y+b.height));
+    r.c=[(x0+x1)/2/cv.width,(y0+y1)/2/cv.height];r.s=[(x1-x0)/cv.width,(y1-y0)/cv.height]}
+   FACES[url]=r;if(!RM&&!/^blob:/.test(url))try{localStorage.setItem('mc_faces',JSON.stringify(FACES))}catch(e){}}catch(e){FACES[url]=null}
+  FPEND.delete(url);return r})();FPEND.set(url,pr);return pr}
+/* box of BW x BH; the photo must cover x0..x1 and 0..BH; put the faces at (cx,cy). vert: also zoom to centre up/down.
+   want: faces fill this share of the box height. cap: most zoom past "just covering". */
+function faceFit(url,BW,BH,cx,cy,x0,x1,o){const f=FACES[url];if(!f||!f.c)return '';const a=f.a,[fx,fy]=f.c;
+ const H0=Math.max(BH,(x1-x0)/a);let H=Math.max(H0,(cx-x0)/Math.max(fx,.02)/a,(x1-cx)/Math.max(1-fx,.02)/a);
+ if(o.vert)H=Math.max(H,cy/Math.max(fy,.02),(BH-cy)/Math.max(1-fy,.02));
+ if(o.want&&f.s)H=Math.max(H,o.want*BH/Math.max(f.s[1],.02));
+ H=Math.min(H,H0*o.cap);const W=a*H;
+ const L=Math.min(x0,Math.max(x1-W,cx-fx*W)),T=Math.min(0,Math.max(BH-H,cy-fy*H));
+ return 'left:'+L.toFixed(1)+'px;top:'+T.toFixed(1)+'px;width:'+W.toFixed(1)+'px;height:'+H.toFixed(1)+'px;transform-origin:'+(fx*W).toFixed(1)+'px '+(fy*H).toFixed(1)+'px'}
+function photoFace(m,ps){const url=typeof m==='object'?m.url:m,R=photoRegion(ps),e=EDGE[ps],me=e.reduce((x,y)=>x+y,0)/e.length;
+ return faceFit(url,1920,1080,ps==='l'?me/2:(me+1920)/2,540,R[0],R[1],{cap:1.5})}
+/* look for faces in every photo in use; redraw once new results are in */
+function faceScan(){const urls=new Set();const add=m=>{if(m&&!isVid(m))urls.add(typeof m==='object'?m.url:m)};
+ (data&&data.s||[]).forEach(s=>(s.media||[]).forEach(add));try{(pdata.partners||[]).forEach(p=>(p.media||[]).forEach(add))}catch(e){}
+ const todo=[...urls].filter(u=>u&&!(u in FACES));
+ return Promise.all(todo.map(u=>findFaces(u).then(r=>{if(!RM&&r&&r.c){clearTimeout(faceT);faceT=setTimeout(()=>{rebuild();if(typeof prebuild==='function'){prebuild();try{if(MP.sel>=0)MP.section()}catch(e){}}},250)}})))}
+
 /* the part of the screen each photo side can show, with room for the edge wobble and the slow drift */
 function photoRegion(ps){const e=EDGE[ps];return ps==='l'?[-40,Math.max(...e)+WOB+40]:[Math.min(...e)-WOB-40,1960]}
 /* a photo keeps the framing it had on the side it was placed on (m.f). On the other side, the part that was
@@ -505,7 +541,7 @@ Player.prototype.sectionHTML=function(s,i,m,y){
  const media=(s.media&&s.media.some(Boolean)?s.media.filter(Boolean):[null]).map((src,j)=>{
   if(!src) return '<div class="ph0"></div>';
   const v=typeof src==='object'?src:{url:src,v:/\.(mp4|mov|webm)$/i.test(src)};
-  const bb=mediaBox(src,ps),bx=bb?' style="'+bb+'"':'';
+  const bb=(!v.v&&photoFace(src,ps))||mediaBox(src,ps),bx=bb?' style="'+bb+'"':'';
   return v.v?'<video src="'+esc(mu(v.url))+'"'+bx+' muted loop playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'"'+bx+' alt="">';
  }).join('');
  const qa=String(s.qa||'Scan to').trim().toLowerCase(),qtop=qa.charAt(0).toUpperCase()+qa.slice(1),qbot=String(s.qb||'GIVE').trim().toUpperCase(); // QR lines: "Scan to" / "GIVE"
@@ -607,7 +643,7 @@ let data={m:'December',y:'2026',s:[
 ]};
 const P1=new Player($('st1'));fit($('scr1'),$('st1'));
 let t=0,playing=true,last=performance.now();
-function rebuild(){P1.build(data);P1.live=true;$('scrub').max=P1.total;guides();warnings();chips();P1.render(t)}
+function rebuild(){if(!RM)faceScan();P1.build(data);P1.live=true;$('scrub').max=P1.total;guides();warnings();chips();P1.render(t)}
 function guides(){document.querySelectorAll('#st1 .guide').forEach(g=>g.style.display=$('guides').checked?'':'none')}
 $('guides').onchange=guides;
 /* photo and video checks: results cached per file */
@@ -994,7 +1030,8 @@ let pdata={partners:JSON.parse(JSON.stringify(SAMPLE_PARTNERS))};
 const mIsV=src=>typeof src==='object'?!!src.v:/\.(mp4|mov|m4v|webm)$/i.test(src);
 const panelHTML=p=>{const M=(p.media||[]).filter(Boolean),loc=p.loc||'',V=M.some(mIsV);
  const med=M.length?'<div class="pmed a1">'+M.map(src=>{const v=typeof src==='object'?src:{url:src,v:mIsV(src)};
-   return v.v?'<video src="'+esc(mu(v.url))+'" playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'" alt="">'}).join('')+'</div>':'';
+   const fs=v.v?'':V?faceFit(v.url,864,486,432,243,0,864,{cap:1.3}):faceFit(v.url,240,240,120,120,0,240,{vert:1,want:.5,cap:3});
+   return v.v?'<video src="'+esc(mu(v.url))+'" playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'"'+(fs?' style="'+fs+'"':'')+' alt="">'}).join('')+'</div>':'';
  const txt=(loc?'<div class="loc a2"><svg class="locpin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29C9 24.5 2 18.5 2 11.5a10 10 0 0 1 20 0C22 18.5 15 24.5 12 29Z" fill="#3e4938"/><circle cx="12" cy="11.5" r="4" fill="#e9ec6b"/></svg>'+esc(loc)+'</div>':'')+
   '<div class="nm a2">'+esc(p.h||'')+'</div>';
  // a video gets the full width; photos sit in a round picture beside the name so there is room for more text
@@ -1125,7 +1162,7 @@ $('predo').onclick=()=>{if(!PST.redo.length)return;PST.undo.push(PST.last);prest
 let pbusy=false;
 function pstatus(){const d=pdirty();$('pundo').disabled=!PST.undo.length;$('predo').disabled=!PST.redo.length;$('psave').disabled=pbusy||!d;
  const st=$('psstat');st.className='sstat'+(d?' dirty':'');st.textContent=pbusy||(d?'Unsaved changes':psaved?'Saved':'Not saved yet')}
-function prebuild(){if(MP.sel>=pdata.partners.length)MP.idle();MP.build();padPins();pwarn()}
+function prebuild(){faceScan();if(MP.sel>=pdata.partners.length)MP.idle();MP.build();padPins();pwarn()}
 /* text checks use the same layout rules as the Focus slides */
 const MEAS=(()=>{const d=document.createElement('div');d.className='stage';d.setAttribute('aria-hidden','true');d.style.cssText='position:fixed;left:-4000px;top:0;visibility:hidden;pointer-events:none';document.body.appendChild(d);return d})();
 function pissues(){const out=[];pdata.partners.forEach((p,i)=>{MEAS.innerHTML='<div class="pslot">'+panelHTML(p)+'</div>';const pp=MEAS.querySelector('.pp');
@@ -1198,7 +1235,7 @@ $('psecs').addEventListener('click',e=>{if(e.target.closest('.fmt'))return;const
   $('pplace').innerHTML='<span>Placing the pin for <b>'+esc(L[i].h||'Partner '+(i+1))+'</b>: click the spot on the TV preview or the iPad map. Zoom in on the iPad map for a precise spot.</span><button class="btn" id="pplaceX">Cancel</button>';
   $('pplaceX').onclick=()=>{placing=-1;document.body.classList.remove('placing');$('pplace').hidden=true};$('scr2').scrollIntoView({block:'center',behavior:'smooth'});return}});
 $('psecs').addEventListener('change',e=>{const j=e.target.dataset.m;if(j==null)return;const i=+e.target.closest('.sec').dataset.i,f=e.target.files[0];if(!f)return;
- const url=URL.createObjectURL(f);FILES.set(url,f);(pdata.partners[i].media=pdata.partners[i].media||[])[+j]={url,v:f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name),f:'l'};psnap(true);psheet();pshow(i);pwarn()});
+ const url=URL.createObjectURL(f);FILES.set(url,f);(pdata.partners[i].media=pdata.partners[i].media||[])[+j]={url,v:f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name),f:'l'};psnap(true);psheet();pshow(i);pwarn();faceScan()});
 $('addPartner').onclick=()=>{pdata.partners.push(newPartner());psnap(true);prebuild();psheet();
  const el=document.querySelector('#psecs .sec[data-i="'+(pdata.partners.length-1)+'"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})};
 
@@ -1245,6 +1282,7 @@ document.documentElement.classList.add('rm');playing=false;
  data=c;
  const real=c.fontKit?await realFonts(c.fontKit):'';
  await (document.fonts?document.fonts.ready:Promise.resolve());
+ await Promise.race([faceScan(),new Promise(r=>setTimeout(r,90000))]); // frame photos around faces before drawing
  rebuild();
  // wait for every image and video to be decodable
  await Promise.all([...document.querySelectorAll('#st1 img')].map(i=>i.decode().catch(()=>{})));
