@@ -51,6 +51,8 @@ jobs:
           else:
               print(f'Playing {live_key or "current content"} (this month is {key})')
           PY
+      - name: Join any videos uploaded in pieces
+        run: sh scripts/join_parts.sh
       - name: Convert videos for the render (.mov, HEVC, ProRes to H.264)
         run: |
           python3 scripts/prep_media.py

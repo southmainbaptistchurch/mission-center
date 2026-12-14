@@ -871,7 +871,9 @@ async function withUploads(d,k,files){
    if(f.size>90e6)throw new Error(f.name+' is over 90 MB. Export a smaller version, then add it again.');
    const ext=(f.name.match(/\.[a-z0-9]+$/i)||[f.type.startsWith('video')?'.mp4':'.jpg'])[0].toLowerCase();
    path='media/'+k+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+ext;
-   if(LIVE)files.push({path:'web/'+path,b64:await fileB64(f)});UPLOADED.set(url,path);LOCAL.set(path,url);if(MINFO.has(url))MINFO.set(path,MINFO.get(url))}
+   // GitHub's web API turns away big files, so anything over 16 MB goes up in pieces that a GitHub Action joins back together
+   if(LIVE){const P=16e6;if(f.size<=P)files.push({path:'web/'+path,b64:await fileB64(f)});
+    else for(let o=0,n=0;o<f.size;o+=P,n++)files.push({path:'web/'+path+'.part'+String(n).padStart(3,'0'),b64:await fileB64(f.slice(o,o+P))})}UPLOADED.set(url,path);LOCAL.set(path,url);if(MINFO.has(url))MINFO.set(path,MINFO.get(url))}
   if(!LIVE)continue; // the draft keeps the session link
   s.media[j]=typeof m==='object'?Object.assign({},m,{url:path}):path}
  return c}
