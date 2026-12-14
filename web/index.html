@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission Center Editor</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3e4938">
 <meta name="claude:search" content="A working rebuild of a church lobby TV loop. One tab plays the monthly mission focus video, a lime title card that pushes up to reveal photo-and-text slides inside a gently moving curved mask over animated topographic lines, filled from an editable content sheet with fixed type sizes, spacing rules, optional QR cards and legibility warnings. The other tab mimics an iPad of partner buttons that switches the TV. Looks like a video player above a spreadsheet.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -106,6 +108,22 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .ppin svg{position:absolute;left:0;top:0;width:30px;height:37px;transform-origin:15px 37px;transition:transform .3s;pointer-events:none;overflow:visible}
 .ppin::before{content:"";position:absolute;left:-7px;top:-7px;width:44px;height:50px}
 .ppin.on svg{transform:scale(1.35)}
+.app body>*:not(.appkeep){display:none!important}
+html.app,.app body{margin:0;height:100%;overflow:hidden;background:#000}
+.app-tv #scr2{position:fixed;inset:0;width:100vw;height:100vh;border-radius:0;aspect-ratio:auto;background:#000}
+.app-tv.nocur,.app-tv.nocur *{cursor:none!important}
+.app-ipad .pad2{position:fixed;inset:0;border-radius:0;aspect-ratio:auto;background:#87947a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.app-ipad .ptop{left:24px;top:24px;padding:16px 22px;border-radius:16px}.app-ipad .ptop b{font-size:30px}.app-ipad .ptop span{font-size:21px}
+.app-ipad .pzoom{right:24px;top:24px;gap:10px}.app-ipad .pzoom button{width:64px;height:64px;border-radius:16px;font-size:34px}
+.app-ipad .pbrowse{bottom:28px;font-size:24px;padding:18px 30px;border-radius:16px}
+.app-ipad .pnow{left:24px;bottom:110px;font-size:21px;padding:12px 18px;border-radius:14px}
+.app-ipad .ppin{width:46px;height:56px;margin:-56px 0 0 -23px}.app-ipad .ppin svg{width:46px;height:56px;transform-origin:23px 56px}
+.app-ipad .pplab{font-size:18px;padding:5px 9px}
+.app-ipad .plist{padding:28px}.app-ipad .plhead b{font-size:28px}.app-ipad .plhead button{font-size:20px;padding:14px 22px}
+.app-ipad .plitems{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.app-ipad .plitems button{padding:18px 20px;min-height:84px;border-radius:16px}.app-ipad .plitems b{font-size:21px}.app-ipad .plitems small{font-size:17px}
+.appmsg{position:fixed;inset:0;display:grid;place-items:center;background:#000c;color:#d0debb;font:600 22px Figtree;text-align:center;padding:40px;z-index:50}
+.appmsg b{display:block;font:800 40px Figtree;color:#e9ec6b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:14px}
+.appdot{position:fixed;right:10px;bottom:10px;width:12px;height:12px;border-radius:6px;background:#c44;z-index:40;opacity:.8}.appdot.ok{background:#7c3;opacity:0}
 .pplab{position:absolute;left:0;top:0;white-space:nowrap;font:800 13px/1 Figtree;color:#3e4938;background:#e9ec6b;border:2px solid #3e4938;border-radius:6px;padding:3px 6px;text-transform:uppercase;letter-spacing:.03em;pointer-events:none}
 .ptop{position:absolute;left:14px;top:14px;background:#3e4938ee;color:#d0debb;border-radius:12px;padding:10px 14px;display:grid;gap:2px;pointer-events:none}
 .ptop b{font:800 17px Figtree;text-transform:uppercase;letter-spacing:.04em}.ptop span{font:500 13px Figtree;color:#e9ec6b}
@@ -393,11 +411,32 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
   </div>
   <div id="setInter" class="set" hidden>
   <div class="card">
-   <h3>Not on the TV yet</h3>
-   <p class="note">The map, pins, partner slides and iPad controls are built and preview here, and partners save like the Focus content. Putting it on the real TV and iPad is the next step. Once it’s set up, the TV link and the iPad link will be here.</p>
+   <h3>TV display</h3>
+   <p class="note">Open this link in Chrome on the computer plugged into the Interactive Display TV. Click once to start (so videos play with sound), and it fills the screen. In Chrome you can also choose Install from the address bar to give it its own app icon.</p>
+   <div class="copyrow"><input id="tvUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center-loop/tv/" aria-label="TV display link"><button class="btn save" data-copy="tvUrl">Copy</button></div>
+  </div>
+  <div class="card">
+   <h3>iPad controller</h3>
+   <p class="note">Open this link in Safari on the iPad, tap Share, then Add to Home Screen. Open it from the new Mission Partners icon so it runs full screen.</p>
+   <div class="copyrow"><input id="ipadUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center-loop/ipad/" aria-label="iPad controller link"><button class="btn save" data-copy="ipadUrl">Copy</button></div>
+  </div>
+  <div class="card">
+   <h3>iPad and TV connection</h3>
+   <p class="note" id="relayStat">Checking…</p>
+   <div id="relaySetup" hidden>
+    <p class="note">Taps on the iPad reach the TV through a small, free relay on Cloudflare. To set it up once:</p>
+    <ol class="note">
+     <li>Make a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">dash.cloudflare.com</a>, then open <b>Workers &amp; Pages</b> once so it gives you a workers.dev address.</li>
+     <li>Copy your <b>Account ID</b> (on the Workers &amp; Pages overview, or under Account home → the account’s menu).</li>
+     <li>Under My Profile → <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">API Tokens</a>, choose Create Token → the <b>Edit Cloudflare Workers</b> template → Create, and copy the token.</li>
+     <li>In GitHub, open the repo’s <a href="https://github.com/southmainbaptistchurch/mission-center-loop/settings/secrets/actions" target="_blank" rel="noopener">Settings → Secrets and variables → Actions</a> and add two secrets: <b>CLOUDFLARE_ACCOUNT_ID</b> and <b>CLOUDFLARE_API_TOKEN</b>.</li>
+     <li>Run <a href="https://github.com/southmainbaptistchurch/mission-center-loop/actions/workflows/relay.yml" target="_blank" rel="noopener">Deploy iPad-TV relay</a> (Run workflow). In about a minute the status above turns green.</li>
+    </ol>
+   </div>
+   <p class="note">When you save partners, the TV and iPad update by themselves. New videos are ready on them about 2 minutes later. A small red dot in the bottom corner of either screen means it has lost the connection; it reconnects on its own.</p>
+  </div>
   </div>
  </div>
-  </div>
  </div>
 </section>
 <footer class="foot"><img src="sm-logo.svg" alt="South Main Baptist Church"></footer>
@@ -411,6 +450,10 @@ const TOPO=[["t","M51.0 0.0 L49.5 0.5 L32.5 23.5 L21.5 40.5 L17.5 49.5 L14.0 70.
 const RM=/[?&]render=1/.test(location.search);
 /* LIVE: the editor on GitHub Pages, which saves to the repo and can Go Live. Otherwise a draft that saves in this browser. */
 const LIVE=!RM&&/\.github\.io$/.test(location.hostname);
+/* APP: the real displays. /tv/ = the Interactive Display on the TV computer, /ipad/ = the iPad controller.
+   (?app=tv or ?app=ipad does the same anywhere, for testing.) */
+const QS=new URLSearchParams(location.search);
+const APP=RM?'':(QS.get('app')||(location.pathname.match(/\/(tv|ipad)\/?(index\.html)?$/)||[])[1]||'');
 const OWNER='southmainbaptistchurch',REPO='mission-center-loop',KIT='https://use.typekit.net/ndq6oja.css';
 const RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/main/web/';
 const EDITOR_URL='https://'+OWNER+'.github.io/'+REPO+'/editor/';
@@ -1132,14 +1175,17 @@ function padClamp(){const w=1920*PAD.b*PAD.s,h=1080*PAD.b*PAD.s;PAD.x=w<=PAD.W?(
 function padApply(){padClamp();const k=PAD.b*PAD.s;$('pmz').style.transform='translate('+PAD.x+'px,'+PAD.y+'px) scale('+k+')';
  const pts=(PAD.P||[]).map(P=>P&&[P[0]*k+PAD.x,P[1]*k+PAD.y]);
  [...$('ppins').querySelectorAll('.ppin')].forEach((el,i)=>{el.style.display=pts[i]?'':'none';if(pts[i]){el.style.left=pts[i][0]+'px';el.style.top=pts[i][1]+'px'}});
- placeLabels(pts,30,37,[...$('ppins').querySelectorAll('.pplab')],PAD.W,PAD.H,[{x:0,y:0,w:300,h:100},{x:PAD.W-70,y:0,w:70,h:120},{x:PAD.W/2-130,y:PAD.H-72,w:260,h:72}],6)}
+ const big=APP==='ipad';placeLabels(pts,big?46:30,big?56:37,[...$('ppins').querySelectorAll('.pplab')],PAD.W,PAD.H,big?[{x:0,y:0,w:430,h:140},{x:PAD.W-110,y:0,w:110,h:180},{x:PAD.W/2-200,y:PAD.H-110,w:400,h:110}]:[{x:0,y:0,w:300,h:100},{x:PAD.W-70,y:0,w:70,h:120},{x:PAD.W/2-130,y:PAD.H-72,w:260,h:72}],big?8:6)}
 function padZoom(f,cx,cy){const s0=PAD.s,s1=Math.max(PAD.min,Math.min(PAD.min*9,s0*f));cx=cx??PAD.W/2;cy=cy??PAD.H/2;
  PAD.x=cx-(cx-PAD.x)*s1/s0;PAD.y=cy-(cy-PAD.y)*s1/s0;PAD.s=s1;padApply()}
 function padPins(){PAD.P=pdata.partners.map(p=>hasLoc(p)?proj(+p.lng,+p.lat):null);
- $('ppins').innerHTML=pdata.partners.map((p,i)=>'<button class="ppin'+(MP.sel===i&&MP.mode==='in'?' on':'')+'" data-i="'+i+'" aria-label="'+esc(p.h||'Partner '+(i+1))+'">'+PIN_SVG+'</button>').join('')+
+ $('ppins').innerHTML=pdata.partners.map((p,i)=>'<button class="ppin'+(onScreen(i)?' on':'')+'" data-i="'+i+'" aria-label="'+esc(p.h||'Partner '+(i+1))+'">'+PIN_SVG+'</button>').join('')+
   pdata.partners.map((p,i)=>'<span class="pplab">'+esc(p.h||'Partner '+(i+1))+'</span>').join('');padApply();
  $('plitems').innerHTML=pdata.partners.map((p,i)=>'<button data-i="'+i+'"><b>'+esc(p.h||'Partner '+(i+1))+'</b><small>'+esc(p.loc||'')+'</small></button>').join('')}
-function padShow(i){MP.select(i,performance.now());$('plist').hidden=true;if(!hasLoc(pdata.partners[i]))return;const P=proj(+pdata.partners[i].lng,+pdata.partners[i].lat);
+/* what the TV is showing: this page's own player, or on the iPad app the TV's last report */
+const REM={mode:'idle',h:'',end:0};
+const onScreen=i=>APP==='ipad'?(REM.mode==='in'&&Date.now()<REM.end&&(pdata.partners[i]||{}).h===REM.h):(MP.sel===i&&MP.mode==='in');
+function padShow(i){if(APP==='ipad'){const p=pdata.partners[i];Relay.send({t:'show',i,h:p&&p.h});REM.mode='in';REM.h=p&&p.h;REM.end=Date.now()+8000;padNow()}else MP.select(i,performance.now());$('plist').hidden=true;if(!hasLoc(pdata.partners[i]))return;const P=proj(+pdata.partners[i].lng,+pdata.partners[i].lat);
  // glide the iPad map to the pin as well
  const s1=Math.max(PAD.s,PAD.min*2.4),k=PAD.b*s1,A={s:PAD.s,x:PAD.x,y:PAD.y},B={s:s1,x:PAD.W/2-P[0]*k,y:PAD.H/2-P[1]*k},t0=performance.now();
  const step=now=>{const q=eio(clamp((now-t0)/600));PAD.s=lerp(A.s,B.s,q);PAD.x=lerp(A.x,B.x,q);PAD.y=lerp(A.y,B.y,q);padApply();if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
@@ -1172,6 +1218,69 @@ function tick2(now){if(!$('v2').hidden){MP.render(now);
   const left=MP.left(now);$('meter').style.width=MP.mode==='in'?Math.min(100,(1-left/MP.D)*100)+'%':'0';
   $('stxt').textContent=placing>=0?'Click the spot for this partner’s pin, on the TV or the iPad map':MP.mode==='in'?'Showing '+(pdata.partners[MP.sel]||{}).h+', back to the map in '+Math.ceil(left)+'s':MP.mode==='out'?'Going back to the map':'Waiting for someone to tap the iPad'}
  requestAnimationFrame(tick2)}
+
+
+/* ---------- the real displays: relay between the iPad and the TV ---------- */
+/* The relay (a small Cloudflare Worker, see worker/relay.js) passes messages between screens:
+   iPad -> {t:'show',i,h}  TV -> {t:'state',mode,h,end}  editor -> /reload after partners are saved */
+const Relay={url:'',base:'',ws:null,open:false,tries:0,on:null,
+ async find(){let u=QS.get('relay');if(!u)try{u=(await fetch(RAW+'relay.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{})).url||''}catch(e){}
+  this.base=(u||'').replace(/\/+$/,'');return this.base},
+ async start(on){this.on=on;if(!await this.find()){on('none');return}this.url=this.base.replace(/^http/,'ws')+'/ws';this.connect();
+  setInterval(()=>{if(this.open)try{this.ws.send('ping')}catch(e){}},20000)},
+ connect(){let ws;try{ws=this.ws=new WebSocket(this.url)}catch(e){return this.retry()}
+  ws.onopen=()=>{this.open=true;this.tries=0;this.on('open')};
+  ws.onmessage=e=>{if(e.data==='pong')return;let m;try{m=JSON.parse(e.data)}catch(x){return}this.on('msg',m)};
+  ws.onclose=()=>{const was=this.open;this.open=false;if(was)this.on('closed');this.retry()}},
+ retry(){setTimeout(()=>this.connect(),Math.min(15000,1000*Math.pow(2,this.tries++)))},
+ send(m){if(this.open)try{this.ws.send(JSON.stringify(m))}catch(e){}},
+ async reload(){if(!this.base)await this.find();if(this.base)try{await fetch(this.base+'/reload',{method:'POST'})}catch(e){}}};
+const appMsg=(title,txt)=>{let el=$('appmsg');if(!title){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='appmsg';el.className='appmsg appkeep';document.body.appendChild(el)}el.innerHTML='<div><b>'+esc(title)+'</b>'+txt+'</div>';return el};
+let appDot=null;const appConn=ok=>{if(!appDot){appDot=document.createElement('div');appDot.className='appdot appkeep';appDot.title='Connection to the iPad/TV relay';document.body.appendChild(appDot)}appDot.classList.toggle('ok',ok)};
+/* new partners: reload now, and again a couple of minutes later once the site has published new videos */
+let reloadWait=false;
+function appReload(){if(APP==='tv'&&MP.mode!=='idle'){reloadWait=true;return}reloadWait=false;pload()}
+function appSetup(){
+ document.documentElement.classList.add('app','app-'+APP);
+ $('v2').hidden=false;
+ const keep=APP==='tv'?$('scr2'):document.querySelector('.pad2');document.body.appendChild(keep);keep.classList.add('appkeep');
+ document.title=APP==='tv'?'Mission Center TV':'Mission Partners';
+ const mt=document.createElement('meta');mt.name='apple-mobile-web-app-title';mt.content=APP==='tv'?'Mission TV':'Mission Partners';document.head.appendChild(mt);
+ const mf=document.createElement('link');mf.rel='manifest';mf.href='manifest.json';document.head.appendChild(mf);
+ const ic=document.createElement('link');ic.rel='apple-touch-icon';ic.href='icon-180.png';document.head.appendChild(ic);
+ if(APP==='tv'){
+  // a click is needed once so the browser lets partner videos play with sound (and to go full screen)
+  const start=appMsg('Mission Partners','<p>Click anywhere to start the display.</p><p style="font-size:16px;opacity:.7">This lets videos play with sound. Press F (or the full-screen key) any time to fill the screen.</p>');
+  start.onclick=async()=>{appMsg();try{await document.documentElement.requestFullscreen()}catch(e){}keepAwake()};
+  document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}});
+  let ct;document.addEventListener('mousemove',()=>{document.documentElement.classList.remove('nocur');clearTimeout(ct);ct=setTimeout(()=>document.documentElement.classList.add('nocur'),2000)});
+  document.documentElement.classList.add('nocur');
+ }else{
+  // put the map back to the whole world when nobody has touched the iPad for a while
+  let idleT;const poke=()=>{keepAwake();clearTimeout(idleT);idleT=setTimeout(()=>{$('plist').hidden=true;padReset()},90000)};
+  ['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,poke,{passive:true}));poke();
+  document.addEventListener('gesturestart',e=>e.preventDefault()); // no page zoom on the iPad, only the map
+  setInterval(padNow,1000);
+ }
+ setInterval(()=>{if(document.visibilityState==='visible')appReload()},10*60*1000); // a safety net
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){appReload();keepAwake()}});
+}
+let wake=null;async function keepAwake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+function padNow(){const live=REM.mode==='in'&&Date.now()<REM.end,n=$('pnow');n.hidden=!live;if(live)n.innerHTML='Now on the screen: <b>'+esc(REM.h)+'</b>';
+ $('ppins').querySelectorAll('.ppin').forEach(b=>b.classList.toggle('on',onScreen(+b.dataset.i)))}
+function tvState(){const p=pdata.partners[MP.sel];Relay.send({t:'state',mode:MP.mode,h:MP.mode==='in'&&p?p.h:'',end:MP.mode==='in'?Date.now()+Math.max(0,MP.left(performance.now()))*1000:0})}
+let appStarted=false;
+function appReady(){if(appStarted)return;appStarted=true;
+ Relay.start((ev,m)=>{
+  if(ev==='none'){appConn(false);if(APP==='ipad')appMsg('Not connected yet','<p>The iPad and TV link isn’t set up. Open the editor’s Interactive Display settings to finish setup.</p>');return}
+  if(ev==='open'){appConn(true);if(APP==='tv')tvState();return}
+  if(ev==='closed'){appConn(false);return}
+  if(m.t==='reload'){appReload();setTimeout(appReload,150000);return}
+  if(APP==='tv'&&m.t==='show'){let i=pdata.partners.findIndex(p=>p.h===m.h);if(i<0)i=+m.i;if(pdata.partners[i]&&hasLoc(pdata.partners[i]))MP.select(i,performance.now());return}
+  if(APP==='ipad'&&m.t==='state'){REM.mode=m.mode;REM.h=m.h||'';REM.end=m.end||0;padNow()}})}
+if(APP)appSetup();
+if(APP==='tv'){const was=MP.onchange;MP.onchange=()=>{was&&was();tvState();if(MP.mode==='idle'&&reloadWait)appReload()}}
 
 /* ---------- partner content cards (same pieces as the Focus cards) ---------- */
 let psaved=null;const PST={undo:[],redo:[],last:JSON.stringify(pdata),t:0};
@@ -1295,16 +1404,19 @@ $('psave').onclick=async()=>{if(pbusy)return;if(LIVE&&!TOKEN){connectBox(true);r
   if(LIVE){files.push({path:'partners/partners.json',text:JSON.stringify(out,null,1)+'\n'});await GH.commit(files,'Save mission partners'+(who()?' ('+who()+')':''));
    pdata.partners.forEach(p=>(p.media||[]).forEach((m,j)=>{const u=m&&(typeof m==='object'?m.url:m),pth=u&&UPLOADED.get(u);if(pth)p.media[j]=typeof m==='object'?Object.assign({},m,{url:pth}):pth}))}
   else if(!ls.set('mc_partners',JSON.stringify(out)))throw new Error('This browser would not store it');
-  psaved=JSON.stringify(pdata);PST.last=psaved;$('pnote').innerHTML='<span class="ok">Saved the mission partners.</span>'}
+  psaved=JSON.stringify(pdata);PST.last=psaved;$('pnote').innerHTML='<span class="ok">Saved the mission partners.</span>'+(LIVE?' The TV and iPad update in a moment.':'');if(LIVE)Relay.reload()}
  catch(err){$('pnote').innerHTML='<span class="bad">Couldn’t save.</span> '+esc(err.message)}
  pbusy=false;pstatus()};
 async function pload(){try{let d=null;
-  if(LIVE)d=await readJSON('partners/partners.json');else{const j=ls.get('mc_partners');d=j&&JSON.parse(j)}
+  if(LIVE)d=APP?await fetch('https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/main/partners/partners.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null):await readJSON('partners/partners.json');else{const j=ls.get('mc_partners');d=j&&JSON.parse(j)}
   if(d&&Array.isArray(d.partners)&&d.partners.length)pdata={partners:d.partners.map(p=>{const q=Object.assign(newPartner(),p);if(!q.loc&&(p.m1||p.m2))q.loc=[p.m1,p.m2].filter(Boolean).join(', ');delete q.m1;delete q.m2;delete q.qr;delete q.qa;delete q.qb;delete q.u;return q})}}catch(e){}
  psaved=JSON.stringify(pdata);PST.last=psaved;PST.undo=[];PST.redo=[];prebuild();psheet();pstatus()}
 
 
-let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('.tabs').style.visibility=n===3?'hidden':'';document.querySelector('#t3 .lbBack').hidden=n!==3;$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2){padFit();padReset();MP.labelLayout()}}
+async function relayCheck(){const st=$('relayStat'),su=$('relaySetup');
+ const b=await Relay.find();let ok=false;if(b)try{ok=(await fetch(b+'/',{cache:'no-store'})).ok}catch(e){}
+ st.innerHTML=ok?'<span class="ok">Connected.</span> The relay is running, so iPad taps reach the TV right away.':b?'<span class="bad">The relay isn’t answering.</span> Run Deploy iPad-TV relay again in GitHub Actions.':'<span class="bad">Not set up yet.</span> Follow the steps below once.';su.hidden=ok}
+let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);if(n===3&&screen===2)relayCheck();document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('.tabs').style.visibility=n===3?'hidden':'';document.querySelector('#t3 .lbBack').hidden=n!==3;$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2){padFit();padReset();MP.labelLayout()}}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab($('v3').hidden?3:screen);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const inp=$(b.dataset.copy);
  try{await navigator.clipboard.writeText(inp.value)}catch(err){inp.select();try{document.execCommand('copy')}catch(e2){}}
@@ -1314,14 +1426,14 @@ window.__render=x=>{playing=false;t=x;P1.render(x)};
 /* export: the content as JSON, for the renderer */
 window.__content=()=>JSON.stringify(data,null,1);
 if(!RM){
-rebuild();sheet();pload();
+rebuild();sheet();pload().then(()=>{if(APP)appReady()});
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{rebuild();prebuild()});
 /* any font that finishes loading later (a slow Adobe kit, a first visit with nothing cached) changes text sizes,
    so lay the slides out again whenever one arrives, and once more when the page has fully loaded */
 let relayT;const relayout=()=>{clearTimeout(relayT);relayT=setTimeout(()=>{window.__relayouts=(window.__relayouts||0)+1;rebuild();prebuild();CPW=0;pdata.partners.forEach((_,i)=>pcounts(i))},120)};
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',relayout);
 window.addEventListener('load',relayout);
-initEditor();
+if(!APP)initEditor();
 if(LIVE)realFonts(KIT).then(r=>{if(r){rebuild();prebuild()}});
 requestAnimationFrame(tick);requestAnimationFrame(tick2);
 }else{

@@ -1,0 +1,53 @@
+name: Deploy iPad-TV relay
+# Puts the small relay that passes iPad taps to the TV on the church's free Cloudflare account.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/relay.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: relay
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Cloudflare secrets are set
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$T" ] || [ -z "$A" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID under Settings > Secrets and variables > Actions, then run this again."
+            exit 1
+          fi
+      - id: cf
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
+      - name: Save the relay address for the TV, iPad and editor
+        env:
+          URL: ${{ steps.cf.outputs.deployment-url }}
+          OUT: ${{ steps.cf.outputs.command-output }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          u="$URL"
+          if [ -z "$u" ]; then u=$(printf '%s' "$OUT" | grep -o 'https://[a-z0-9.-]*workers\.dev' | head -1); fi
+          if [ -z "$u" ]; then echo "::error::Couldn't find the relay address. Open Workers & Pages in Cloudflare once so it sets up your workers.dev address, then run this again."; exit 1; fi
+          printf '{\n "url": "%s"\n}\n' "$u" > web/relay.json
+          cat web/relay.json
+          git config user.name "Mission Center"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/relay.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Relay address"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 5; done
+          gh workflow run editor.yml -R "$GITHUB_REPOSITORY" --ref main

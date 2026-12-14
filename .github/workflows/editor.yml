@@ -4,7 +4,7 @@ name: Publish editor
 on:
   push:
     branches: [main]
-    paths: ['web/index.html', 'web/*.svg', 'web/media/**', '.github/workflows/editor.yml']
+    paths: ['web/index.html', 'web/*.svg', 'web/media/**', 'web/apps/**', '.github/workflows/editor.yml']
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,8 @@ jobs:
           mkdir -p site/editor
           cp web/index.html web/wordmark.svg web/go.svg web/sm-logo.svg web/worldmap.svg web/pin.svg web/places.txt site/editor/
           # photos and videos, served with the right file types so videos play in every browser
+          # the TV display and the iPad controller are the same page in their own folders, with their own app icon
+          for a in tv ipad; do mkdir -p site/$a; cp site/editor/* site/$a/; cp web/apps/icon-*.png site/$a/; cp web/apps/manifest-$a.json site/$a/manifest.json; done
           mkdir -p site/media && find web/media -maxdepth 1 -type f ! -name '*.part*' -exec cp {} site/media/ \;
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
