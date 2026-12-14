@@ -304,6 +304,14 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 .pop li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:6px}
 .pop li .btn{min-height:36px;padding:6px 12px}
 .conn{display:grid;gap:10px}
+#auth{position:fixed;inset:0;z-index:100;background:#191d16;display:grid;place-items:center;padding:24px;overflow:auto}
+#auth .box{width:min(420px,100%);display:grid;gap:14px}
+#auth .logo{width:64px;height:64px;background:var(--lime);-webkit-mask:url(go.svg) center/contain no-repeat;mask:url(go.svg) center/contain no-repeat;margin-bottom:4px}
+#auth h1{margin:0;font:800 26px Figtree;color:var(--ink)}#auth p{margin:0}
+#auth .btn{justify-self:start}#auth .msg{min-height:20px;font:600 14px Figtree;color:#f2a29a}
+.ppl{display:grid;gap:8px;margin-bottom:14px}.ppl .pr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.ppl .pr{flex-wrap:nowrap}.ppl .pr b{flex:0 0 160px}.ppl .pr span{opacity:.75;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.ppl .pr .me{flex:0 0 auto;opacity:1}.ppl select{width:auto!important;flex:0 0 110px;font:600 13px Figtree;padding:6px 8px}.ppl .linkbtn{flex:0 0 auto;font-size:13px}
+.invlink{display:grid;gap:6px;margin-top:10px}
 .conn .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
 .conn label.f{flex:1 1 240px}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -403,13 +411,14 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
    <p class="note">Other links: <a href="https://southmainbaptistchurch.github.io/mission-center/" target="_blank" rel="noopener">watch the live loop</a> · <a href="https://southmainbaptistchurch.github.io/mission-center/loop.mp4" target="_blank" rel="noopener">download it as an MP4</a></p>
   </div>
   <div class="card">
-   <h3>GitHub access key</h3>
-   <div id="conn"></div>
-  </div>
-  <div class="card">
    <h3>How publishing works</h3>
    <ul class="note"><li><b>Save</b> stores a month without changing the TV.</li><li><b>Go Live</b> sends the current month to the TV. It takes about 18 minutes.</li><li>Saved future months go on the TV by themselves just after midnight on the 1st.</li></ul>
   </div>
+  </div>
+  <div id="setShared" class="set">
+  <div class="card"><h3>Your account</h3><div id="acct"></div></div>
+  <div class="card" id="peopleCard" hidden><h3>People</h3><div id="people"></div></div>
+  <div class="card" id="keyCard" hidden><h3>GitHub connection</h3><div id="keybox"></div></div>
   </div>
   <div id="setInter" class="set" hidden>
   <div class="card">
@@ -845,15 +854,15 @@ function status(){
  $('save').disabled=busy||!dirty;$('golive').disabled=busy;
  const st=$('sstat');st.className='sstat'+(dirty?' dirty':'');
  st.textContent=busy?busy:dirty?'Unsaved changes':saved[editing]?'Saved':'Not saved yet';
- $('golive').textContent='Go Live';$('golive').hidden=editing!==NOW;
+ $('golive').textContent='Go Live';$('golive').hidden=editing!==NOW||(LIVE&&!isAdmin());
  monthList()}
 
 function note(html){$('glnote').innerHTML=html}
 function liveLine(){
  if(!LIVE){note('This is the design draft: <b>Save</b> keeps months in this browser. To send to the TVs, use the live editor at <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">'+EDITOR_URL.replace('https://','')+'</a>.');return}
  note((liveInfo?'On the TVs now: <b>'+esc(liveInfo.label)+'</b>'+(liveInfo.when?', sent '+liveInfo.when:'')+'. ':'')+
-  (editing===NOW?'<b>Go Live</b> sends this month to the TVs.':'<b>'+label(editing)+'</b> goes on the TVs by itself just after midnight on '+nameOf(editing).m+' 1, once it\u2019s saved.')+
-  (TOKEN?'':' Add the <button class="linkbtn" id="toSet">GitHub access key in Settings</button> to save and go live.'));
+  (editing===NOW?(LIVE&&ME&&!isAdmin()?'An admin sends this month to the TVs with Go Live.':'<b>Go Live</b> sends this month to the TVs.'):'<b>'+label(editing)+'</b> goes on the TVs by itself just after midnight on '+nameOf(editing).m+' 1, once it\u2019s saved.')+
+  '');
  const ts=$('toSet');if(ts)ts.onclick=()=>tab(3)}
 
 /* ---------- storage: this browser (draft) ---------- */
@@ -866,17 +875,29 @@ const Local={
 };
 
 /* ---------- storage: the GitHub repo (live editor) ---------- */
-let TOKEN=ls.get('mc_token');
-const API='https://api.github.com/repos/'+OWNER+'/'+REPO;
-async function gh(path,opt={}){
- const r=await fetch(API+path,{method:opt.method||'GET',cache:'no-store',headers:Object.assign({Accept:'application/vnd.github+json'},TOKEN?{Authorization:'Bearer '+TOKEN}:{},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
+/* People sign in to the editor; the relay (Cloudflare) checks who they are and saves to GitHub for them. */
+let SESS=ls.get('mc_session'),ME=null;
+const isAdmin=()=>!!(ME&&ME.role==='admin');
+async function api(path,opt={}){if(!Relay.base)await Relay.find();if(!Relay.base)throw new Error('The editor can’t reach its server. Check the internet connection and reload.');
+ const r=await fetch(Relay.base+'/api'+path,{method:opt.method||(opt.body?'POST':'GET'),cache:'no-store',headers:Object.assign(SESS?{Authorization:'Bearer '+SESS}:{},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(r.status===401&&SESS&&!opt.quiet){signedOut()}
+ if(!r.ok){const er=new Error((j&&j.error)||('The editor’s server said '+r.status));er.status=r.status;throw er}return j}
+async function gh(path,opt={}){if(!Relay.base)await Relay.find();
+ const r=await fetch(Relay.base+'/api/gh'+path,{method:opt.method||'GET',cache:'no-store',headers:Object.assign({Accept:'application/vnd.github+json'},SESS?{Authorization:'Bearer '+SESS}:{},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
  if(r.status===404&&opt.ok404)return null;
- if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}const er=new Error('GitHub said '+r.status+(m?': '+m:''));er.status=r.status;throw er}
+ if(r.status===401){signedOut();throw new Error('Please sign in again.')}
+ if(!r.ok){let m='';try{const j=await r.json();m=j.error||j.message}catch(e){}const er=new Error(r.status===403||r.status===502||r.status===503?m:'GitHub said '+r.status+(m?': '+m:''));er.status=r.status;throw er}
  return r.status===204?null:r.json()}
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const b64=str=>{const b=new TextEncoder().encode(str);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)};
 const fileB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(f)});
-const readJSON=async(path,ref)=>{const f=await gh('/contents/'+path+(ref?'?ref='+ref:''),{ok404:true});return f&&JSON.parse(unb64(f.content))};
+const SHAS={}; // file -> the version this editor last loaded or saved (to catch two people saving the same thing)
+const readJSON=async(path,ref)=>{const f=await gh('/contents/'+path+(ref?'?ref='+ref:''),{ok404:true});if(!ref)SHAS[path]=f?f.sha:null;return f&&JSON.parse(unb64(f.content))};
+/* before saving: has someone else saved this file since we loaded it? */
+async function changedBy(path){if(!(path in SHAS))return null;const cur=await gh('/contents/'+path,{ok404:true}),now=cur?cur.sha:null;if(now===SHAS[path])return null;
+ let by='';try{const c=await gh('/commits?path='+path+'&per_page=1');by=((c[0]&&c[0].commit.message.match(/\(([^)]+)\)\s*$/))||[])[1]||''}catch(e){}return by||'Someone'}
+class Conflict extends Error{constructor(by,what){super(by+' saved '+what+' after you opened it.');this.by=by}}
 const when=iso=>new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const GH={
  async list(){const out={};const dir=await gh('/contents/months',{ok404:true})||[];
@@ -893,7 +914,7 @@ const GH={
    const tree=[];for(const f of files){if(!f.sha)f.sha=(await gh('/git/blobs',{method:'POST',body:f.b64?{content:f.b64,encoding:'base64'}:{content:f.text,encoding:'utf-8'}})).sha;tree.push({path:f.path,mode:'100644',type:'blob',sha:f.sha})}
    const t=await gh('/git/trees',{method:'POST',body:{base_tree:bc.tree.sha,tree}});
    const c=await gh('/git/commits',{method:'POST',body:{message:msg,tree:t.sha,parents:[base]}});
-   try{await gh('/git/refs/heads/main',{method:'PATCH',body:{sha:c.sha}});return c.sha}catch(e){if(e.status!==422||tries>2)throw e}}},
+   try{await gh('/git/refs/heads/main',{method:'PATCH',body:{sha:c.sha}});files.forEach(f=>{SHAS[f.path]=f.sha});return c.sha}catch(e){if(e.status!==422||tries>2)throw e}}},
  async versions(k){const c=await gh('/commits?path=months/'+k+'.json&per_page=20');return c.map(x=>({id:x.sha,when:x.commit.author.date,who:(x.commit.message.match(/\(([^)]+)\)\s*$/)||[])[1]||'',msg:x.commit.message}))},
  async version(k,id){return readJSON('months/'+k+'.json',id)}
 };
@@ -917,32 +938,40 @@ async function withUploads(d,k,files){
 function swapUploads(){ // after a save, point the open drafts at the uploaded files
  Object.values(drafts).forEach(d=>{d.data.s.forEach(s=>s.media.forEach((m,j)=>{const url=m&&(typeof m==='object'?m.url:m);const p=url&&UPLOADED.get(url);if(p&&LIVE)s.media[j]=typeof m==='object'?Object.assign({},m,{url:p}):p}));d.last=JSON.stringify(d.data)});data=drafts[editing].data}
 
-const who=()=>ls.get('mc_who')||'';
-async function doSave(k,goLive){
- if(LIVE&&!TOKEN){connectBox(true);return null}
+const who=()=>ME?ME.name:'';
+async function doSave(k,goLive,force){
+ if(LIVE&&!ME){authShow();return null}
  const files=[],d=drafts[k]?drafts[k].data:JSON.parse(saved[k]);
  let c=await withUploads(d,k,files);c.fontKit=KIT;
  const n=nameOf(k);c.m=n.m;c.y=n.y;
  const text=JSON.stringify(c,null,1)+'\n';let sha=null;
- if(LIVE){files.push({path:'months/'+k+'.json',text});if(goLive)files.push({path:'web/content.json',text});
+ if(LIVE){if(!force){const by=await changedBy('months/'+k+'.json');if(by)throw new Conflict(by,label(k))}
+  files.push({path:'months/'+k+'.json',text});if(goLive)files.push({path:'web/content.json',text});
   sha=await GH.commit(files,(goLive?'Go Live: ':'Save ')+label(k)+(who()?' ('+who()+')':''))}
  else await Local.save(k,c);
- saved[k]=clean(c);swapUploads();return sha||true}
+ saved[k]=clean(c);swapUploads();if(LIVE)Relay.send({t:'saved',kind:'month',key:k,live:!!goLive,by:who()});return sha||true}
+/* someone else saved the same month first: load theirs, or keep mine */
+function conflictNote(e,k,retry){note('<span class="bad">'+esc(e.message)+'</span> <button class="linkbtn" id="cfTheirs">Load their version</button> or <button class="linkbtn" id="cfMine">Save mine over it</button>');
+ $('cfTheirs').onclick=()=>reloadMonth(k,true);$('cfMine').onclick=retry}
+async function reloadMonth(k,discard){try{const wasDirty=isDirty(k),d=await readJSON('months/'+k+'.json');if(d)saved[k]=clean(d);else delete saved[k];
+  if(discard||!wasDirty)delete drafts[k];if(editing===k)openMonth(k);else status()}catch(e){note('<span class="bad">Couldn’t load it.</span> '+esc(e.message))}}
 
-$('save').onclick=async()=>{if(busy)return;busy='Saving…';status();
- try{const ok=await doSave(editing,false);if(ok)note('<span class="ok">Saved '+label(editing)+'.</span> '+(editing===NOW?'Press <b>Go Live</b> when you want it on the TVs.':'It goes on the TVs by itself on '+nameOf(editing).m+' 1.'))}
- catch(e){note('<span class="bad">Couldn’t save.</span> '+esc(e.message))}
+$('save').onclick=async function save(ev,force){if(busy)return;busy='Saving…';status();const k=editing;
+ try{const ok=await doSave(k,false,force);if(ok)note('<span class="ok">Saved '+label(editing)+'.</span> '+(editing===NOW?(LIVE&&!isAdmin()?'An admin can send it to the TVs.':'Press <b>Go Live</b> when you want it on the TVs.'):'It goes on the TVs by itself on '+nameOf(editing).m+' 1.'))}
+ catch(e){busy=false;status();if(e instanceof Conflict)conflictNote(e,k,()=>save(null,true));else note('<span class="bad">Couldn’t save.</span> '+esc(e.message));return}
  busy=false;status()};
 
 $('golive').onclick=async()=>{if(busy)return;
  if(!LIVE){liveLine();return}
  if(!saved[NOW]&&!drafts[NOW]){note('<span class="bad">'+label(NOW)+' has no content yet.</span> Choose it in Month to edit and fill it in first.');return}
- if(LIVE&&!TOKEN){connectBox(true);return}
+ if(LIVE&&!isAdmin()){note('<span class="bad">Only an admin can Go Live.</span>');return}
  const iss=editing===NOW?allIssues().filter(x=>!x.soft):[];
  if(iss.length){note('<span class="bad">Fix the warnings first.</span>');return}
  busy='Uploading…';status();
- try{const sha=await doSave(NOW,true);busy=false;status();if(sha)watchRender(sha)}
- catch(e){busy=false;status();note('<span class="bad">Couldn’t go live.</span> '+esc(e.message))}};
+ const go=async force=>{busy='Uploading…';status();
+  try{const sha=await doSave(NOW,true,force);busy=false;status();if(sha)watchRender(sha)}
+  catch(e){busy=false;status();if(e instanceof Conflict)conflictNote(e,NOW,()=>go(true));else note('<span class="bad">Couldn’t go live.</span> '+esc(e.message))}};
+ go(false)};
 
 async function watchRender(sha){
  const t0=Date.now(),EST=1100;let done=false;  // a 4K 60fps render plus publish usually takes about 18 minutes
@@ -956,18 +985,60 @@ async function watchRender(sha){
   if(Date.now()-t0<30*60000)setTimeout(step,15000)};
  step()}
 
-/* connect this computer to the church's GitHub (live editor only) */
-function connectBox(show){const c=$('conn');
- if(!LIVE){c.innerHTML='<p class="note">This copy saves in this browser only. To publish to the TVs, use the <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">live editor</a>.</p>';return}
- if(TOKEN){c.innerHTML='<p class="okline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Connected'+(who()?' as '+esc(who()):'')+'</p><p class="note">Save and Go Live work in this browser.</p><div><button class="btn" id="disc">Disconnect</button></div>';
-  $('disc').onclick=()=>{ls.set('mc_token',null);TOKEN=null;connectBox();liveLine()};return}
- c.innerHTML='<p class="note">Paste the church\u2019s GitHub access key to save and go live. You only do this once in each browser.</p>'+
-  '<div class="conn"><div class="row"><label class="f">Access key<input type="password" id="tok" autocomplete="off" spellcheck="false"></label><label class="f">Your name<input id="whoIn" value="'+esc(who())+'"></label><button class="btn save" id="connGo">Connect</button></div><span class="note" id="connMsg"></span></div>';
- $('connGo').onclick=async()=>{const v=$('tok').value.trim();if(!v)return;TOKEN=v;$('connMsg').textContent='Checking\u2026';
-  try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('That key can\u2019t make changes to '+REPO+'.');
-   ls.set('mc_token',v);ls.set('mc_who',$('whoIn').value.trim());await loadAll()}
-  catch(e){TOKEN=null;$('connMsg').textContent=e.message}};
- if(show)tab(3)}
+/* ---------- accounts (live editor only) ---------- */
+function connectBox(){accountBox()}
+function signedOut(){SESS=null;ME=null;ls.set('mc_session',null);authShow()}
+function authDone(j){SESS=j.token;ME=j.user;ls.set('mc_session',SESS);ls.set('mc_token',null);
+ const a=$('auth');if(a)a.remove();if(QS.get('invite'))history.replaceState(null,'',location.pathname);
+ accountBox();loadAll();pload();edSync()}
+/* the sign-in screen: sign in, first-time setup, or accepting an invite */
+async function authShow(){if(!LIVE||APP)return;let a=$('auth');if(!a){a=document.createElement('div');a.id='auth';document.body.appendChild(a)}
+ const box=(h,inner)=>{a.innerHTML='<div class="box"><div class="logo"></div><h1>'+h+'</h1>'+inner+'<div class="msg" id="aMsg"></div></div>'};
+ const msg=t=>{$('aMsg').textContent=t},f=(id,lab,type,ac,val)=>'<label class="f">'+lab+'<input id="'+id+'" type="'+(type||'text')+'"'+(ac?' autocomplete="'+ac+'"':'')+(val?' value="'+esc(val)+'"':'')+'></label>';
+ const go=(btn,fn)=>{const b=$(btn);const run=async()=>{b.disabled=true;msg('');try{await fn()}catch(e){msg(e.message)}b.disabled=false};b.onclick=run;
+  a.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')run()})};
+ const code=QS.get('invite');
+ if(code){let inv;try{inv=await api('/invite?code='+encodeURIComponent(code))}catch(e){box('Invite link',"<p class=\"note\">"+esc(e.message)+'</p><button class="btn" id="aBack">Go to sign in</button>');$('aBack').onclick=()=>{history.replaceState(null,'',location.pathname);location.reload()};return}
+  box(inv.reset?'Set a new password':'Welcome to the Mission Center editor','<p class="note">'+(inv.reset?'Choose a new password for ':'Set up your account for ')+'<b>'+esc(inv.email)+'</b>.</p>'+
+   f('aName','Your name','text','name',inv.name)+f('aPw','Password (at least 8 characters)','password','new-password')+f('aPw2','Type it again','password','new-password')+'<button class="btn save" id="aGo">'+(inv.reset?'Save password':'Create account')+'</button>');
+  go('aGo',async()=>{if($('aPw').value!==$('aPw2').value)throw new Error('The two passwords don’t match.');
+   authDone(await api('/accept',{body:{code,name:$('aName').value,password:$('aPw').value}}))});return}
+ let st;try{st=await api('/state')}catch(e){box('Mission Center editor','<p class="note">'+esc(e.message)+'</p>');return}
+ if(!st.setup){const key=ls.get('mc_token');
+  box('Set up the editor','<p class="note">Create the first admin account. After this, people sign in with an email and password, and you can invite others in Settings.</p>'+
+   f('aName','Your name','text','name',ls.get('mc_who')||'')+f('aEmail','Email','email','username')+f('aPw','Password (at least 8 characters)','password','new-password')+
+   (key?'<p class="note">This browser already has the church’s GitHub key, so the editor will keep saving with it.</p>':f('aKey','GitHub access key','password','off'))+'<button class="btn save" id="aGo">Create admin account</button>');
+  go('aGo',async()=>authDone(await api('/setup',{body:{name:$('aName').value,email:$('aEmail').value,password:$('aPw').value,ghKey:key||$('aKey').value.trim()}})));return}
+ box('Sign in','<p class="note">Mission Center editor</p>'+f('aEmail','Email','email','username')+f('aPw','Password','password','current-password')+'<button class="btn save" id="aGo">Sign in</button><p class="note">Forgot your password? Ask an admin to send you a new link.</p>');
+ go('aGo',async()=>authDone(await api('/login',{body:{email:$('aEmail').value,password:$('aPw').value}})))}
+/* Settings: your account, and for admins the people list and the GitHub connection */
+function accountBox(){const c=$('acct');if(!c)return;
+ if(!LIVE){c.innerHTML='<p class="note">This copy saves in this browser only. To publish to the TVs, use the <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">live editor</a>.</p>';$('peopleCard').hidden=$('keyCard').hidden=true;return}
+ if(!ME){c.innerHTML='<p class="note">Not signed in.</p>';return}
+ c.innerHTML='<p class="okline">'+esc(ME.name)+'</p><p class="note">'+esc(ME.email)+' · '+(isAdmin()?'Admin':'Editor')+'</p>'+
+  '<div class="conn"><div class="row"><button class="btn" id="pwBtn">Change password</button><button class="btn" id="outBtn">Sign out</button></div><div id="pwBox"></div></div>';
+ $('outBtn').onclick=async()=>{if(Object.keys(drafts).some(isDirty)&&!confirm('You have unsaved changes. Sign out anyway?'))return;try{await api('/logout',{body:{},quiet:1})}catch(e){}signedOut()};
+ $('pwBtn').onclick=()=>{const b=$('pwBox');b.innerHTML='<div class="row"><label class="f">Current password<input type="password" id="pwOld" autocomplete="current-password"></label><label class="f">New password<input type="password" id="pwNew" autocomplete="new-password"></label><button class="btn save" id="pwGo">Save</button></div><span class="note" id="pwMsg"></span>';
+  $('pwGo').onclick=async()=>{try{await api('/password',{body:{old:$('pwOld').value,password:$('pwNew').value}});b.innerHTML='<span class="note">Password changed.</span>'}catch(e){$('pwMsg').textContent=e.message}}};
+ $('peopleCard').hidden=$('keyCard').hidden=!isAdmin();if(isAdmin()){peopleBox();keyBox()}}
+async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}catch(e){c.innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
+ const rows=d.users.sort((x,y)=>x.name.localeCompare(y.name)).map(u=>'<div class="pr"><b>'+esc(u.name)+'</b><span>'+esc(u.email)+'</span>'+
+   (u.email===ME.email?'<span class="me">'+(u.role==='admin'?'Admin':'Editor')+' (you)</span>':
+   '<select data-role="'+esc(u.email)+'" aria-label="Role for '+esc(u.name)+'"><option value="editor"'+(u.role==='editor'?' selected':'')+'>Editor</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>Admin</option></select>'+
+   '<button class="linkbtn" data-reset="'+esc(u.email)+'" data-name="'+esc(u.name)+'">New password link</button><button class="linkbtn" data-rm="'+esc(u.email)+'">Remove</button>')+'</div>').join('')+
+  d.invites.filter(i=>!d.users.some(u=>u.email===i.email)).map(i=>'<div class="pr"><b>'+esc(i.name||i.email)+'</b><span>'+esc(i.email)+' · invited</span><button class="linkbtn" data-rm="'+esc(i.email)+'">Cancel</button></div>').join('');
+ c.innerHTML='<div class="ppl">'+rows+'</div><div class="f">Invite someone</div><div class="conn"><div class="row"><label class="f">Name<input id="invName"></label><label class="f">Email<input id="invEmail" type="email"></label>'+
+  '<label class="f" style="flex:0 0 130px">Role<select id="invRole"><option value="editor">Editor</option><option value="admin">Admin</option></select></label><button class="btn save" id="invGo">Create invite</button></div><div id="invOut"></div></div>'+
+  '<p class="note">Editors can edit and save. Admins can also Go Live and manage people.</p>';
+ const link=(code,who)=>{$('invOut').innerHTML='<div class="invlink"><span class="note">Send this link to '+esc(who)+'. It works once and expires in 7 days.</span><div class="copyrow"><input id="invLink" readonly value="'+EDITOR_URL+'?invite='+code+'"><button class="btn save" data-copy="invLink">Copy</button></div></div>'};
+ $('invGo').onclick=async()=>{try{const r=await api('/invite',{body:{name:$('invName').value,email:$('invEmail').value,role:$('invRole').value}});const who=$('invName').value||$('invEmail').value;await peopleBox();link(r.code,who)}catch(e){$('invOut').innerHTML='<span class="note">'+esc(e.message)+'</span>'}};
+ c.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{try{await api('/users/role',{body:{email:s.dataset.role,role:s.value}})}catch(e){alert(e.message)}peopleBox()});
+ c.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.rm+'? They won’t be able to sign in.'))return;try{await api('/users/remove',{body:{email:b.dataset.rm}})}catch(e){alert(e.message)}peopleBox()});
+ c.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{try{const u=d.users.find(x=>x.email===b.dataset.reset);const r=await api('/invite',{body:{name:u.name,email:u.email,role:u.role}});await peopleBox();link(r.code,u.name)}catch(e){alert(e.message)}})}
+async function keyBox(){const c=$('keybox');let ok=false;try{ok=(await api('/me')).key}catch(e){}
+ c.innerHTML=(ok?'<p class="note">Saving to GitHub is working. If GitHub ever stops accepting saves, paste a new access key here.</p>':'<p class="note"><span class="bad">No GitHub key.</span> Paste one so the editor can save.</p>')+
+  '<div class="conn"><div class="row"><label class="f">New GitHub access key<input type="password" id="newKey" autocomplete="off" spellcheck="false"></label><button class="btn save" id="keyGo">Save key</button></div><span class="note" id="keyMsg"></span></div>';
+ $('keyGo').onclick=async()=>{const v=$('newKey').value.trim();if(!v)return;$('keyMsg').textContent='Checking…';try{await api('/ghkey',{body:{ghKey:v}});keyBox()}catch(e){$('keyMsg').textContent=e.message}}}
 
 async function loadAll(){
  busy='Loading…';status();
@@ -980,10 +1051,13 @@ async function loadAll(){
  const start=LIVE?NOW:(editing||keyOf(data.m,data.y));
  openMonth(start);liveLine();connectBox()}
 
-function initEditor(){
+async function initEditor(){
  $('modeNote').textContent=LIVE?'Edit a cell and the loop updates. Save keeps your work; Go Live sends this month to the TVs.':'Design draft. Edit a cell and the loop updates. Save keeps months in this browser.';
  editing=keyOf(data.m,data.y);drafts[editing]={data,undo:[],redo:[],last:JSON.stringify(data),t:0};
- loadAll()}
+ if(!LIVE){accountBox();loadAll();return}
+ if(SESS){try{ME=(await api('/me',{quiet:1})).user}catch(e){if(e.status===401){SESS=null;ls.set('mc_session',null)}}}
+ if(!ME){authShow();accountBox();return}
+ accountBox();loadAll();pload();edSync()}
 window.addEventListener('beforeunload',e=>{if(Object.keys(drafts).some(isDirty)){e.preventDefault();e.returnValue=''}});
 
 /* real Adobe fonts (render, and the live editor) */
@@ -1400,19 +1474,36 @@ $('addPartner').onclick=()=>{pdata.partners.push(newPartner());psnap(true);prebu
  const el=document.querySelector('#psecs .sec[data-i="'+(pdata.partners.length-1)+'"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})};
 
 /* save: this browser for the draft, the GitHub repo for the live editor */
-$('psave').onclick=async()=>{if(pbusy)return;if(LIVE&&!TOKEN){connectBox(true);return}pbusy='Saving…';pstatus();
- try{const files=[],c=await withUploads({s:pdata.partners},'partners',files);const out={partners:c.s};
+$('psave').onclick=async function psv(ev,force){if(pbusy)return;if(LIVE&&!ME){authShow();return}pbusy='Saving…';pstatus();
+ try{if(LIVE&&!force){const by=await changedBy('partners/partners.json');if(by)throw new Conflict(by,'the mission partners')}
+  const files=[],c=await withUploads({s:pdata.partners},'partners',files);const out={partners:c.s};
   if(LIVE){files.push({path:'partners/partners.json',text:JSON.stringify(out,null,1)+'\n'});await GH.commit(files,'Save mission partners'+(who()?' ('+who()+')':''));
    pdata.partners.forEach(p=>(p.media||[]).forEach((m,j)=>{const u=m&&(typeof m==='object'?m.url:m),pth=u&&UPLOADED.get(u);if(pth)p.media[j]=typeof m==='object'?Object.assign({},m,{url:pth}):pth}))}
   else if(!ls.set('mc_partners',JSON.stringify(out)))throw new Error('This browser would not store it');
-  psaved=JSON.stringify(pdata);PST.last=psaved;$('pnote').innerHTML='<span class="ok">Saved the mission partners.</span>'+(LIVE?' The TV and iPad update in a moment.':'');if(LIVE)Relay.reload()}
- catch(err){$('pnote').innerHTML='<span class="bad">Couldn’t save.</span> '+esc(err.message)}
+  psaved=JSON.stringify(pdata);PST.last=psaved;$('pnote').innerHTML='<span class="ok">Saved the mission partners.</span>'+(LIVE?' The TV and iPad update in a moment.':'');if(LIVE){Relay.reload();Relay.send({t:'saved',kind:'partners',by:who()})}}
+ catch(err){if(err instanceof Conflict){$('pnote').innerHTML='<span class="bad">'+esc(err.message)+'</span> <button class="linkbtn" id="pcTheirs">Load their version</button> or <button class="linkbtn" id="pcMine">Save mine over it</button>';
+   $('pcTheirs').onclick=()=>{psaved='';pload()};$('pcMine').onclick=()=>{pbusy=false;psv(null,true)}}
+  else $('pnote').innerHTML='<span class="bad">Couldn’t save.</span> '+esc(err.message)}
  pbusy=false;pstatus()};
-async function pload(){try{let d=null;
+async function pload(){if(LIVE&&!APP&&!ME)return;try{let d=null;
   if(LIVE)d=APP?await fetch('https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/main/partners/partners.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null):await readJSON('partners/partners.json');else{const j=ls.get('mc_partners');d=j&&JSON.parse(j)}
   if(d&&Array.isArray(d.partners)&&d.partners.length)pdata={partners:d.partners.map(p=>{const q=Object.assign(newPartner(),p);if(!q.loc&&(p.m1||p.m2))q.loc=[p.m1,p.m2].filter(Boolean).join(', ');delete q.m1;delete q.m2;delete q.qr;delete q.qa;delete q.qb;delete q.u;return q})}}catch(e){}
  psaved=JSON.stringify(pdata);PST.last=psaved;PST.undo=[];PST.redo=[];prebuild();psheet();pstatus()}
 
+
+/* ---------- several people in the editor at once ----------
+   Each save is announced over the relay. Others update right away, or are warned if they have unsaved edits there. */
+let edSyncOn=false;
+function edSync(){if(edSyncOn||!LIVE||APP)return;edSyncOn=true;
+ Relay.start((ev,m)=>{if(ev==='open'){Relay.send({t:'hello',role:'editor',dev:who()});return}if(ev!=='msg')return;
+  if(m.t!=='saved')return;const by=esc(m.by||'Someone');
+  if(m.kind==='month'&&m.key){const k=m.key;
+   if(m.live){liveInfo={key:k,label:label(k),when:when(new Date().toISOString())}}
+   if(isDirty(k)){if(editing===k){note('<span class="bad">'+by+' just saved '+esc(label(k))+'.</span> You have unsaved edits here. <button class="linkbtn" id="syTheirs">Load their version</button> or keep editing and save to replace it.');$('syTheirs').onclick=()=>reloadMonth(k,true)}}
+   else reloadMonth(k,false).then(()=>{if(editing===k)note('<span class="ok">'+by+' saved '+esc(label(k))+(m.live?' and sent it to the TVs':'')+'.</span> You’re seeing their version.');else liveLine()})}
+  if(m.kind==='partners'){
+   if(pdirty()){$('pnote').innerHTML='<span class="bad">'+by+' just saved the mission partners.</span> You have unsaved edits here. <button class="linkbtn" id="psTheirs">Load their version</button> or keep editing and save to replace it.';$('psTheirs').onclick=()=>{psaved='';pload()}}
+   else pload().then(()=>{$('pnote').innerHTML='<span class="ok">'+by+' saved the mission partners.</span> You’re seeing their version.'})}})}
 
 /* Control Connection: green when the relay answers; lists each TV and iPad that is connected right now */
 let relayCk=0;

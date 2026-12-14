@@ -3,10 +3,23 @@ main = "relay.js"
 compatibility_date = "2025-06-01"
 workers_dev = true
 
+[vars]
+GITHUB_API = "https://api.github.com"
+OWNER = "southmainbaptistchurch"
+REPO = "mission-center"
+
 [[durable_objects.bindings]]
 name = "RELAY"
 class_name = "Relay"
 
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "Accounts"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Relay"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Accounts"]

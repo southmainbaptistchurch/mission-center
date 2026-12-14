@@ -1,6 +1,8 @@
 // Mission Center relay: passes messages between the iPad and the TV display in real time.
 // One shared room. The iPad sends {t:'show', ...}; the TV sends {t:'state', ...} which is also kept,
 // so a screen that (re)connects learns what's on right now. The editor POSTs /reload after saving partners.
+export { Accounts } from './accounts.js';
+
 export class Relay {
   constructor(state) {
     this.state = state;
@@ -47,12 +49,21 @@ export class Relay {
   async webSocketError(ws) { try { ws.close(1011, 'error'); } catch (e) {} }
 }
 
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400' };
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (url.pathname.startsWith('/api/')) {
+      // editor accounts and saving (see accounts.js)
+      const acc = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('main'));
+      const r = await acc.fetch(req);
+      const h = new Headers(r.headers);
+      for (const [k, v] of Object.entries(CORS)) h.set(k, v);
+      h.set('Cache-Control', 'no-store');
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     const room = env.RELAY.get(env.RELAY.idFromName('main'));
     if (url.pathname === '/ws') return room.fetch(req);
     if (url.pathname === '/status') {
