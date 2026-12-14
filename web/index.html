@@ -121,6 +121,8 @@ html.app,.app body{margin:0;height:100%;overflow:hidden;background:#000}
 .app-ipad .pplab{font-size:18px;padding:5px 9px}
 .app-ipad .plist{padding:28px}.app-ipad .plhead b{font-size:28px}.app-ipad .plhead button{font-size:20px;padding:14px 22px}
 .app-ipad .plitems{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.app-ipad .plitems button{padding:18px 20px;min-height:84px;border-radius:16px}.app-ipad .plitems b{font-size:21px}.app-ipad .plitems small{font-size:17px}
+.cdot{display:inline-block;width:12px;height:12px;border-radius:6px;background:#c44;margin-right:10px;vertical-align:1px}.cdot.ok{background:#7c3}
+.devs{display:grid;gap:8px;margin-top:10px}.dev{display:flex;align-items:center;gap:10px;font-size:14px}.dev b{min-width:110px}.dev span{opacity:.75}
 .appmsg{position:fixed;inset:0;display:grid;place-items:center;background:#000c;color:#d0debb;font:600 22px Figtree;text-align:center;padding:40px;z-index:50}
 .appmsg b{display:block;font:800 40px Figtree;color:#e9ec6b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:14px}
 .appdot{position:fixed;right:10px;bottom:10px;width:12px;height:12px;border-radius:6px;background:#c44;z-index:40;opacity:.8}.appdot.ok{background:#7c3;opacity:0}
@@ -421,19 +423,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
    <div class="copyrow"><input id="ipadUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center/ipad/" aria-label="iPad controller link"><button class="btn save" data-copy="ipadUrl">Copy</button></div>
   </div>
   <div class="card">
-   <h3>iPad and TV connection</h3>
-   <p class="note" id="relayStat">Checking…</p>
-   <div id="relaySetup" hidden>
-    <p class="note">Taps on the iPad reach the TV through a small, free relay on Cloudflare. To set it up once:</p>
-    <ol class="note">
-     <li>Make a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">dash.cloudflare.com</a>, then open <b>Workers &amp; Pages</b> once so it gives you a workers.dev address.</li>
-     <li>Copy your <b>Account ID</b> (on the Workers &amp; Pages overview, or under Account home → the account’s menu).</li>
-     <li>Under My Profile → <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">API Tokens</a>, choose Create Token → the <b>Edit Cloudflare Workers</b> template → Create, and copy the token.</li>
-     <li>In GitHub, open the repo’s <a href="https://github.com/southmainbaptistchurch/mission-center/settings/secrets/actions" target="_blank" rel="noopener">Settings → Secrets and variables → Actions</a> and add two secrets: <b>CLOUDFLARE_ACCOUNT_ID</b> and <b>CLOUDFLARE_API_TOKEN</b>.</li>
-     <li>Run <a href="https://github.com/southmainbaptistchurch/mission-center/actions/workflows/relay.yml" target="_blank" rel="noopener">Deploy iPad-TV relay</a> (Run workflow). In about a minute the status above turns green.</li>
-    </ol>
-   </div>
-   <p class="note">When you save partners, the TV and iPad update by themselves. New videos are ready on them about 2 minutes later. A small red dot in the bottom corner of either screen means it has lost the connection; it reconnects on its own.</p>
+   <h3><span class="cdot" id="relayDot"></span>Control Connection</h3>
+   <div id="relayDevs" class="devs"></div>
   </div>
   </div>
  </div>
@@ -1270,11 +1261,16 @@ let wake=null;async function keepAwake(){try{if('wakeLock' in navigator&&!wake){
 function padNow(){const live=REM.mode==='in'&&Date.now()<REM.end,n=$('pnow');n.hidden=!live;if(live)n.innerHTML='Now on the screen: <b>'+esc(REM.h)+'</b>';
  $('ppins').querySelectorAll('.ppin').forEach(b=>b.classList.toggle('on',onScreen(+b.dataset.i)))}
 function tvState(){const p=pdata.partners[MP.sel];Relay.send({t:'state',mode:MP.mode,h:MP.mode==='in'&&p?p.h:'',end:MP.mode==='in'?Date.now()+Math.max(0,MP.left(performance.now()))*1000:0})}
+function devInfo(){const u=navigator.userAgent,touch=navigator.maxTouchPoints>1;
+ const os=/iPad/.test(u)||(/Macintosh/.test(u)&&touch)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows PC':/CrOS/.test(u)?'Chromebook':/Macintosh/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Device';
+ const br=/Edg\//.test(u)?'Edge':/(CriOS|Chrome)\//.test(u)?'Chrome':/(FxiOS|Firefox)\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser';
+ const app=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone?' app':'';
+ return os+' · '+br+app+' · '+window.screen.width+'×'+window.screen.height}
 let appStarted=false;
 function appReady(){if(appStarted)return;appStarted=true;
  Relay.start((ev,m)=>{
   if(ev==='none'){appConn(false);if(APP==='ipad')appMsg('Not connected yet','<p>The iPad and TV link isn’t set up. Open the editor’s Interactive Display settings to finish setup.</p>');return}
-  if(ev==='open'){appConn(true);if(APP==='tv')tvState();return}
+  if(ev==='open'){appConn(true);Relay.send({t:'hello',role:APP,dev:devInfo()});if(APP==='tv')tvState();return}
   if(ev==='closed'){appConn(false);return}
   if(m.t==='reload'){appReload();setTimeout(appReload,150000);return}
   if(APP==='tv'&&m.t==='show'){let i=pdata.partners.findIndex(p=>p.h===m.h);if(i<0)i=+m.i;if(pdata.partners[i]&&hasLoc(pdata.partners[i]))MP.select(i,performance.now());return}
@@ -1413,9 +1409,17 @@ async function pload(){try{let d=null;
  psaved=JSON.stringify(pdata);PST.last=psaved;PST.undo=[];PST.redo=[];prebuild();psheet();pstatus()}
 
 
-async function relayCheck(){const st=$('relayStat'),su=$('relaySetup');
- const b=await Relay.find();let ok=false;if(b)try{ok=(await fetch(b+'/',{cache:'no-store'})).ok}catch(e){}
- st.innerHTML=ok?'<span class="ok">Connected.</span> The relay is running, so iPad taps reach the TV right away.':b?'<span class="bad">The relay isn’t answering.</span> Run Deploy iPad-TV relay again in GitHub Actions.':'<span class="bad">Not set up yet.</span> Follow the steps below once.';su.hidden=ok}
+/* Control Connection: green when the relay answers; lists each TV and iPad that is connected right now */
+let relayCk=0;
+async function relayCheck(){clearTimeout(relayCk);const dot=$('relayDot'),box=$('relayDevs');if(!dot)return;
+ const b=await Relay.find();let st=null;if(b)try{const r=await fetch(b+'/status',{cache:'no-store'});if(r.ok)st=await r.json()}catch(e){}
+ dot.classList.toggle('ok',!!st);
+ const row=(on,role,txt)=>'<div class="dev"><span class="cdot'+(on?' ok':'')+'"></span><b>'+role+'</b><span>'+txt+'</span></div>';
+ if(!st)box.innerHTML=row(false,'Relay',b?'not answering':'not set up');
+ else{const d=st.devices||[],ago=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  const list=(role,name)=>{const m=d.filter(x=>x.role===role);return m.length?m.map(x=>row(true,name,esc(x.dev||'Unknown device')+' · since '+ago(x.since))).join(''):row(false,name,'not connected')};
+  box.innerHTML=list('tv','TV display')+list('ipad','iPad')}
+ if(!$('v3').hidden&&screen===2)relayCk=setTimeout(relayCheck,5000)}
 let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);if(n===3&&screen===2)relayCheck();document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('.tabs').style.visibility=n===3?'hidden':'';document.querySelector('#t3 .lbBack').hidden=n!==3;$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2){padFit();padReset();MP.labelLayout()}}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab($('v3').hidden?3:screen);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const inp=$(b.dataset.copy);

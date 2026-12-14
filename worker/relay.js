@@ -15,6 +15,11 @@ export class Relay {
       if (last) server.send(last);
       return new Response(null, { status: 101, webSocket: client });
     }
+    if (new URL(req.url).pathname === '/status') {
+      // which screens are connected right now, for the editor's settings page
+      const list = this.state.getWebSockets().map(w => { try { return w.deserializeAttachment(); } catch (e) { return null; } }).filter(Boolean);
+      return new Response(JSON.stringify({ now: Date.now(), devices: list }), { headers: { 'Content-Type': 'application/json' } });
+    }
     if (req.method === 'POST') {
       this.broadcast(JSON.stringify({ t: 'reload', at: Date.now() }), null);
       return new Response('ok');
@@ -26,6 +31,12 @@ export class Relay {
     let m;
     try { m = JSON.parse(msg); } catch (e) { return; }
     if (!m || typeof m.t !== 'string') return;
+    if (m.t === 'hello') {
+      // a screen says what it is; kept with its connection (survives the relay sleeping) and not passed on
+      const a = { role: String(m.role || '').slice(0, 10), dev: String(m.dev || '').slice(0, 120), since: Date.now() };
+      ws.serializeAttachment(a);
+      return;
+    }
     if (m.t === 'state') await this.state.storage.put('state', msg);
     this.broadcast(msg, ws);
   }
@@ -44,6 +55,10 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const room = env.RELAY.get(env.RELAY.idFromName('main'));
     if (url.pathname === '/ws') return room.fetch(req);
+    if (url.pathname === '/status') {
+      const r = await room.fetch(new Request(url.origin + '/status'));
+      return new Response(await r.text(), { headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, CORS) });
+    }
     if (url.pathname === '/reload' && req.method === 'POST') {
       const r = await room.fetch(new Request(req.url, { method: 'POST' }));
       return new Response(await r.text(), { headers: CORS });
