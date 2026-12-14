@@ -282,6 +282,17 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 .dot{width:9px;height:9px;border-radius:5px;background:var(--line);flex:none}
 .ready .dot{background:#4f8a3c}.part .dot{background:#d9a21b}
 @media(max-width:600px){.msel{min-width:0;width:100%}}
+/* phones: Account and Display Settings become icon buttons beside the title; the display tabs get their own row */
+@media(max-width:600px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:16px}
+ header>div{grid-column:1;grid-row:1;min-width:0}
+ header .nav{display:contents}
+ header .navbtns{grid-column:2;grid-row:1;gap:8px}
+ header .tabs{grid-column:1/-1;grid-row:2}
+ .navbtns .setbtn{width:44px;height:44px;padding:0;border-radius:12px}
+ .navbtns .setbtn span{font-size:0;gap:0}
+ .navbtns .setbtn svg{width:20px;height:20px}
+}
 .sec h4 .fctl{display:flex;gap:6px}
 .sec h4 .fctl button{font:600 13px Figtree;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;min-width:36px;min-height:32px;padding:0 10px;cursor:pointer}
 .sec h4 .fctl button:disabled{opacity:.35;cursor:default}
@@ -1561,6 +1572,8 @@ let screen=1;function tab(n){if(n<3)screen=n;[1,2].forEach(k=>$('t'+k).setAttrib
  document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('#t3 .lbBack').hidden=n!==3;
  document.querySelector('#t4 .lbProf').hidden=n===4;document.querySelector('#t4 .lbBack').hidden=n!==4;
  if(n===4)accountBox();
+ $('t3').setAttribute('aria-label',n===3?'Back':'Display Settings');$('t3').title=n===3?'Back':'Display Settings';
+ $('t4').setAttribute('aria-label',n===4?'Back':'Account Settings');$('t4').title=n===4?'Back':'Account Settings';
  try{if(!APP)sessionStorage.setItem('mc_view',JSON.stringify({screen,n}))}catch(e){}
  $('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' Settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2){try{padFit();padReset();MP.labelLayout()}catch(e){}}}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab($('v3').hidden?3:screen);$('t4').onclick=()=>tab($('v4').hidden?4:screen);
