@@ -308,6 +308,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 #auth .box{width:min(420px,100%);display:grid;gap:14px}
 #auth .logo{width:64px;height:64px;background:var(--lime);-webkit-mask:url(go.svg) center/contain no-repeat;mask:url(go.svg) center/contain no-repeat;margin-bottom:4px}
 #auth h1{margin:0;font:800 26px Figtree;color:var(--ink)}#auth p{margin:0}
+html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-behavior:none}#auth{overscroll-behavior:contain}
 #auth .btn{justify-self:start}#auth .conn label.f{flex:1 1 150px}#auth .msg{min-height:20px;font:600 14px Figtree;color:#f2a29a}
 .ppl{display:grid;gap:8px;margin-bottom:14px}.ppl .pr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
 .ppl .pr{flex-wrap:nowrap}.ppl .pr b{flex:0 0 160px}.ppl .pr span{opacity:.75;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.ppl .pr .me{flex:0 0 auto;opacity:1}.ppl select{width:auto!important;flex:0 0 110px;font:600 13px Figtree;padding:6px 8px}.ppl .linkbtn{flex:0 0 auto;font-size:13px}
@@ -989,10 +990,10 @@ async function watchRender(sha){
 function connectBox(){accountBox()}
 function signedOut(){SESS=null;ME=null;ls.set('mc_session',null);authShow()}
 function authDone(j){SESS=j.token;ME=j.user;ls.set('mc_session',SESS);ls.set('mc_token',null);
- const a=$('auth');if(a)a.remove();if(QS.get('invite'))history.replaceState(null,'',location.pathname);
+ const a=$('auth');if(a)a.remove();document.documentElement.classList.remove('authing');if(QS.get('invite'))history.replaceState(null,'',location.pathname);
  accountBox();loadAll();pload();edSync()}
 /* the sign-in screen: sign in, first-time setup, or accepting an invite */
-async function authShow(){if(!LIVE||APP)return;let a=$('auth');if(!a){a=document.createElement('div');a.id='auth';document.body.appendChild(a)}
+async function authShow(){if(!LIVE||APP)return;let a=$('auth');if(!a){a=document.createElement('div');a.id='auth';document.body.appendChild(a)}document.documentElement.classList.add('authing');scrollTo(0,0);
  const box=(h,inner)=>{a.innerHTML='<div class="box"><div class="logo"></div><h1>'+h+'</h1>'+inner+'<div class="msg" id="aMsg"></div></div>'};
  const msg=t=>{$('aMsg').textContent=t},f=(id,lab,type,ac,val)=>'<label class="f">'+lab+'<input id="'+id+'" type="'+(type||'text')+'"'+(ac?' autocomplete="'+ac+'"':'')+(val?' value="'+esc(val)+'"':'')+'></label>';
  const go=(btn,fn)=>{const b=$(btn);const run=async()=>{b.disabled=true;msg('');try{await fn()}catch(e){msg(e.message)}b.disabled=false};b.onclick=run;
