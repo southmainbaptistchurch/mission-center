@@ -415,7 +415,10 @@ const OWNER='southmainbaptistchurch',REPO='mission-center-loop',KIT='https://use
 const RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/main/web/';
 const EDITOR_URL='https://'+OWNER+'.github.io/'+REPO+'/editor/';
 const LOCAL=new Map(); // media/… -> this session's copy, so new uploads show before GitHub serves them
-const mu=u=>LOCAL.get(u)||((LIVE&&/^media\//.test(u))?RAW+u:u);
+// photos come straight from the repo (ready the moment they're saved); videos come from the published site,
+// which serves them as video files (GitHub's raw file links don't, and Safari won't play them)
+const SITE='https://'+OWNER+'.github.io/'+REPO+'/';
+const mu=u=>LOCAL.get(u)||((LIVE&&/^media\//.test(u))?(/\.(mp4|mov|m4v|webm)$/i.test(u)?SITE:RAW)+u:u);
 const STROKE=5, SEC=15, MARG=96, TOPM=56, CLEAR=64, WOB=14;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
