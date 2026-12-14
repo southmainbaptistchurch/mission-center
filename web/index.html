@@ -74,8 +74,8 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .pin.on svg{transform:scale(1.3)}
 @keyframes pinpulse{0%{opacity:.55;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
 .plab{position:absolute;left:0;top:0;white-space:nowrap;background:var(--lime);color:var(--olive);border:3px solid var(--olive);border-radius:10px;padding:6px 13px 5px;font:800 26px/1 Outfit;letter-spacing:.04em;text-transform:uppercase}
-.prompt{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);background:var(--olive);border-radius:var(--r);padding:26px 44px 30px;text-align:center;white-space:nowrap;line-height:1}
-.prompt i{display:block;font:400 40px/1 Outfit;font-style:normal;letter-spacing:.036em;color:var(--lime);margin-bottom:12px}
+.prompt{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:var(--olive);border-radius:var(--r);padding:26px 44px 30px;text-align:center;white-space:nowrap;line-height:1}
+.prompt i{display:block;font:400 40px/1 Outfit;font-style:normal;letter-spacing:.036em;color:var(--lime);margin-top:14px}
 .prompt b{display:block;font:800 58px/1 Outfit;letter-spacing:.035em;color:var(--sage);text-transform:uppercase}
 .pslot{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;padding:56px}
 .pp{position:relative;flex:none;width:1040px;max-height:100%;background:var(--lime);border-radius:var(--r);padding:48px;display:flex;flex-direction:column;overflow:hidden;color:var(--olive);will-change:transform}
@@ -345,7 +345,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
  <div class="padwrap">
   <div class="ipad2"><div class="pad2">
    <div class="pview" id="pview"><div class="pmz" id="pmz"><img class="pwm" src="worldmap.svg" alt="" draggable="false"></div><div class="ppins" id="ppins"></div></div>
-   <div class="ptop"><b>Our Mission Partners</b><span>Tap a pin to learn more</span></div>
+   <div class="ptop"><b>Mission Partners</b><span>Tap a pin to learn more</span></div>
    <div class="pzoom"><button id="pzi" aria-label="Zoom in">+</button><button id="pzo" aria-label="Zoom out">−</button></div>
    <div class="pnow" id="pnow" hidden></div>
    <button class="pbrowse" id="pbrowse">Browse all partners</button>
@@ -1046,7 +1046,7 @@ const lerp=(a,b,q)=>a+(b-a)*q;
 function MapPlayer(stage){this.stage=stage;this.mode='idle';this.sel=-1;this.t0=0;this.cur={s:1,x:0,y:0};this.from={s:1,x:0,y:0};this.keepPanel=false;this.onchange=null}
 MapPlayer.prototype.build=function(){const st=this.stage;
  st.innerHTML='<div class="L mbg"></div><div class="L mz"><img class="wmap" src="worldmap.svg" alt=""></div><div class="L pins"></div>'+
-  '<div class="prompt"><i>Tap a pin on the iPad to meet</i><b>Our Mission Partners</b></div><div class="pslot"></div>';
+  '<div class="prompt"><b>Mission Partners</b><i>Tap a pin on the iPad to learn more</i></div><div class="pslot"></div>';
  this.mz=st.querySelector('.mz');this.pinL=st.querySelector('.pins');this.prompt=st.querySelector('.prompt');this.slot=st.querySelector('.pslot');
  this.pins();if(this.sel>=0&&this.mode==='in')this.section();
  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>this.labelLayout())};
@@ -1054,7 +1054,7 @@ MapPlayer.prototype.pins=function(){this.P=pdata.partners.map(p=>hasLoc(p)?proj(
  this.pinL.innerHTML=pdata.partners.map((p,i)=>'<i class="pin" data-i="'+i+'">'+PIN_SVG+'</i>').join('')+pdata.partners.map((p,i)=>'<span class="plab">'+esc(p.h||'')+'</span>').join('');
  this.pinEls=[...this.pinL.querySelectorAll('.pin')];this.labEls=[...this.pinL.querySelectorAll('.plab')];this.labelLayout()};
 MapPlayer.prototype.labelLayout=function(){const pr=this.prompt,pw=pr?pr.offsetWidth:0,ph=pr?pr.offsetHeight:0;
- placeLabels(this.P,64,78,this.labEls,1920,1080,[{x:960-pw/2-20,y:1080-56-ph-20,w:pw+40,h:ph+40}],14)};
+ placeLabels(this.P,64,78,this.labEls,1920,1080,[{x:960-pw/2-20,y:56-20,w:pw+40,h:ph+40}],14)};
 MapPlayer.prototype.section=function(){const p=pdata.partners[this.sel];if(!p){this.slot.innerHTML='';this.pp=null;return}
  this.slot.innerHTML=panelHTML(p);this.pp=this.slot.firstElementChild;qrIn(this.pp);this.base=+p.dur||30;this.timeline();
  this.pp.querySelectorAll('video').forEach(v=>v.addEventListener('loadedmetadata',()=>this.timeline()))};
