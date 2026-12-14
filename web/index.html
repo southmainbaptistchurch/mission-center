@@ -78,8 +78,9 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .prompt i{display:block;font:400 40px/1 Outfit;font-style:normal;letter-spacing:.036em;color:var(--lime);margin-bottom:12px}
 .prompt b{display:block;font:800 58px/1 Outfit;letter-spacing:.035em;color:var(--sage);text-transform:uppercase}
 .pslot{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;padding:56px}
-.pp{position:relative;flex:none;width:840px;max-height:100%;background:var(--lime);border-radius:var(--r);padding:48px;display:flex;flex-direction:column;overflow:hidden;color:var(--olive);will-change:transform}
+.pp{position:relative;flex:none;width:1040px;max-height:100%;background:var(--lime);border-radius:var(--r);padding:48px;display:flex;flex-direction:column;overflow:hidden;color:var(--olive);will-change:transform}
 .pmed{position:relative;flex:none;aspect-ratio:16/9;width:100%;border-radius:var(--r);overflow:hidden;background:var(--olive);margin-bottom:28px}
+.pp.has-m .pmed{width:760px}
 .pmed>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .pp .loc{font:italic 400 48px/1.1 'DM Serif Display',serif;letter-spacing:.032em;margin-bottom:10px;display:flex;align-items:center;gap:14px}
 .pp .locpin{width:34px;height:42px;flex:none}
@@ -940,7 +941,7 @@ function unproj(X,Y){const x=(X-PJ.tx)/PJ.k,y=(PJ.ty-Y)/PJ.k;let p=y;
  const lng=x/neX(p*p)*180/Math.PI,lat=p*180/Math.PI;return [Math.max(-180,Math.min(180,lng)),Math.max(-85,Math.min(85,lat))]}
 
 const PIN_SVG='<svg viewBox="0 0 100 122" aria-hidden="true"><path d=\"M50 120C37 101 8 74 8 44A42 42 0 1 1 92 44C92 74 63 101 50 120Z\" fill=\"#e9ec6b\"/><path d=\"M1336.51,481.84l-115.12-115.11c-32.12-32.12-84.19-32.12-116.31,0l-115.12,115.11c-32.12,32.12-32.12,84.2,0,116.32l115.12,115.11c32.12,32.12,84.19,32.12,116.31,0l115.12-115.11C1368.63,566.04,1368.63,513.96,1336.51,481.84ZM1300.62,496.96h-125.44v31.48h33.93c4.25,0,7.71,3.46,7.71,7.71s-3.46,7.72-7.71,7.72h-33.93v111.6c0,4.25-3.46,7.71-7.72,7.71s-7.71-3.46-7.71-7.71v-111.6h-33.02v63.92c0,4.25-3.46,7.71-7.71,7.71s-7.72-3.46-7.72-7.71v-63.92h-85.45c-4.25,0-7.71-3.46-7.71-7.72s3.46-7.71,7.71-7.71h85.45v-31.48h-50.07c-4.26,0-7.71-3.46-7.71-7.71s3.45-7.72,7.71-7.72h50.07v-57c0-4.25,3.46-7.71,7.72-7.71s7.71,3.46,7.71,7.71v57h33.02v-21.62c0-4.26,3.46-7.72,7.71-7.72s7.72,3.46,7.72,7.72v21.62h125.44c4.25,0,7.71,3.46,7.71,7.72S1304.87,496.96,1300.62,496.96ZM1126.73,528.44h33.02v-31.48h-33.02V528.44Z\" fill=\"#3e4938\" transform=\"translate(51.17 46.2) scale(.1395) translate(-1170.8 -540)\"/></svg>';
-const PLIM={h:34},PANEL_W=840;
+const PLIM={h:34},PANEL_W=1040;
 /* ---------- places for the Location field: countries, states and regions, and towns of 1,000+ people (offline list) ---------- */
 let PLACES=null,placesP=null;
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.'’]/g,'').trim();
@@ -996,6 +997,7 @@ const panelHTML=p=>{const M=(p.media||[]).filter(Boolean),loc=p.loc||'';
   '<div class="nm a2">'+esc(p.h||'')+'</div>'+
   '<div class="ds a3">'+esc(p.p||'')+'</div>'+
   '</div>'};
+window.__panelHTML=panelHTML;
 const qrIn=el=>el.querySelectorAll('.code').forEach(c=>{try{new QRCode(c,{text:c.dataset.u,width:150,height:150,colorDark:'#e9ec6b',colorLight:'#3e4938',correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
 const lerp=(a,b,q)=>a+(b-a)*q;
 
@@ -1143,10 +1145,17 @@ function psheet(){const L=pdata.partners;$('addPartner').hidden=L.length>=24;L.f
    ((p.media||[]).length<6?'<label class="thumb add"><span>+ Add photo or video</span><input type="file" accept="image/*,video/*,.mov,.m4v,.mp4" data-m="'+(p.media||[]).length+'" aria-label="Add a photo or video for partner '+(i+1)+'"></label>':'')+'</div>'+
   '</div></div>'}).join('');
  L.forEach((_,i)=>pcounts(i))}
+/* how much description fits on the panel, given this partner's name, location and media */
+let CPW=0;const pcap=p=>{MEAS.innerHTML='<div class="pslot">'+panelHTML(Object.assign({},p,{p:''}))+'</div>';const pp=MEAS.querySelector('.pp'),ds=pp.querySelector('.ds');
+  pp.querySelectorAll('.pmed').forEach(m=>m.innerHTML='');
+  if(!CPW){const t='We partner with local churches to share the gospel, train pastors and care for families.';ds.style.whiteSpace='nowrap';ds.textContent=t;CPW=ds.scrollWidth/t.length;ds.style.whiteSpace='';ds.textContent=''}
+  const lh=parseFloat(getComputedStyle(ds).lineHeight)||46,sl=pp.parentNode,cs=getComputedStyle(sl),room=sl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),lines=Math.max(0,Math.floor((room-pp.scrollHeight+ds.offsetHeight+2)/lh)),
+   cap=Math.floor(lines*ds.clientWidth/CPW*.9/10)*10;
+  MEAS.innerHTML='';return Math.max(0,cap)};
 function pcounts(i){const p=pdata.partners[i],el=document.querySelector('#psecs .sec[data-i="'+i+'"]');if(!el)return;
  const c=(txt,bad,x)=>{const e=el.querySelector('[data-c='+x+']');e.textContent=txt;e.className='cnt'+(bad?' bad':'')};
  c(p.h.length+' / '+PLIM.h+(p.h.length>PLIM.h?' · over the limit':''),p.h.length>PLIM.h,'h');
- const n=(p.p||'').length,max=LIM.pNo;c(n+' / '+max+(n>max?' · over the limit':''),n>max,'p')}
+ const n=(p.p||'').length,max=pcap(p),M=(p.media||[]).some(Boolean);c(n+' / '+max+(n>max?' · over the limit':'')+(M?' · less room with a photo or video':''),n>max,'p')}
 const pshow=i=>{MP.select(i,performance.now())};
 function locPick(i,x){const p=pdata.partners[i];p.loc=x.lab;p.lat=x.lat;p.lng=x.lng;p.lt=x.t;psnap(true);
  const sec=document.querySelector('#psecs .sec[data-i="'+i+'"]');if(sec){const inp=sec.querySelector('.locin');inp.value=x.lab;locClose(inp);const c=sec.querySelector('[data-c=loc]');c.textContent='The pin goes on '+x.lab;c.className='cnt'}
@@ -1216,7 +1225,7 @@ rebuild();sheet();pload();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{rebuild();prebuild()});
 /* any font that finishes loading later (a slow Adobe kit, a first visit with nothing cached) changes text sizes,
    so lay the slides out again whenever one arrives, and once more when the page has fully loaded */
-let relayT;const relayout=()=>{clearTimeout(relayT);relayT=setTimeout(()=>{window.__relayouts=(window.__relayouts||0)+1;rebuild();prebuild()},120)};
+let relayT;const relayout=()=>{clearTimeout(relayT);relayT=setTimeout(()=>{window.__relayouts=(window.__relayouts||0)+1;rebuild();prebuild();CPW=0;pdata.partners.forEach((_,i)=>pcounts(i))},120)};
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',relayout);
 window.addEventListener('load',relayout);
 initEditor();
