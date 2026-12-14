@@ -122,7 +122,7 @@ html.app,.app body{margin:0;height:100%;overflow:hidden;background:#000}
 .app-ipad .plist{padding:28px}.app-ipad .plhead b{font-size:28px}.app-ipad .plhead button{font-size:20px;padding:14px 22px}
 .app-ipad .plitems{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.app-ipad .plitems button{padding:18px 20px;min-height:84px;border-radius:16px}.app-ipad .plitems b{font-size:21px}.app-ipad .plitems small{font-size:17px}
 .cdot{display:inline-block;width:12px;height:12px;border-radius:6px;background:#c44;margin-right:10px;vertical-align:1px}.cdot.ok{background:#7c3}
-.devs{display:grid;gap:8px;margin-top:10px}.dev{display:flex;align-items:center;gap:10px;font-size:14px}.dev b{min-width:110px}.dev span{opacity:.75}
+.devs{display:grid;gap:8px;margin-top:10px}.dev{display:flex;align-items:center;gap:10px;font-size:14px}.dev b{min-width:160px}.dev span{opacity:.75}
 .appmsg{position:fixed;inset:0;display:grid;place-items:center;background:#000c;color:#d0debb;font:600 22px Figtree;text-align:center;padding:40px;z-index:50}
 .appmsg b{display:block;font:800 40px Figtree;color:#e9ec6b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:14px}
 .appdot{position:fixed;right:10px;bottom:10px;width:12px;height:12px;border-radius:6px;background:#c44;z-index:40;opacity:.8}.appdot.ok{background:#7c3;opacity:0}
@@ -413,17 +413,17 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
   </div>
   <div id="setInter" class="set" hidden>
   <div class="card">
-   <h3>TV display</h3>
+   <h3>TV Display</h3>
    <p class="note">Open this link in Chrome on the computer plugged into the Interactive Display TV. Click once to start (so videos play with sound), and it fills the screen. In Chrome you can also choose Install from the address bar to give it its own app icon.</p>
    <div class="copyrow"><input id="tvUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center/tv/" aria-label="TV display link"><button class="btn save" data-copy="tvUrl">Copy</button></div>
   </div>
   <div class="card">
-   <h3>iPad controller</h3>
+   <h3>Controller Display</h3>
    <p class="note">Open this link in Safari on the iPad, tap Share, then Add to Home Screen. Open it from the new Mission Partners icon so it runs full screen.</p>
    <div class="copyrow"><input id="ipadUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center/ipad/" aria-label="iPad controller link"><button class="btn save" data-copy="ipadUrl">Copy</button></div>
   </div>
   <div class="card">
-   <h3><span class="cdot" id="relayDot"></span>Control Connection</h3>
+   <h3><span class="cdot" id="relayDot"></span>Device Connection</h3>
    <div id="relayDevs" class="devs"></div>
   </div>
   </div>
@@ -1415,10 +1415,10 @@ async function relayCheck(){clearTimeout(relayCk);const dot=$('relayDot'),box=$(
  const b=await Relay.find();let st=null;if(b)try{const r=await fetch(b+'/status',{cache:'no-store'});if(r.ok)st=await r.json()}catch(e){}
  dot.classList.toggle('ok',!!st);
  const row=(on,role,txt)=>'<div class="dev"><span class="cdot'+(on?' ok':'')+'"></span><b>'+role+'</b><span>'+txt+'</span></div>';
- if(!st)box.innerHTML=row(false,'Relay',b?'not answering':'not set up');
+ if(!st)box.innerHTML=row(false,'Device Status',b?'Not answering':'Not set up');
  else{const d=st.devices||[],ago=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-  const list=(role,name)=>{const m=d.filter(x=>x.role===role);return m.length?m.map(x=>row(true,name,esc(x.dev||'Unknown device')+' · since '+ago(x.since))).join(''):row(false,name,'not connected')};
-  box.innerHTML=list('tv','TV display')+list('ipad','iPad')}
+  const list=(role,name)=>{const m=d.filter(x=>x.role===role);return m.length?m.map(x=>row(true,name,esc(x.dev||'Unknown device')+' · since '+ago(x.since))).join(''):row(false,name,'Not connected')};
+  box.innerHTML=list('tv','TV Display')+list('ipad','Controller Display')}
  if(!$('v3').hidden&&screen===2)relayCk=setTimeout(relayCheck,5000)}
 let screen=1;function tab(n){if(n!==3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3].forEach(k=>$('v'+k).hidden=n!==k);if(n===3&&screen===2)relayCheck();document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('.tabs').style.visibility=n===3?'hidden':'';document.querySelector('#t3 .lbBack').hidden=n!==3;$('setTitle').textContent=(screen===1?'Focus Display':'Interactive Display')+' settings';$('setFocus').hidden=screen!==1;$('setInter').hidden=screen!==2;last=performance.now();if(n===2){padFit();padReset();MP.labelLayout()}}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab($('v3').hidden?3:screen);
