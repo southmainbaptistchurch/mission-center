@@ -315,7 +315,12 @@ html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-
 .pwr{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font:600 12.5px Figtree;color:var(--mute)}
 .pwr li::before{content:'○';display:inline-block;width:18px}.pwr li.ok{color:#9ee09e}.pwr li.ok::before{content:'✓'}#auth .conn label.f{flex:1 1 150px}#auth .msg{min-height:20px;font:600 14px Figtree;color:#f2a29a}
 .ppl{display:grid;gap:8px;margin-bottom:14px}.ppl .pr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
-.ppl .pr{flex-wrap:nowrap}.ppl .pr b{flex:0 0 160px}.ppl .pr span{opacity:.75;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.ppl .pr .me{flex:0 0 auto;opacity:1}.ppl select{width:auto!important;flex:0 0 110px;font:600 13px Figtree;padding:6px 8px}.ppl .linkbtn{flex:0 0 auto;font-size:13px}
+.ppl{gap:0}.ppl .pr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}.ppl .pr:first-child{border-top:0;padding-top:0}
+.ppl .who{flex:1 1 200px;min-width:0;display:grid;gap:2px}.ppl .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppl .who span{font-size:13px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppl .ctl{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}.ppl .me{font-size:14px}
+.ppl select{width:auto!important;font:600 13px Figtree,sans-serif;padding:6px 36px 6px 12px!important;min-height:36px}
+.btn.sm{font-size:13px;padding:7px 12px;min-height:36px}
+.xbtn{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;flex:none}.xbtn:hover{background:#5a2a24;border-color:#8a3d33;color:#fff}
 .invlink{display:grid;gap:6px;margin-top:10px}
 .conn .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
 .conn label.f{flex:1 1 240px}
@@ -1019,16 +1024,16 @@ function authDone(j){SESS=j.token;ME=j.user;ls.set('mc_session',SESS);ls.set('mc
  accountBox();loadAll();pload();edSync()}
 /* the sign-in screen: sign in, first-time setup, or accepting an invite */
 async function authShow(){if(!LIVE||APP)return;let a=$('auth');if(!a){a=document.createElement('div');a.id='auth';document.body.appendChild(a)}document.documentElement.classList.add('authing');scrollTo(0,0);
- const box=(h,inner)=>{a.innerHTML='<div class="box"><div class="logo"></div><h1>'+h+'</h1>'+inner+'<div class="msg" id="aMsg"></div></div>'};
+ const box=(h,inner)=>{a.innerHTML='<form class="box" id="aForm" method="post" action="#" autocomplete="on"><div class="logo"></div><h1>'+h+'</h1>'+inner.replace(/<button class="btn save" id="aGo"/,'<button type="submit" class="btn save" id="aGo"').replace(/<button class="btn" id="aBack"/,'<button type="button" class="btn" id="aBack"')+'<div class="msg" id="aMsg"></div></form>'};
  const msg=t=>{$('aMsg').textContent=t},f=(id,lab,type,ac,val)=>'<label class="f">'+lab+'<input id="'+id+'" type="'+(type||'text')+'"'+(ac?' autocomplete="'+ac+'"':'')+(val?' value="'+esc(val)+'"':'')+'></label>';
- const go=(btn,fn)=>{const b=$(btn);const run=async()=>{b.disabled=true;msg('');try{await fn()}catch(e){msg(e.message)}b.disabled=false};b.onclick=run;
-  a.querySelectorAll('input').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter')run()};i.addEventListener('input',()=>msg(''))})};
+ const go=(btn,fn)=>{const b=$(btn);const run=async()=>{b.disabled=true;msg('');try{await fn()}catch(e){msg(e.message)}b.disabled=false};
+  $('aForm').onsubmit=e=>{e.preventDefault();run()};a.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>msg('')))};
  const nm=(full)=>{const p=String(full||'').trim().split(/\s+/),fi=p.shift()||'',la=p.join(' ');
   return '<div class="conn"><div class="row">'+f('aFirst','First name','text','given-name',fi)+f('aLast','Last name','text','family-name',la)+'</div></div>'};
  const fullName=()=>{const fi=$('aFirst').value.trim(),la=$('aLast').value.trim();if(!fi||!la)throw new Error('Enter your first and last name.');return fi+' '+la};
  const code=QS.get('invite');
  if(code){let inv;try{inv=await api('/invite?code='+encodeURIComponent(code))}catch(e){box('Invite link',"<p class=\"note\">"+esc(e.message)+'</p><button class="btn" id="aBack">Go to sign in</button>');$('aBack').onclick=()=>{history.replaceState(null,'',location.pathname);location.reload()};return}
-  box(inv.reset?'Set a new password':'Welcome to the Mission Center editor','<p class="note">'+(inv.reset?'Choose a new password for ':'Set up your account for ')+'<b>'+esc(inv.email)+'</b>.</p>'+
+  box(inv.reset?'Set a new password':'Welcome to the Mission Center editor','<p class="note">'+(inv.reset?'Choose a new password for ':'Set up your account for ')+'<b>'+esc(inv.email)+'</b>.</p>'+'<input type="email" autocomplete="username" value="'+esc(inv.email)+'" hidden readonly>'+
    nm(inv.name)+f('aPw','Password','password','new-password')+f('aPw2','Type it again','password','new-password')+'<button class="btn save" id="aGo">'+(inv.reset?'Save password':'Create account')+'</button>');
   pwWatch('aPw');
   go('aGo',async()=>{pwOk('aPw');if($('aPw').value!==$('aPw2').value)throw new Error('The two passwords don’t match.');
@@ -1053,16 +1058,18 @@ function accountBox(){const c=$('acct');if(!c)return;
   $('pwGo').onclick=async()=>{try{pwOk('pwNew');await api('/password',{body:{old:$('pwOld').value,password:$('pwNew').value}});b.innerHTML='<span class="note">Password changed.</span>'}catch(e){$('pwMsg').textContent=e.message}}};
  viewOnly();$('peopleCard').hidden=$('inviteCard').hidden=$('keyCard').hidden=!isAdmin();if(isAdmin()){peopleBox();keyBox()}}
 async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}catch(e){c.innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
- const rows=d.users.sort((x,y)=>x.name.localeCompare(y.name)).map(u=>'<div class="pr"><b>'+esc(u.name)+'</b><span>'+esc(u.email)+'</span>'+
+ const xb=(email,what)=>'<button class="xbtn" data-rm="'+esc(email)+'" title="'+what+'" aria-label="'+what+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+ const rows=d.users.sort((x,y)=>x.name.localeCompare(y.name)).map(u=>'<div class="pr"><div class="who"><b>'+esc(u.name)+'</b><span>'+esc(u.email)+'</span></div><div class="ctl">'+
    (u.email===ME.email?'<span class="me">'+ROLE_NAME[u.role]+' (you)</span>':
    '<select data-role="'+esc(u.email)+'" aria-label="Account level for '+esc(u.name)+'">'+['viewer','editor','admin'].map(r=>'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+ROLE_NAME[r]+'</option>').join('')+'</select>'+
-   '<button class="linkbtn" data-reset="'+esc(u.email)+'" data-name="'+esc(u.name)+'">New password link</button><button class="linkbtn" data-rm="'+esc(u.email)+'">Remove</button>')+'</div>').join('')+
-  d.invites.filter(i=>!d.users.some(u=>u.email===i.email)).map(i=>'<div class="pr"><b>'+esc(i.email)+'</b><span>Invited · '+ROLE_NAME[i.role]+'</span><button class="linkbtn" data-rm="'+esc(i.email)+'">Cancel</button></div>').join('');
+   '<button class="btn sm" data-reset="'+esc(u.email)+'" title="Make a link for '+esc(u.name)+' to set a new password">Reset password</button>'+xb(u.email,'Remove '+u.name))+'</div></div>').join('')+
+  d.invites.filter(i=>!d.users.some(u=>u.email===i.email)).map(i=>'<div class="pr"><div class="who"><b>'+esc(i.email)+'</b><span>Invited · '+ROLE_NAME[i.role]+'</span></div><div class="ctl">'+xb(i.email,'Cancel invite for '+i.email)+'</div></div>').join('');
  c.innerHTML='<div class="ppl">'+rows+'</div>';
  const iv=$('invite');iv.innerHTML='<p class="note">Enter their email and choose an account level. They add their own name when they open the link.</p><div class="conn"><div class="row"><label class="f">Email<input id="invEmail" type="email" autocomplete="off"></label>'+
   '<label class="f" style="flex:0 0 150px">Account level<select id="invRole"><option value="viewer">Viewer</option><option value="editor" selected>Editor</option><option value="admin">Admin</option></select></label><button class="btn save" id="invGo">Create invite</button></div><div id="invOut"></div></div>'+
   '<p class="note">Viewers can see everything but can’t change anything. Editors can edit and save. Admins can also Go Live and manage users.</p>';
  const link=(code,who)=>{$('invOut').innerHTML='<div class="invlink"><span class="note">Send this link to '+esc(who)+'. It works once and expires in 7 days.</span><div class="copyrow"><input id="invLink" readonly value="'+EDITOR_URL+'?invite='+code+'"><button class="btn save" data-copy="invLink">Copy</button></div></div>'};
+ // (the remove and reset buttons are wired below)
  $('invGo').onclick=async()=>{try{const em=$('invEmail').value.trim();const r=await api('/invite',{body:{name:'',email:em,role:$('invRole').value}});const who=em;await peopleBox();link(r.code,who)}catch(e){$('invOut').innerHTML='<span class="note">'+esc(e.message)+'</span>'}};
  c.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{try{await api('/users/role',{body:{email:s.dataset.role,role:s.value}})}catch(e){alert(e.message)}peopleBox()});
  c.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.rm+'? They won’t be able to sign in.'))return;try{await api('/users/remove',{body:{email:b.dataset.rm}})}catch(e){alert(e.message)}peopleBox()});
