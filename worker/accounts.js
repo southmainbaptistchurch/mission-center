@@ -3,7 +3,8 @@
 // and the GitHub key the editor saves with. The editor never sees that key: it calls /api/gh/...
 // here, and this passes the request on to GitHub for the mission-center repo only.
 //
-// Roles: 'admin' (everything, including Go Live and managing people) and 'editor' (edit and save).
+// Roles: 'admin' (everything, including Go Live and managing people), 'editor' (edit and save),
+// and 'viewer' (can look at everything, can't change anything).
 
 const DAY = 86400000;
 const SESSION_DAYS = 30, INVITE_DAYS = 7;
@@ -30,6 +31,8 @@ export function pwProblem(pw) {
 }
 const cleanEmail = e => String(e || '').trim().toLowerCase();
 const okEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const ROLES = ['admin', 'editor', 'viewer'];
+const roleOf = r => ROLES.includes(r) ? r : 'editor';
 const pub = u => u && { email: u.email, name: u.name, role: u.role };
 
 export class Accounts {
@@ -153,7 +156,7 @@ export class Accounts {
       return this.json({ users, invites: inv });
     }
     if (p === '/invite' && req.method === 'POST') {
-      const b = await body(), email = cleanEmail(b.email), role = b.role === 'admin' ? 'admin' : 'editor';
+      const b = await body(), email = cleanEmail(b.email), role = roleOf(b.role);
       if (!okEmail(email)) return this.err('Enter a valid email.');
       for (const [k, v] of await this.st.list({ prefix: 'inv:' })) if (v.email === email) await this.st.delete(k); // one live invite per person
       const code = rand(16);
@@ -164,7 +167,7 @@ export class Accounts {
       const b = await body(), users = await this.users(), u = users[cleanEmail(b.email)];
       if (!u) return this.err('No one with that email.', 404);
       if (u.email === me.email) return this.err('You can’t change your own role.');
-      u.role = b.role === 'admin' ? 'admin' : 'editor';
+      u.role = roleOf(b.role);
       await this.saveUsers(users);
       return this.json({ ok: true });
     }
@@ -191,6 +194,7 @@ export class Accounts {
     const key = await this.st.get('ghkey');
     if (!key) return this.err('The editor has no GitHub key yet. An admin can add one in Settings.', 503);
     const m = req.method;
+    if (m !== 'GET' && me.role === 'viewer') return this.err('Viewers can look but not change anything.', 403);
     const allowed = m === 'GET' ||
       (m === 'POST' && /^\/git\/(blobs|trees|commits)$/.test(path)) ||
       (m === 'PATCH' && path === '/git/refs/heads/main');
