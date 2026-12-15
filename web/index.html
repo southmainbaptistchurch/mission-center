@@ -323,6 +323,9 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 #auth h1{margin:0;font:800 26px Figtree;color:var(--ink)}#auth p{margin:0}
 html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-behavior:none}#auth{overscroll-behavior:contain}
 #auth .btn{justify-self:start}
+.pwwrap{position:relative;display:block}.pwwrap input{padding-right:52px!important;width:100%}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:36px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;border-radius:8px}
+.eye:hover,.eye[aria-pressed="true"]{color:var(--ink)}.eye:focus-visible{outline:2px solid var(--lime)}
 .pwr{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font:600 12.5px Figtree;color:var(--mute)}
 .pwr li::before{content:'○';display:inline-block;width:18px}.pwr li.ok{color:#9ee09e}.pwr li.ok::before{content:'✓'}#auth .conn label.f{flex:1 1 150px}#auth .msg{min-height:20px;font:600 14px Figtree;color:#f2a29a}
 .ppl{display:grid;gap:8px;margin-bottom:14px}.ppl .pr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
@@ -557,7 +560,7 @@ function faceFit(url,BW,BH,cx,cy,x0,x1,o){const f=FACES[url];if(!f||!f.c)return 
 function photoFace(m,ps){const url=typeof m==='object'?m.url:m,R=photoRegion(ps),e=EDGE[ps],me=e.reduce((x,y)=>x+y,0)/e.length;
  return faceFit(url,1920,1080,ps==='l'?me/2:(me+1920)/2,540,R[0],R[1],{cap:1.5})}
 /* look for faces in every photo in use; redraw once new results are in */
-function faceScan(){const urls=new Set();const add=m=>{if(m&&!isVid(m))urls.add(typeof m==='object'?m.url:m)};
+function faceScan(){if(LIVE&&!APP&&!ME)return Promise.resolve();const urls=new Set();const add=m=>{if(m&&!isVid(m))urls.add(typeof m==='object'?m.url:m)};
  (data&&data.s||[]).forEach(s=>(s.media||[]).forEach(add));try{(pdata.partners||[]).forEach(p=>(p.media||[]).forEach(add))}catch(e){}
  const todo=[...urls].filter(u=>u&&!(u in FACES));
  return Promise.all(todo.map(u=>findFaces(u).then(r=>{if(!RM&&r&&r.c){clearTimeout(faceT);faceT=setTimeout(()=>{rebuild();if(typeof prebuild==='function'){prebuild();try{if(MP.sel>=0)MP.section()}catch(e){}}},250)}})))}
@@ -767,7 +770,8 @@ function playUI(){const b=$('play');b.innerHTML=playing?ICON_PAUSE:ICON_PLAY;b.s
 $('play').onclick=()=>{playing=!playing;playUI();last=performance.now()};playUI();
 
 $('scrub').addEventListener('input',e=>{t=+e.target.value;P1.render(t)});
-function tick(now){if(playing&&!$('v1').hidden){t=(t+(now-last)/1000)%P1.total;P1.render(t)}last=now;
+const authing=()=>document.documentElement.classList.contains('authing');
+function tick(now){if(authing()){last=now;requestAnimationFrame(tick);return}if(playing&&!$('v1').hidden){t=(t+(now-last)/1000)%P1.total;P1.render(t)}last=now;
  $('scrub').value=t;$('scrub').style.setProperty('--p',(P1.total?t/P1.total*100:0)+'%');$('time').textContent=fmt(t)+' / '+fmt(P1.total).replace(/\.0$/,'');
  let k=0;while(k<P1.starts.length-1&&t>=P1.starts[k+1])k++;const u=t-P1.starts[k],D=P1.durs[k];document.querySelectorAll('#chips button').forEach((b,j)=>b.classList.toggle('on',(j===0&&(u<1.5||u>=D-1.5))||(j===k+1&&u>=1.5&&u<D-1.5)));
  requestAnimationFrame(tick)}
@@ -1028,8 +1032,12 @@ async function watchRender(sha){
 /* passwords follow Apple Account rules (the server checks the same thing) */
 const PW_RULES=[['8 or more characters',p=>p.length>=8],['Uppercase and lowercase letters',p=>/[a-z]/.test(p)&&/[A-Z]/.test(p)],['At least one number',p=>/[0-9]/.test(p)],['No character 3 times in a row',p=>p.length>0&&!/(.)\1\1/.test(p)]];
 
+/* an eye button in every password box, so people can check what they typed */
+function addEyes(root){root.querySelectorAll('input[type=password]').forEach(i=>{if(i.closest('.pwwrap'))return;const w=document.createElement('span');w.className='pwwrap';i.parentNode.insertBefore(w,i);w.appendChild(i);
+ const b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','Show password');b.setAttribute('aria-pressed','false');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+ b.onclick=()=>{const show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Hide password':'Show password');b.innerHTML=show?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'};w.appendChild(b)})}
 function pwWatch(id){const i=$(id);if(!i)return;i.setAttribute('passwordrules','minlength: 8; required: lower; required: upper; required: digit; max-consecutive: 2;');
- const ul=document.createElement('ul');ul.className='pwr';ul.setAttribute('aria-live','polite');i.insertAdjacentElement('afterend',ul);
+ const ul=document.createElement('ul');ul.className='pwr';ul.setAttribute('aria-live','polite');(i.closest('.pwwrap')||i).insertAdjacentElement('afterend',ul);
  const up=()=>{ul.innerHTML=PW_RULES.map(([t,f])=>'<li'+(f(i.value)?' class="ok"':'')+'>'+t+'</li>').join('')};i.addEventListener('input',up);up()}
 const pwOk=id=>{const v=$(id).value;const miss=PW_RULES.find(([,f])=>!f(v));if(miss)throw new Error('Your password needs: '+miss[0].toLowerCase()+'.')};
 function connectBox(){accountBox()}
@@ -1039,7 +1047,7 @@ function authDone(j){SESS=j.token;ME=j.user;ls.set('mc_session',SESS);ls.set('mc
  accountBox();loadAll();pload();edSync()}
 /* the sign-in screen: sign in, first-time setup, or accepting an invite */
 async function authShow(){if(!LIVE||APP)return;let a=$('auth');if(!a){a=document.createElement('div');a.id='auth';document.body.appendChild(a)}document.documentElement.classList.add('authing');scrollTo(0,0);
- const box=(h,inner)=>{a.innerHTML='<form class="box" id="aForm" method="post" action="#" autocomplete="on"><div class="logo"></div><h1>'+h+'</h1>'+inner.replace(/<button class="btn save" id="aGo"/,'<button type="submit" class="btn save" id="aGo"').replace(/<button class="btn" id="aBack"/,'<button type="button" class="btn" id="aBack"')+'<div class="msg" id="aMsg"></div></form>'};
+ const box=(h,inner)=>{a.innerHTML='<form class="box" id="aForm" method="post" action="#" autocomplete="on"><div class="logo"></div><h1>'+h+'</h1>'+inner.replace(/<button class="btn save" id="aGo"/,'<button type="submit" class="btn save" id="aGo"').replace(/<button class="btn" id="aBack"/,'<button type="button" class="btn" id="aBack"')+'<div class="msg" id="aMsg"></div></form>';addEyes(a)};
  const msg=t=>{$('aMsg').textContent=t},f=(id,lab,type,ac,val)=>'<label class="f">'+lab+'<input id="'+id+'" type="'+(type||'text')+'"'+(ac?' autocomplete="'+ac+'"':'')+(val?' value="'+esc(val)+'"':'')+'></label>';
  const go=(btn,fn)=>{const b=$(btn);const run=async()=>{b.disabled=true;msg('');try{await fn()}catch(e){msg(e.message)}b.disabled=false};
   $('aForm').onsubmit=e=>{e.preventDefault();run()};a.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>msg('')))};
@@ -1069,7 +1077,7 @@ function accountBox(){const c=$('acct');if(!c)return;
  c.innerHTML='<p class="okline">'+esc(ME.name)+'</p><p class="note">'+esc(ME.email)+' · '+ROLE_NAME[ME.role]+(isViewer()?' (can view, not change)':'')+'</p>'+
   '<div class="conn"><div class="row"><button class="btn" id="pwBtn">Change password</button><button class="btn" id="outBtn">Sign out</button></div><div id="pwBox"></div></div>';
  $('outBtn').onclick=async()=>{if(Object.keys(drafts).some(isDirty)&&!confirm('You have unsaved changes. Sign out anyway?'))return;try{await api('/logout',{body:{},quiet:1})}catch(e){}signedOut()};
- $('pwBtn').onclick=()=>{const b=$('pwBox');b.innerHTML='<div class="row"><label class="f">Current password<input type="password" id="pwOld" autocomplete="current-password"></label><label class="f">New password<input type="password" id="pwNew" autocomplete="new-password"></label><button class="btn save" id="pwGo">Save</button></div><span class="note" id="pwMsg"></span>';pwWatch('pwNew');
+ $('pwBtn').onclick=()=>{const b=$('pwBox');b.innerHTML='<div class="row"><label class="f">Current password<input type="password" id="pwOld" autocomplete="current-password"></label><label class="f">New password<input type="password" id="pwNew" autocomplete="new-password"></label><button class="btn save" id="pwGo">Save</button></div><span class="note" id="pwMsg"></span>';addEyes(b);pwWatch('pwNew');
   $('pwGo').onclick=async()=>{try{pwOk('pwNew');await api('/password',{body:{old:$('pwOld').value,password:$('pwNew').value}});b.innerHTML='<span class="note">Password changed.</span>'}catch(e){$('pwMsg').textContent=e.message}}};
  viewOnly();$('peopleCard').hidden=$('inviteCard').hidden=$('keyCard').hidden=!isAdmin();if(isAdmin()){peopleBox();keyBox()}}
 async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}catch(e){c.innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
@@ -1091,7 +1099,7 @@ async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}c
  c.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{try{const u=d.users.find(x=>x.email===b.dataset.reset);const r=await api('/invite',{body:{name:u.name,email:u.email,role:u.role}});await peopleBox();link(r.code,u.name)}catch(e){alert(e.message)}})}
 async function keyBox(){const c=$('keybox');let ok=false;try{ok=(await api('/me')).key}catch(e){}
  c.innerHTML=(ok?'<p class="note">Saving to GitHub is working. If GitHub ever stops accepting saves, paste a new access key here.</p>':'<p class="note"><span class="bad">No GitHub key.</span> Paste one so the editor can save.</p>')+
-  '<div class="conn"><div class="row"><label class="f">New GitHub access key<input type="password" id="newKey" autocomplete="off" spellcheck="false"></label><button class="btn save" id="keyGo">Save key</button></div><span class="note" id="keyMsg"></span></div>';
+  '<div class="conn"><div class="row"><label class="f">New GitHub access key<input type="password" id="newKey" autocomplete="off" spellcheck="false"></label><button class="btn save" id="keyGo">Save key</button></div><span class="note" id="keyMsg"></span></div>';addEyes(c);
  $('keyGo').onclick=async()=>{const v=$('newKey').value.trim();if(!v)return;$('keyMsg').textContent='Checking…';try{await api('/ghkey',{body:{ghKey:v}});keyBox()}catch(e){$('keyMsg').textContent=e.message}}}
 
 async function loadAll(){
@@ -1335,7 +1343,7 @@ function placeAt(X,Y){const i=placing;if(i<0)return;const [lng,lat]=unproj(X,Y);
 
 /* status under the TV, and the iPad's "now showing" line */
 MP.onchange=()=>{padPins();const n=MP.mode==='in'?pdata.partners[MP.sel]:null;$('pnow').hidden=!n;if(n)$('pnow').innerHTML='Now on the screen: <b>'+esc(n.h)+'</b>'};
-function tick2(now){if(!$('v2').hidden){MP.render(now);
+function tick2(now){if(authing()){requestAnimationFrame(tick2);return}if(!$('v2').hidden){MP.render(now);
   const left=MP.left(now);$('meter').style.width=MP.mode==='in'?Math.min(100,(1-left/MP.D)*100)+'%':'0';
   $('stxt').textContent=placing>=0?'Click the spot for this partner’s pin, on the TV or the iPad map':MP.mode==='in'?'Showing '+(pdata.partners[MP.sel]||{}).h+', back to the map in '+Math.ceil(left)+'s':MP.mode==='out'?'Going back to the map':'Waiting for someone to tap the iPad'}
  requestAnimationFrame(tick2)}
