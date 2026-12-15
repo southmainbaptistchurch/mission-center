@@ -144,6 +144,7 @@ export class Accounts {
       return this.json({ ok: true });
     }
 
+    if (p === '/load') return this.load();
     if (p.startsWith('/gh')) return this.github(req, url, p.slice(3), me);
 
     // ---- admins
@@ -187,6 +188,33 @@ export class Accounts {
       return this.json({ ok: true });
     }
     return this.err('Not found.', 404);
+  }
+
+  // Everything the editor needs when it opens, fetched from GitHub side by side here (one trip for the browser).
+  async load() {
+    const key = await this.st.get('ghkey');
+    if (!key) return this.err('The editor has no GitHub key yet. An admin can add one in Settings.', 503);
+    const base = this.env.GITHUB_API + '/repos/' + this.env.OWNER + '/' + this.env.REPO;
+    const get = async path => {
+      const r = await fetch(base + path, { headers: { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json', 'User-Agent': 'mission-center-editor' } });
+      if (r.status === 404) return null;
+      if (r.status === 401) throw new Error('key');
+      if (!r.ok) throw new Error('GitHub said ' + r.status);
+      return r.json();
+    };
+    const file = async path => { const f = await get('/contents/' + path); return f ? { sha: f.sha, content: f.content } : null; };
+    try {
+      const [dir, content, partners, commits] = await Promise.all([
+        get('/contents/months'), file('web/content.json'), file('partners/partners.json'),
+        get('/commits?path=web/content.json&per_page=1').catch(() => [])]);
+      const names = (dir || []).map(f => f.name).filter(n => /^\d{4}-\d{2}\.json$/.test(n));
+      const months = {};
+      await Promise.all(names.map(async n => { months['months/' + n] = await file('months/' + n); }));
+      return this.json({ months, content, partners, liveCommit: (commits && commits[0]) || null });
+    } catch (e) {
+      if (e.message === 'key') return this.err('The editor’s GitHub key stopped working (it may have expired). An admin can add a new one in Settings.', 502);
+      return this.err(e.message, 502);
+    }
   }
 
   // GitHub, on behalf of a signed-in person. Only this repo, only what the editor uses.

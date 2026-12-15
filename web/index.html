@@ -535,7 +535,7 @@ function photoEdge(side,y0,y1){const e=EDGE[side];let v=side==='l'?0:1920;
    in the middle of the part of the photo that shows. Results are kept by photo address. */
 const FA_CDN='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/';
 const FACES=(()=>{try{return RM?{}:JSON.parse(localStorage.getItem('mc_faces')||'{}')}catch(e){return {}}})(),FPEND=new Map();
-let FAPI=null,faceT=0;window.__faces=FACES;
+let FAPI=null,faceT=0,faceBusy=false;window.__faces=FACES;
 const faceLib=()=>FAPI||(FAPI=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=FA_CDN+'dist/face-api.js';
  sc.onload=async()=>{try{await faceapi.nets.ssdMobilenetv1.loadFromUri(FA_CDN+'model');res(faceapi)}catch(e){rej(e)}};sc.onerror=rej;document.head.appendChild(sc)}));
 const isVid=m=>typeof m==='object'?!!m.v:/\.(mp4|mov|m4v|webm)$/i.test(m);
@@ -565,6 +565,9 @@ function photoFace(m,ps){const url=typeof m==='object'?m.url:m,R=photoRegion(ps)
 function faceScan(){if(LIVE&&!APP&&!ME)return Promise.resolve();const urls=new Set();const add=m=>{if(m&&!isVid(m))urls.add(typeof m==='object'?m.url:m)};
  (data&&data.s||[]).forEach(s=>(s.media||[]).forEach(add));try{(pdata.partners||[]).forEach(p=>(p.media||[]).forEach(add))}catch(e){}
  const todo=[...urls].filter(u=>u&&!(u in FACES));
+ if(!RM&&!APP){const one=async()=>{for(const u of todo){if(u in FACES)continue;await new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:1500}));
+   const r=await findFaces(u);if(r&&r.c){clearTimeout(faceT);faceT=setTimeout(()=>{rebuild();if(typeof prebuild==='function'){prebuild();try{if(MP.sel>=0)MP.section()}catch(e){}}},250)}}};
+  if(todo.length&&!faceBusy){faceBusy=true;setTimeout(()=>one().finally(()=>{faceBusy=false}),2500)}return Promise.resolve()}
  return Promise.all(todo.map(u=>findFaces(u).then(r=>{if(!RM&&r&&r.c){clearTimeout(faceT);faceT=setTimeout(()=>{rebuild();if(typeof prebuild==='function'){prebuild();try{if(MP.sel>=0)MP.section()}catch(e){}}},250)}})))}
 
 /* the part of the screen each photo side can show, with room for the edge wobble and the slow drift */
@@ -937,7 +940,7 @@ async function gh(path,opt={}){if(!Relay.base)await Relay.find();
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const b64=str=>{const b=new TextEncoder().encode(str);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)};
 const fileB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(f)});
-const SHAS={}; // file -> the version this editor last loaded or saved (to catch two people saving the same thing)
+const SHAS={};let PBUNDLE=null; // partners that came with the editor's first load // file -> the version this editor last loaded or saved (to catch two people saving the same thing)
 const readJSON=async(path,ref)=>{const f=await gh('/contents/'+path+(ref?'?ref='+ref:''),{ok404:true});if(!ref)SHAS[path]=f?f.sha:null;return f&&JSON.parse(unb64(f.content))};
 /* before saving: has someone else saved this file since we loaded it? */
 async function changedBy(path){if(!(path in SHAS))return null;const cur=await gh('/contents/'+path,{ok404:true}),now=cur?cur.sha:null;if(now===SHAS[path])return null;
@@ -945,7 +948,15 @@ async function changedBy(path){if(!(path in SHAS))return null;const cur=await gh
 class Conflict extends Error{constructor(by,what){super(by+' saved '+what+' after you opened it.');this.by=by}}
 const when=iso=>new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const GH={
- async list(){const out={};const dir=await gh('/contents/months',{ok404:true})||[];
+ async list(){const out={};
+  // one trip: the server fetches every month, the live month and the partners from GitHub side by side
+  let B=null;try{B=await api('/load')}catch(e){if(e.status!==404)throw e}
+  if(B){for(const[path,f]of Object.entries(B.months||{})){if(!f)continue;SHAS[path]=f.sha;out[path.slice(7,14)]=JSON.parse(unb64(f.content))}
+   SHAS['web/content.json']=B.content?B.content.sha:null;const live=B.content&&JSON.parse(unb64(B.content.content));
+   PBUNDLE={at:Date.now(),f:B.partners};
+   if(live&&MONTHS.includes(live.m)){const k=keyOf(live.m,live.y);if(!out[k])out[k]=live;liveInfo={key:k,label:label(k),when:B.liveCommit?when(B.liveCommit.commit.author.date):''}}
+   return out}
+  const dir=await gh('/contents/months',{ok404:true})||[];
   await Promise.all(dir.filter(f=>/^\d{4}-\d{2}\.json$/.test(f.name)).map(async f=>{out[f.name.slice(0,7)]=await readJSON('months/'+f.name)}));
   const live=await readJSON('web/content.json');
   if(live&&MONTHS.includes(live.m)){const k=keyOf(live.m,live.y);if(!out[k])out[k]=live;
@@ -1548,7 +1559,9 @@ $('psave').onclick=async function psv(ev,force){if(pbusy)return;if(LIVE&&!ME){au
   else $('pnote').innerHTML='<span class="bad">Couldn’t save.</span> '+esc(err.message)}
  pbusy=false;pstatus()};
 async function pload(){if(LIVE&&!APP&&!ME)return;try{let d=null;
-  if(LIVE)d=APP?await fetch('https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/main/partners/partners.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null):await readJSON('partners/partners.json');else{const j=ls.get('mc_partners');d=j&&JSON.parse(j)}
+  if(LIVE&&!APP&&!PBUNDLE&&busy==='Loading…')await new Promise(r=>{const w=setInterval(()=>{if(busy!=='Loading…'){clearInterval(w);r()}},50)});
+  if(LIVE&&!APP&&PBUNDLE&&Date.now()-PBUNDLE.at<15000){const f=PBUNDLE.f;PBUNDLE=null;SHAS['partners/partners.json']=f?f.sha:null;d=f&&JSON.parse(unb64(f.content))}
+  else if(LIVE)d=APP?await fetch('https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/main/partners/partners.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null):await readJSON('partners/partners.json');else{const j=ls.get('mc_partners');d=j&&JSON.parse(j)}
   if(d&&Array.isArray(d.partners)&&d.partners.length)pdata={partners:d.partners.map(p=>{const q=Object.assign(newPartner(),p);if(!q.loc&&(p.m1||p.m2))q.loc=[p.m1,p.m2].filter(Boolean).join(', ');delete q.m1;delete q.m2;delete q.qr;delete q.qa;delete q.qb;delete q.u;return q})}}catch(e){}
  psaved=JSON.stringify(pdata);PST.last=psaved;PST.undo=[];PST.redo=[];prebuild();psheet();pstatus()}
 
