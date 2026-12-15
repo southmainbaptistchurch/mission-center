@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   render:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: the render was set up and tested on this version
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +33,10 @@ jobs:
       - name: Install renderer
         run: |
           npm install
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          # a broken outside package list (e.g. Microsoft's) shouldn't stop the render
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+          sudo apt-get update || true
+          sudo apt-get install -y ffmpeg
       - name: Pick this month's content
         run: |
           python3 - <<'PY'
@@ -114,7 +117,7 @@ jobs:
           path: site
   deploy:
     needs: render
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: the render was set up and tested on this version
     concurrency:
       group: pages-deploy
       cancel-in-progress: false
