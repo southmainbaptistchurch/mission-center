@@ -3,6 +3,8 @@
 <title>Mission Center Editor</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3e4938">
+<meta name="apple-mobile-web-app-title" content="Mission Editor">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="manifest" href="manifest.json">
 <meta name="claude:search" content="A working rebuild of a church lobby TV loop. One tab plays the monthly mission focus video, a lime title card that pushes up to reveal photo-and-text slides inside a gently moving curved mask over animated topographic lines, filled from an editable content sheet with fixed type sizes, spacing rules, optional QR cards and legibility warnings. The other tab mimics an iPad of partner buttons that switches the TV. Looks like a video player above a spreadsheet.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1375,9 +1377,7 @@ function appSetup(){
  $('v2').hidden=false;
  const keep=APP==='tv'?$('scr2'):document.querySelector('.pad2');document.body.appendChild(keep);keep.classList.add('appkeep');
  document.title=APP==='tv'?'Mission Center TV':'Mission Partners';
- const mt=document.createElement('meta');mt.name='apple-mobile-web-app-title';mt.content=APP==='tv'?'Mission TV':'Mission Partners';document.head.appendChild(mt);
- const mf=document.createElement('link');mf.rel='manifest';mf.href='manifest.json';document.head.appendChild(mf);
- const ic=document.createElement('link');ic.rel='apple-touch-icon';ic.href='icon-180.png';document.head.appendChild(ic);
+ document.querySelector('meta[name=apple-mobile-web-app-title]').content=APP==='tv'?'Mission TV':'Mission Partners';
  if(APP==='tv'){
   // a click is needed once so the browser lets partner videos play with sound (and to go full screen)
   const start=appMsg('Mission Partners','<p>Click anywhere to start the display.</p><p style="font-size:16px;opacity:.7">This lets videos play with sound. Press F (or the full-screen key) any time to fill the screen.</p>');
