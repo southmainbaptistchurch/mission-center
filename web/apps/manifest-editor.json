@@ -1,6 +1,6 @@
 {
  "name": "Mission Center Editor",
- "short_name": "Mission Editor",
+ "short_name": "Mission Center Editor",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

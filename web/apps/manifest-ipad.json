@@ -1,6 +1,6 @@
 {
- "name": "Mission Partners",
- "short_name": "Mission Partners",
+ "name": "Mission Center Interactive Controller",
+ "short_name": "Mission Center Interactive Controller",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

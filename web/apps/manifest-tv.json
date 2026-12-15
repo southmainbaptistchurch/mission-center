@@ -1,6 +1,6 @@
 {
- "name": "Mission Center TV",
- "short_name": "Mission TV",
+ "name": "Mission Center Interactive Display",
+ "short_name": "Mission Center Interactive Display",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
