@@ -641,7 +641,7 @@ Player.prototype.build=function(d){
  this.grp=this.tc.querySelector('.grp');this.wm=this.tc.querySelector('.wm');this.go=this.tc.querySelector('.go');
  this.paths=[...this.tc.querySelectorAll('path')];
  st.querySelectorAll('.code').forEach(el=>{try{new QRCode(el,{text:el.dataset.u,width:328,height:328,colorDark:'#e9ec6b',colorLight:'#3e4938',correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
- this.issues=[];
+ this.issues=[];this.caps=[];
  this.secs.forEach((el,i)=>this.layout(el,d.s[i],i));
  this.durs=d.s.map(x=>+x.dur||SEC);this.starts=[];let acc=0;this.durs.forEach(D=>{this.starts.push(acc);acc+=D});this.total=acc;
 };
@@ -660,7 +660,11 @@ Player.prototype.layout=function(el,s,i){
  // too much?
  const tooTall=h>bottom-top,narrow=w<560,headTall=hd.offsetHeight>420;
  blk.classList.toggle('over',tooTall||narrow);
- if(tooTall){const bh=bd.offsetHeight,extra=h-(bottom-top),lines=Math.ceil(extra/46),chars=Math.ceil(lines*Math.max(26,w/19));
+ // how much description this slide can hold right now (heading, QR and photo edge included), so the counter agrees with the warning
+ const per=Math.max(26,w/19),len=plain(s.p).length;
+ const room=Math.floor(Math.floor(((bottom-top)-(h-bd.offsetHeight))/46)*per*.9);
+ this.caps[i]=tooTall?Math.min(room,Math.max(0,len-Math.ceil(Math.ceil((h-(bottom-top))/46)*per))):Math.max(room,len);
+ if(tooTall){const bh=bd.offsetHeight,extra=h-(bottom-top),lines=Math.ceil(extra/46),chars=Math.ceil(lines*per);
   this.issues.push({i,msg:'Focus '+(i+1)+': too much text to stay legible'+(s.qr?' with a QR code':'')+'. Cut about '+chars+' characters ('+lines+' line'+(lines>1?'s':'')+')'+(s.qr?', or remove the QR code.':'.')})}
  else if(headTall)this.issues.push({i,soft:1,msg:'Focus '+(i+1)+': the heading runs to '+Math.round(hd.offsetHeight/100)+' lines. Two or three reads best from across the room.'});
  // hand-drawn rule beside the first block, and crayon underline on the QR word
@@ -750,7 +754,7 @@ function checkOne(m){const url=mUrl(m);if(!url||MINFO.has(url)||/^media2\//.test
    if(meta)r={w:meta[0],h:meta[1],v:1}}
   done(r)})()}
 function checkAll(){data.s.forEach(s=>(s.media||[]).forEach(checkOne))}
-function warnings(){const w=$('warn'),iss=allIssues(),hard=iss.filter(x=>!x.soft);
+function warnings(){if(!RM&&$('secs'))data.s.forEach((_,i)=>{if(document.querySelector('#secs .sec[data-i="'+i+'"]'))counts(i)});const w=$('warn'),iss=allIssues(),hard=iss.filter(x=>!x.soft);
  w.hidden=!iss.length;w.style.borderColor=hard.length?'':'var(--line)';w.style.background=hard.length?'':'var(--panel)';
  w.innerHTML=(hard.length?'<b>Fix before going live</b>':'<b style="color:var(--ink)">Heads up</b>')+'<ul>'+iss.map(x=>'<li>'+esc(x.msg)+'</li>').join('')+'</ul>';
  document.querySelectorAll('.sec').forEach((el,i)=>{el.style.borderColor=hard.some(x=>x.i===i)?'var(--warn)':''})}
@@ -805,7 +809,7 @@ function sheet(){$('addFocus').hidden=data.s.length>=6;checkAll();
 }
 function counts(i){const s=data.s[i],el=document.querySelector('.sec[data-i="'+i+'"]');
  const c=(n,max,x)=>{const e=el.querySelector('[data-c='+x+']');e.textContent=n+' / '+max+(n>max?' · over the limit':'');e.className='cnt'+(n>max?' bad':'')};
- c(s.h.length,LIM.h,'h');c(plain(s.p).length,s.qr?LIM.pQR:LIM.pNo,'p')}
+ c(s.h.length,LIM.h,'h');const cap=P1.caps&&P1.caps[i]!=null?Math.max(0,Math.floor(P1.caps[i]/10)*10):(s.qr?LIM.pQR:LIM.pNo);c(plain(s.p).length,cap,'p')}
 let deb;
 function jump(i){t=P1.starts[i]+3;playing=false;playUI();P1.render(t)}
 $('secs').addEventListener('input',e=>{const sec=e.target.closest('.sec'),k=e.target.dataset.k;if(!sec||!k)return;const i=+sec.dataset.i;data.s[i][k]=e.target.classList.contains('rte')?htmlMd(e.target):e.target.value;snap();if(k==='dur'){rebuild();sheet();jump(i);return}counts(i);
