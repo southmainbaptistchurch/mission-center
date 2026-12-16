@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MUkyF4G781IOZGeB5rNpbUNIi7eGrnaMgVxwK9KfCrw=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="8e4d553e0264"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bb9DTL8i9T59WbPNoUM7vyS2csZ5sIfmxT/TS45C3Lk=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="522629790a3f"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission Center Editor</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3e4938">
@@ -1642,7 +1642,8 @@ async function appReady(){if(appStarted)return;appStarted=true;
   if(m.t==='reload'){appReload();setTimeout(appReload,150000);return}
   if(m.t==='saved'&&m.kind==='brand'){setTimeout(()=>{pageWait=true;appReload()},150000);return} // new brand: reload the page once the site has it
   if(APP==='tv'&&m.t==='show'){let i=pdata.partners.findIndex(p=>p.h===m.h);if(i<0)i=+m.i;if(pdata.partners[i]&&hasLoc(pdata.partners[i]))MP.select(i,performance.now());return}
-  if(APP==='ipad'&&m.t==='state'){REM.mode=m.mode;REM.h=m.h||'';REM.end=m.end||0;padNow()}},'k='+encodeURIComponent(key))}
+  if(APP==='ipad'&&m.t==='net'){const on=$('appmsg')&&$('appmsg').dataset.net;if(m.tv&&!m.ok){const el=appMsg('Different network','<p>Connect this iPad to the same Wi-Fi as the display.</p>');el.dataset.net=1}else if(on)appMsg();return}
+  if(APP==='ipad'&&m.t==='state'){REM.mode=m.mode;REM.h=m.h||'';REM.end=m.end||0;padNow()}},'k='+encodeURIComponent(key)+(QS.get('testip')?'&testip='+encodeURIComponent(QS.get('testip')):''))}
 if(APP)appSetup();
 if(APP==='tv'){const was=MP.onchange;MP.onchange=()=>{was&&was();tvState();if(MP.mode==='idle'&&reloadWait)appReload()}}
 
@@ -1823,7 +1824,7 @@ async function relayCheck(){clearTimeout(relayCk);const dot=$('relayDot'),box=$(
  const row=(on,role,txt)=>'<div class="dev"><span class="cdot'+(on?' ok':'')+'"></span><b>'+role+'</b><span>'+txt+'</span></div>';
  if(!st)box.innerHTML=row(false,'Device Connection',b?'Not answering':'Not set up');
  else{const d=st.devices||[],ago=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-  const list=(role,name)=>{const m=d.filter(x=>x.role===role);return m.length?m.map(x=>row(true,name,esc(x.dev||'Unknown device')+' · since '+ago(x.since))).join(''):row(false,name,'Not connected')};
+  const list=(role,name)=>{const m=d.filter(x=>x.role===role);return m.length?m.map(x=>row(true,name,esc(x.dev||'Unknown device')+' · since '+ago(x.since)+(x.sameNet===false&&d.some(y=>y.role!==role)?' · <span class="bad">Not on the same network as the '+(role==='tv'?'controller':'display')+'</span>':''))).join(''):row(false,name,'Not connected')};
   box.innerHTML=list('tv','TV Display')+list('ipad','Controller Display')}
  if(!$('v3').hidden&&screen===2){pairList();relayCk=setTimeout(relayCheck,5000)}}
 let screen=1;function tab(n){if(n<3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3,4].forEach(k=>$('v'+k).hidden=n!==k);if(n===3&&screen===2){relayCheck();pairBox()}
