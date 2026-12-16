@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
 const port = server.address().port;
 
 const browser = await chromium.launch(CHANNEL ? { channel: CHANNEL } : {});
-const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE, bypassCSP: true }) // the page's protections are for browsers; the renderer drives it directly;
 page.on('pageerror', e => console.error('page error:', e.message));
 page.on('requestfailed', r => { if (/typekit/.test(r.url())) console.error('font request failed:', r.url().slice(0, 80), r.failure()?.errorText); });
 page.on('response', r => { if (/typekit/.test(r.url()) && r.status() >= 400) console.error('font response', r.status(), r.url().slice(0, 80)); });
