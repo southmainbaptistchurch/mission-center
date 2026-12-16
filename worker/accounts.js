@@ -228,7 +228,8 @@ export class Accounts {
       (m === 'PATCH' && path === '/git/refs/heads/main');
     if (!allowed) return this.err('Not allowed.', 403);
     let payload;
-    if (m !== 'GET') {
+    if (m === 'POST' && path === '/git/blobs') payload = req.body; // photos and videos: passed straight through, not read here
+    else if (m !== 'GET') {
       payload = await req.text();
       if (path === '/git/trees') {
         let t; try { t = JSON.parse(payload); } catch (e) { return this.err('Bad request.'); }

@@ -931,7 +931,8 @@ async function api(path,opt={}){if(!Relay.base)await Relay.find();if(!Relay.base
  let j=null;try{j=await r.json()}catch(e){}
  if(r.status===401&&SESS&&!opt.quiet){signedOut()}
  if(!r.ok){const er=new Error((j&&j.error)||('The editor’s server said '+r.status));er.status=r.status;throw er}return j}
-async function gh(path,opt={}){if(!Relay.base)await Relay.find();
+async function gh(path,opt={}){try{return await gh0(path,opt)}catch(e){if(e instanceof TypeError)throw new Error('The editor couldn’t reach its server (step: '+(opt.method||'GET')+' '+path.split('?')[0]+'). Check the internet connection and try again.');throw e}}
+async function gh0(path,opt={}){if(!Relay.base)await Relay.find();
  const r=await fetch(Relay.base+'/api/gh'+path,{method:opt.method||'GET',cache:'no-store',headers:Object.assign({Accept:'application/vnd.github+json'},SESS?{Authorization:'Bearer '+SESS}:{},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
  if(r.status===404&&opt.ok404)return null;
  if(r.status===401){signedOut();throw new Error('Please sign in again.')}
