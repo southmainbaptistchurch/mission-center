@@ -157,6 +157,7 @@ export class Accounts {
         await this.st.put('pairfail', { n: (Date.now() - f.t < PAIR_MIN * 60000 ? f.n : 0) + 1, t: Date.now() });
         return this.err('That code didn’t work. Check it, or make a new one in the editor.', 401);
       }
+      if (b.role && pr.role && b.role !== pr.role) return this.err(pr.role === 'tv' ? 'That code is for the TV display. Make a controller code in the editor.' : 'That code is for the iPad controller. Make a TV display code in the editor.', 400);
       await this.st.delete(pk);
       const key = rand(32), id = rand(6), d = { id, role: pr.role, name: String(b.name || '').slice(0, 120) || (pr.role === 'tv' ? 'TV display' : 'Controller'), created: Date.now(), seen: Date.now() };
       const hk = 'dev:' + await sha(key);
