@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C6yz8H0gdaF+M77e9+OY5wwOyBnfYlZyxf65gl3H2zU=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="1c9a2ef0b35b"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jNzlzIXK443ma0SXivNcOsHN4FNTB4Yoz4YD/LYPKy0=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="6ce8ca7f3f48"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission Center Editor</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3e4938">
@@ -1549,7 +1549,7 @@ function tick2(now){if(authing()){requestAnimationFrame(tick2);return}if(!$('v2'
 /* The relay (a small Cloudflare Worker, see worker/relay.js) passes messages between screens:
    iPad -> {t:'show',i,h}  TV -> {t:'state',mode,h,end}  editor -> /reload after partners are saved */
 const Relay={url:'',base:'',ws:null,open:false,tries:0,on:null,
- async find(){let u=QS.get('relay');if(!u)try{u=(await fetch(RAW+'relay.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{})).url||''}catch(e){}
+ async find(){let u=QS.get('relay');if(!u)try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);u=(await fetch(RAW+'relay.json?t='+Date.now(),{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.json():{})).url||'';clearTimeout(tm)}catch(e){appDiag('Couldn’t read the relay address: '+e.message,1)}
   this.base=(u||'').replace(/\/+$/,'');return this.base},
  cred:'',async start(on,cred){this.on=on;this.cred=cred||'';if(!await this.find()){on('none');return}this.url=this.base.replace(/^http/,'ws')+'/ws?'+this.cred;this.connect();
   setInterval(()=>{if(this.open)try{this.ws.send('ping')}catch(e){}},20000)},
@@ -1562,6 +1562,14 @@ const Relay={url:'',base:'',ws:null,open:false,tries:0,on:null,
  async reload(){if(!this.base)await this.find();if(this.base&&SESS)try{await fetch(this.base+'/reload',{method:'POST',headers:{Authorization:'Bearer '+SESS}})}catch(e){}}};
 const appMsg=(title,txt)=>{let el=$('appmsg');if(!title){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='appmsg';el.className='appmsg appkeep';document.body.appendChild(el)}el.innerHTML='<div><b>'+esc(title)+'</b>'+txt+'</div>';return el};
+/* on the TV and iPad, show what's happening while starting, and any error, so a photo of the screen tells us what went wrong */
+const appDiag=(t,err)=>{if(!APP)return;let el=$('appdiag');if(!el){el=document.createElement('div');el.id='appdiag';el.className='appkeep';
+  el.style.cssText='position:fixed;left:12px;bottom:12px;z-index:60;max-width:70vw;font:600 14px/1.35 -apple-system,Figtree,sans-serif;color:#fff;background:#000a;padding:6px 10px;border-radius:8px;pointer-events:none;white-space:pre-wrap';document.body.appendChild(el)}
+ if(!t){if(!el.dataset.err)el.remove();return}
+ if(err){const lines=el.dataset.err?el.textContent.split('\n'):[];if(!lines.includes(t))lines.push(t);el.dataset.err=1;el.style.background='#7a1f1fdd';el.textContent=lines.slice(-3).join('\n')}else if(!el.dataset.err)el.textContent=t};
+if(APP){window.addEventListener('error',e=>appDiag('Error: '+(e.message||'script')+(e.filename?' ('+String(e.filename).split('/').pop()+':'+e.lineno+')':''),1));
+ window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/face|tf|backend|webgl/i.test(String(r.stack||r.message||r)))return;appDiag('Error: '+(r&&r.message||String(r)),1)});
+ document.addEventListener('securitypolicyviolation',e=>appDiag('Blocked: '+e.violatedDirective+' '+String(e.blockedURI||'').slice(0,80),1))}
 let appDot=null;const appConn=ok=>{if(!appDot){appDot=document.createElement('div');appDot.className='appdot appkeep';appDot.title='Connection to the iPad/TV relay';document.body.appendChild(appDot)}appDot.classList.toggle('ok',ok)};
 /* new partners: reload now, and again a couple of minutes later once the site has published new videos */
 let reloadWait=false,pageWait=false;
@@ -1619,11 +1627,11 @@ function pairScreen(){return new Promise(done=>{
   catch(x){$('pairM').textContent=x.message}}})}
 let appStarted=false;
 async function appReady(){if(appStarted)return;appStarted=true;
- await Relay.find();
+ appDiag('Connecting…');await Relay.find();
  if(!Relay.base){appConn(false);if(APP==='ipad')appMsg('Not connected yet','<p>The iPad and TV link isn’t set up. Open the editor’s Interactive Display settings to finish setup.</p>');return}
- let key=ls.get('mc_devkey');if(!(await deviceOk(key))){ls.set('mc_devkey',null);key=await pairScreen()}
+ appDiag('Checking pairing…');let key=ls.get('mc_devkey');if(!(await deviceOk(key))){ls.set('mc_devkey',null);appDiag();key=await pairScreen()}
  Relay.start(async(ev,m)=>{
-  if(ev==='open'){appConn(true);Relay.send({t:'hello',role:APP,dev:devInfo()});if(APP==='tv')tvState();return}
+  if(ev==='open'){appConn(true);appDiag();Relay.send({t:'hello',role:APP,dev:devInfo()});if(APP==='tv')tvState();return}
   if(ev==='closed'){appConn(false);return}
   if(ev==='unpaired'||(ev==='refused'&&!(await deviceOk(ls.get('mc_devkey'))))){ls.set('mc_devkey',null);location.reload();return}
   if(ev!=='msg')return;
@@ -1835,7 +1843,8 @@ window.__render=x=>{playing=false;t=x;P1.render(x)};
 /* export: the content as JSON, for the renderer */
 window.__content=()=>JSON.stringify(data,null,1);
 if(!RM){
-rebuild();sheet();pload().then(()=>{if(APP)appReady()});
+try{rebuild();sheet()}catch(e){appDiag('Error: '+e.message,1)}pload().catch(e=>appDiag('Error: '+e.message,1)).then(()=>{if(APP)appReady()});
+if(APP)setTimeout(()=>{if(!appStarted)appReady()},12000); // never wait forever for the partner list
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{rebuild();prebuild()});
 /* any font that finishes loading later (a slow Adobe kit, a first visit with nothing cached) changes text sizes,
    so lay the slides out again whenever one arrives, and once more when the page has fully loaded */
