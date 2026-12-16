@@ -1,0 +1,62 @@
+{
+ "m": "January",
+ "y": "2027",
+ "s": [
+  {
+   "k": "",
+   "h": "Pray",
+   "h2": "",
+   "p": "",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": []
+  },
+  {
+   "k": "",
+   "h": "Give",
+   "h2": "",
+   "p": "",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": []
+  },
+  {
+   "k": "",
+   "h": "Go",
+   "h2": "",
+   "p": "",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": []
+  },
+  {
+   "k": "",
+   "h": "Know",
+   "h2": "",
+   "p": "",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": []
+  },
+  {
+   "k": "",
+   "h": "Care",
+   "h2": "",
+   "p": "",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": []
+  }
+ ],
+ "fontKit": "https://use.typekit.net/ndq6oja.css"
+}
