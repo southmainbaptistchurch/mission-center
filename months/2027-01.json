@@ -4,24 +4,7 @@
  "s": [
   {
    "k": "",
-   "h": "",
-   "h2": "",
-   "p": "",
-   "qr": false,
-   "qa": "Scan to",
-   "qb": "GIVE",
-   "u": "https://www.southmain.church",
-   "media": [
-    {
-     "url": "media/2027-01-mxnph5tv0xym.jpeg",
-     "v": false,
-     "f": "l"
-    }
-   ]
-  },
-  {
-   "k": "",
-   "h": "",
+   "h": "Pray",
    "h2": "",
    "p": "",
    "qr": false,
@@ -32,7 +15,40 @@
   },
   {
    "k": "",
-   "h": "",
+   "h": "Give",
+   "h2": "",
+   "p": "",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": []
+  },
+  {
+   "k": "",
+   "h": "Go",
+   "h2": "",
+   "p": "",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": []
+  },
+  {
+   "k": "",
+   "h": "Know",
+   "h2": "",
+   "p": "",
+   "qr": false,
+   "qa": "Scan to",
+   "qb": "GIVE",
+   "u": "https://www.southmain.church",
+   "media": []
+  },
+  {
+   "k": "",
+   "h": "Care",
    "h2": "",
    "p": "",
    "qr": false,
