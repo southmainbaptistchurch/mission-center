@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4+Fmd//6zGAc+fbSFMsLQOBMM52zJu4yQHOT5gkzuNY=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="4424e3260ab6"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nO4PBGpG6m4aFWKQwEdtdXWh0d1VZfNpaJizCf6TB14=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="0bfa26ffc525"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission Center Editor</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3e4938">
@@ -1615,7 +1615,7 @@ function devInfo(){const u=navigator.userAgent,touch=navigator.maxTouchPoints>1;
 /* screens are paired once with a 6-digit code from the editor (Display Settings > Paired screens), which gives
    this screen its own key. Without one, the relay won't talk to it. */
 async function deviceOk(key){if(!key)return false;try{const r=await fetch(Relay.base+'/api/device',{headers:{'X-Device-Key':key},cache:'no-store'});
- if(r.ok){const j=await r.json().catch(()=>({}));return !j.role||j.role===APP} // a TV pairing on the iPad (or the reverse) asks to pair again
+ if(r.ok){const j=await r.json().catch(()=>({}));return j.role===APP} // a TV pairing on the iPad (or the reverse) asks to pair again
  return r.status===401?false:true}catch(e){return true}}
 function pairScreen(){return new Promise(done=>{
  const m=appMsg(APP==='ipad'?'Pair Controller':'Pair Display','<p>Generate a code in the editor’s Display Settings and enter it here.</p>'+
@@ -1625,17 +1625,18 @@ function pairScreen(){return new Promise(done=>{
  $('pairF').onsubmit=async e=>{e.preventDefault();$('pairM').textContent='';
   try{const r=await fetch(Relay.base+'/api/pair/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:inp.value,name:devInfo(),role:APP})});
    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'That code didn’t work.');
-   ls.set('mc_devkey',j.key);appMsg();if(APP==='tv'){try{await document.documentElement.requestFullscreen()}catch(x){}keepAwake()}done(j.key)}
+   ls.set(DEVK,j.key);appMsg();if(APP==='tv'){try{await document.documentElement.requestFullscreen()}catch(x){}keepAwake()}done(j.key)}
   catch(x){$('pairM').textContent=x.message}}})}
+const DEVK='mc_devkey_'+APP;try{const old=localStorage.getItem('mc_devkey');if(old&&APP&&!localStorage.getItem(DEVK)){localStorage.setItem(DEVK,old)}}catch(e){} // older versions shared one slot
 let appStarted=false;
 async function appReady(){if(appStarted)return;appStarted=true;
  appDiag('Connecting…');await Relay.find();
  if(!Relay.base){appConn(false);if(APP==='ipad')appMsg('Not connected yet','<p>The iPad and TV link isn’t set up. Open the editor’s Interactive Display settings to finish setup.</p>');return}
- appDiag('Checking pairing…');let key=ls.get('mc_devkey');if(!(await deviceOk(key))){ls.set('mc_devkey',null);appDiag();key=await pairScreen()}
+ appDiag('Checking pairing…');let key=ls.get(DEVK);if(!(await deviceOk(key))){ls.set(DEVK,null);appDiag();key=await pairScreen()}
  Relay.start(async(ev,m)=>{
   if(ev==='open'){appConn(true);appDiag();Relay.send({t:'hello',role:APP,dev:devInfo()});if(APP==='tv')tvState();return}
   if(ev==='closed'){appConn(false);return}
-  if(ev==='unpaired'||(ev==='refused'&&!(await deviceOk(ls.get('mc_devkey'))))){ls.set('mc_devkey',null);location.reload();return}
+  if(ev==='unpaired'||(ev==='refused'&&!(await deviceOk(ls.get(DEVK))))){ls.set(DEVK,null);location.reload();return}
   if(ev!=='msg')return;
   if(m.t==='reload'){appReload();setTimeout(appReload,150000);return}
   if(m.t==='saved'&&m.kind==='brand'){setTimeout(()=>{pageWait=true;appReload()},150000);return} // new brand: reload the page once the site has it
