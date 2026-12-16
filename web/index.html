@@ -997,6 +997,9 @@ function swapUploads(){ // after a save, point the open drafts at the uploaded f
  Object.values(drafts).forEach(d=>{d.data.s.forEach(s=>s.media.forEach((m,j)=>{const url=m&&(typeof m==='object'?m.url:m);const p=url&&UPLOADED.get(url);if(p&&LIVE)s.media[j]=typeof m==='object'?Object.assign({},m,{url:p}):p}));d.last=JSON.stringify(d.data)});data=drafts[editing].data}
 
 const who=()=>ME?ME.name:'';
+/* GitHub's id for a file's contents (to tell whether anything changed) */
+async function blobSha(text){const b=new TextEncoder().encode(text),h=new TextEncoder().encode('blob '+b.length+'\0'),all=new Uint8Array(h.length+b.length);all.set(h);all.set(b,h.length);
+ return [...new Uint8Array(await crypto.subtle.digest('SHA-1',all))].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function doSave(k,goLive,force){
  if(LIVE&&!ME){authShow();return null}
  const files=[],d=drafts[k]?drafts[k].data:JSON.parse(saved[k]);
@@ -1004,6 +1007,8 @@ async function doSave(k,goLive,force){
  const n=nameOf(k);c.m=n.m;c.y=n.y;
  const text=JSON.stringify(c,null,1)+'\n';let sha=null;
  if(LIVE){if(!force){const by=await changedBy('months/'+k+'.json');if(by)throw new Conflict(by,label(k))}
+  // Go Live with exactly what's already on the TVs: nothing to render, so don't send an empty update
+  if(goLive&&!files.length&&SHAS['web/content.json']&&await blobSha(text)===SHAS['web/content.json']){saved[k]=clean(c);return 'same'}
   files.push({path:'months/'+k+'.json',text});if(goLive)files.push({path:'web/content.json',text});
   sha=await GH.commit(files,(goLive?'Go Live: ':'Save ')+label(k)+(who()?' ('+who()+')':''))}
  else await Local.save(k,c);
@@ -1027,7 +1032,7 @@ $('golive').onclick=async()=>{if(busy)return;
  if(iss.length){note('<span class="bad">Fix the warnings first.</span>');return}
  busy='Uploading…';status();
  const go=async force=>{busy='Uploading…';status();
-  try{const sha=await doSave(NOW,true,force);busy=false;status();if(sha)watchRender(sha)}
+  try{const sha=await doSave(NOW,true,force);busy=false;status();if(sha==='same'){liveLine();note('<span class="ok">Already live.</span> The TVs are showing exactly this, so there was nothing new to send.')}else if(sha)watchRender(sha)}
   catch(e){busy=false;status();if(e instanceof Conflict)conflictNote(e,NOW,()=>go(true));else note('<span class="bad">Couldn’t go live.</span> '+esc(e.message))}};
  go(false)};
 
@@ -1041,6 +1046,7 @@ async function watchRender(sha){
    if(run.conclusion==='success'){setP(100);liveInfo={key:NOW,label:label(NOW),when:when(new Date().toISOString())};
     setTimeout(()=>{liveLine();note('<span class="ok">Live</span>')},1200)}
    else note('<span class="bad">Upload failed.</span> <a href="'+run.html_url+'" target="_blank" rel="noopener">See why</a>');return}
+  if(!run&&Date.now()-t0>4*60000){done=true;note('<span class="ok">Saved.</span> No new video was needed, so the TVs keep showing what’s already live.');return}
   if(Date.now()-t0<30*60000)setTimeout(step,15000)};
  step()}
 
