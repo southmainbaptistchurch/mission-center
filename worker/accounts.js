@@ -151,13 +151,13 @@ export class Accounts {
     }
     if (p === '/pair/claim' && req.method === 'POST') {
       const f = (await this.st.get('pairfail')) || { n: 0, t: 0 };
-      if (f.n >= 10 && Date.now() - f.t < PAIR_MIN * 60000) return this.err('Too many wrong codes. Wait 15 minutes, then make a new code.', 429);
+      if (f.n >= 10 && Date.now() - f.t < PAIR_MIN * 60000) return this.err('Too many wrong codes. Wait 15 minutes, then generate a new code.', 429);
       const b = await body(), code = String(b.code || '').replace(/\D/g, ''), pk = 'pair:' + code, pr = code.length === 6 && await this.st.get(pk);
       if (!pr || pr.exp < Date.now()) {
         await this.st.put('pairfail', { n: (Date.now() - f.t < PAIR_MIN * 60000 ? f.n : 0) + 1, t: Date.now() });
-        return this.err('That code didn’t work. Check it, or make a new one in the editor.', 401);
+        return this.err('That code didn’t work. Check it, or generate a new one in the editor.', 401);
       }
-      if (b.role && pr.role && b.role !== pr.role) return this.err(pr.role === 'tv' ? 'That code is for the TV display. Make a controller code in the editor.' : 'That code is for the iPad controller. Make a TV display code in the editor.', 400);
+      if (b.role && pr.role && b.role !== pr.role) return this.err(pr.role === 'tv' ? 'That code is for the TV display. Generate a controller code in the editor.' : 'That code is for the iPad controller. Generate a TV display code in the editor.', 400);
       await this.st.delete(pk);
       const key = rand(32), id = rand(6), d = { id, role: pr.role, name: String(b.name || '').slice(0, 120) || (pr.role === 'tv' ? 'TV display' : 'Controller'), created: Date.now(), seen: Date.now() };
       const hk = 'dev:' + await sha(key);
