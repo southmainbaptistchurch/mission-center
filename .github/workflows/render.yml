@@ -26,8 +26,8 @@ permissions:
 
 # rendering a month ahead of time never cancels (or waits for) the live render
 concurrency:
-  group: ${{ startsWith(github.event.head_commit.message, 'Schedule') && format('render-pre-{0}', github.sha) || 'render' }}
-  cancel-in-progress: ${{ !startsWith(github.event.head_commit.message, 'Schedule') }}
+  group: ${{ startsWith(github.event.head_commit.message, 'Schedule: ') && format('render-pre-{0}', github.sha) || 'render' }}
+  cancel-in-progress: ${{ !startsWith(github.event.head_commit.message, 'Schedule: ') }}
 
 jobs:
   render:
