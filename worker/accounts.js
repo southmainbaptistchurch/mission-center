@@ -157,9 +157,12 @@ export class Accounts {
         await this.st.put('pairfail', { n: (Date.now() - f.t < PAIR_MIN * 60000 ? f.n : 0) + 1, t: Date.now() });
         return this.err('That code didn’t work. Check it, or generate a new one in the editor.', 401);
       }
-      if (b.role && pr.role && b.role !== pr.role) return this.err(pr.role === 'tv' ? 'That code is for the TV display. Generate a controller code in the editor.' : 'That code is for the iPad controller. Generate a TV display code in the editor.', 400);
-      await this.st.delete(pk);
-      const key = rand(32), id = rand(6), d = { id, role: pr.role, name: String(b.name || '').slice(0, 120) || (pr.role === 'tv' ? 'TV display' : 'Controller'), created: Date.now(), seen: Date.now() };
+      // one code pairs one TV display and one iPad controller; the screen says which it is
+      const role = b.role === 'ipad' || b.role === 'tv' ? b.role : (pr.role || 'tv'), used = pr.used || [];
+      if (used.includes(role)) return this.err(role === 'tv' ? 'This code was already used for a display. Generate a new code in the editor.' : 'This code was already used for a controller. Generate a new code in the editor.', 400);
+      used.push(role);
+      if (used.length >= 2) await this.st.delete(pk); else await this.st.put(pk, { ...pr, used });
+      const key = rand(32), id = rand(6), d = { id, role, name: String(b.name || '').slice(0, 120) || (role === 'tv' ? 'TV display' : 'Controller'), created: Date.now(), seen: Date.now() };
       const hk = 'dev:' + await sha(key);
       await this.st.put(hk, d); await this.st.put('devid:' + id, hk);
       return this.json({ key, role: d.role });
@@ -270,9 +273,8 @@ export class Accounts {
       return this.json({ ok: true });
     }
     if (p === '/pair' && req.method === 'POST') {
-      const b = await body(), role = b.role === 'ipad' ? 'ipad' : 'tv';
       let code; do { code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)); } while (await this.st.get('pair:' + code));
-      await this.st.put('pair:' + code, { role, by: me.email, exp: Date.now() + PAIR_MIN * 60000 });
+      await this.st.put('pair:' + code, { used: [], by: me.email, exp: Date.now() + PAIR_MIN * 60000 });
       return this.json({ code, minutes: PAIR_MIN });
     }
     if (p === '/devices' && req.method === 'GET') {
