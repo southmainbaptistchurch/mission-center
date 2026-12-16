@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4xO872ev2TQ1IcOWzcYksPQwvoOqe6RoRAm47Ta+wI0=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C6yz8H0gdaF+M77e9+OY5wwOyBnfYlZyxf65gl3H2zU=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="1c9a2ef0b35b"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission Center Editor</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3e4938">
@@ -224,6 +224,7 @@ label.f{display:grid;gap:4px;font:600 13px Figtree;color:var(--mute)}
 .btn.sm{padding:6px 12px;font-size:13px;cursor:pointer}
 .bimg{width:120px;height:48px;border-radius:8px;background:var(--olive);display:grid;place-items:center;padding:6px;flex:none;box-shadow:inset 0 0 0 1px #fff2}.bimg img{max-width:100%;max-height:100%}.bimg i{display:block;width:100%;height:100%}
 .bsave{margin-top:6px;align-items:center;gap:12px}
+.psteps{margin:12px 0 4px;padding-left:20px;display:grid;gap:4px}
 div.f{font:600 13px Figtree;color:var(--mute);margin-bottom:4px}
 input,textarea,select{font:16px Figtree,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
 textarea{resize:vertical;min-height:130px;line-height:1.4}
@@ -472,7 +473,7 @@ html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-
   <div id="setInter" class="set" hidden>
   <div class="card">
    <h3>TV Display</h3>
-   <p class="note">Open this link in Chrome on the computer plugged into the Interactive Display TV. Click once to start (so videos play with sound), and it fills the screen. In Chrome you can also choose Install from the address bar to give it its own app icon.</p>
+   <p class="note">Open this link in Chrome on the computer plugged into the TV, then choose <b>Install</b> in the address bar and run it from its app icon. Installed, partner videos play with sound on their own. Press F to fill the screen.</p>
    <div class="copyrow"><input id="tvUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center/tv/" aria-label="TV display link"><button class="btn save" data-copy="tvUrl">Copy</button></div>
   </div>
   <div class="card">
@@ -1281,22 +1282,11 @@ function brandBox(){const c=$('brandbox');if(!c)return;brandReady.then(()=>{
    draw();say(LIVE?'Saved. The TV screens pick up the new brand when they reload, and the Focus Display at the next Go Live.':'Saved in this preview.')}
   catch(e){say('Couldn’t save. '+(e.message||e),1);btn.disabled=false}}
  draw()})}
-async function keyBox(){const c=$('keybox');let me={};try{me=await api('/me')}catch(e){}
- const paste='<div class="conn"><div class="row"><label class="f">GitHub access key<input type="password" id="newKey" autocomplete="off" spellcheck="false"></label><button class="btn save" id="keyGo">Save key</button></div><span class="note" id="keyMsg"></span></div>';
- const steps='<details class="note" style="margin-top:10px"><summary><b>Set up the GitHub App</b> (safer: no one’s personal key, and nothing expires)</summary><ol>'+
-  '<li>Signed in to GitHub as <b>'+OWNER+'</b>, go to <a href="https://github.com/settings/apps/new" target="_blank" rel="noopener">github.com/settings/apps/new</a>.</li>'+
-  '<li>Name it <b>Mission Center Editor</b>. For Homepage URL use <code>'+EDITOR_URL+'</code>. Under <b>Webhook</b>, uncheck <b>Active</b>.</li>'+
-  '<li>Under <b>Repository permissions</b>, set <b>Contents</b> to Read and write and <b>Actions</b> to Read and write. Leave the rest. Choose <b>Only on this account</b>, then <b>Create GitHub App</b>.</li>'+
-  '<li>On the app’s page, copy the <b>App ID</b>. Scroll down to <b>Private keys</b> and choose <b>Generate a private key</b> (a .pem file downloads).</li>'+
-  '<li>Choose <b>Install App</b> on the left, then install it on <b>Only select repositories → '+REPO+'</b>.</li>'+
-  '<li>In the repo’s <a href="https://github.com/'+OWNER+'/'+REPO+'/settings/secrets/actions" target="_blank" rel="noopener">Actions secrets</a>, add <b>GH_APP_ID</b> (the App ID) and <b>GH_APP_PRIVATE_KEY</b> (open the .pem file in TextEdit and paste everything in it).</li>'+
-  '<li>Run <a href="https://github.com/'+OWNER+'/'+REPO+'/actions/workflows/relay.yml" target="_blank" rel="noopener">Deploy iPad-TV relay</a>. When it finishes, reload this page: this card should say the GitHub App is connected. Then delete the downloaded .pem file.</li></ol></details>';
- if(me.app&&me.appOk){c.innerHTML='<p class="okline">Connected through the GitHub App</p><p class="note">Saves use short-lived keys that renew on their own.</p>'+
-   (me.key?'<p class="note">An older pasted key is still stored as a backup. <button class="linkbtn" id="keyRm">Remove it</button></p><span class="note" id="keyMsg"></span>':'');
-  const rm=$('keyRm');if(rm)rm.onclick=async()=>{if(!confirm('Remove the stored personal key? The GitHub App keeps saving.'))return;try{await api('/ghkey/remove',{body:{}});keyBox()}catch(e){$('keyMsg').textContent=e.message}};return}
- c.innerHTML=(me.app?'<p class="note"><span class="bad">The GitHub App is set up but isn’t working.</span> Check it’s installed on '+REPO+' with Contents and Actions set to Read and write.'+(me.key?' Saving is using the pasted key for now.':'')+'</p>':
-   me.key?'<p class="note">Saving uses a pasted personal access key. It works, but a GitHub App is safer.</p>':'<p class="note"><span class="bad">No GitHub key.</span> Set up the GitHub App below, or paste a key so the editor can save.</p>')+steps+
-  '<details class="note" style="margin-top:6px"><summary>Paste a personal access key instead</summary>'+paste+'</details>';
+async function keyBox(){const c=$('keybox');let me={},bad=false;try{me=await api('/me')}catch(e){}
+ if(me.key){try{await gh('/commits?per_page=1')}catch(e){bad=e.status===502||e.status===401||e.status===503}}
+ if(me.key&&!bad){c.innerHTML='<p class="okline"><span class="cdot ok"></span>Connected</p>';return}
+ c.innerHTML='<p class="note"><span class="bad">'+(me.key?'GitHub stopped accepting the saved key (it may have expired).':'No GitHub key yet.')+'</span> Paste a key so the editor can save.</p>'+
+  '<div class="conn"><div class="row"><label class="f">GitHub access key<input type="password" id="newKey" autocomplete="off" spellcheck="false"></label><button class="btn save" id="keyGo">Save key</button></div><span class="note" id="keyMsg"></span></div>';
  addEyes(c);$('keyGo').onclick=async()=>{const v=$('newKey').value.trim();if(!v)return;$('keyMsg').textContent='Checking…';try{await api('/ghkey',{body:{ghKey:v}});keyBox()}catch(e){$('keyMsg').textContent=e.message}}}
 
 async function loadAll(){
@@ -1575,7 +1565,11 @@ const appMsg=(title,txt)=>{let el=$('appmsg');if(!title){if(el)el.remove();retur
 let appDot=null;const appConn=ok=>{if(!appDot){appDot=document.createElement('div');appDot.className='appdot appkeep';appDot.title='Connection to the iPad/TV relay';document.body.appendChild(appDot)}appDot.classList.toggle('ok',ok)};
 /* new partners: reload now, and again a couple of minutes later once the site has published new videos */
 let reloadWait=false,pageWait=false;
-function appReload(){if(APP==='tv'&&MP.mode!=='idle'){reloadWait=true;return}reloadWait=false;if(pageWait){location.reload();return}pload()}
+function appReload(){if(APP==='tv'&&MP.mode!=='idle'){reloadWait=true;return}reloadWait=false;if(pageWait){location.reload();return}pload();checkBuild()}
+/* the iPad and TV apps can stay open for weeks: reload when a newer version of this page is published */
+const BUILD=(document.querySelector('meta[name=mc-build]')||{}).content||'';
+async function checkBuild(){if(!BUILD||!APP)return;try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
+ const b=(t.match(/<meta name="mc-build" content="([\w]+)"/)||[])[1];if(b&&b!==BUILD){pageWait=true;if(APP==='ipad'||MP.mode==='idle')location.reload()}}catch(e){}}
 function appSetup(){
  document.documentElement.classList.add('app','app-'+APP);
  $('v2').hidden=false;
@@ -1583,9 +1577,7 @@ function appSetup(){
  document.title=APP==='tv'?'Mission Center Interactive Display':'Mission Center Interactive Controller';
  document.querySelectorAll('meta[name=apple-mobile-web-app-title],meta[name=application-name]').forEach(m=>m.content=document.title);
  if(APP==='tv'){
-  // a click is needed once so the browser lets partner videos play with sound (and to go full screen)
-  const start=appMsg('Mission Partners','<p>Click anywhere to start the display.</p><p style="font-size:16px;opacity:.7">This lets videos play with sound. Press F (or the full-screen key) any time to fill the screen.</p>');
-  start.onclick=async()=>{appMsg();document.querySelectorAll('#scr2 video').forEach(v=>{v.muted=false;if(!v.paused)v.play().catch(()=>{})});try{await document.documentElement.requestFullscreen()}catch(e){}keepAwake()};
+  keepAwake(); // partner videos play with sound on their own in the installed Chrome app; soundNeeded() only appears if the browser blocks it
   document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}});
   let ct;document.addEventListener('mousemove',()=>{document.documentElement.classList.remove('nocur');clearTimeout(ct);ct=setTimeout(()=>document.documentElement.classList.add('nocur'),2000)});
   document.documentElement.classList.add('nocur');
@@ -1600,7 +1592,7 @@ function appSetup(){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){appReload();keepAwake()}});
 }
 /* the browser wouldn't play sound yet: a click anywhere on the TV turns it on for the rest of the session */
-function soundNeeded(){if($('appmsg'))return;const m=appMsg('Sound is off','<p>Click anywhere on this screen to turn on partner video sound.</p>');
+function soundNeeded(){if($('appmsg'))return;const m=appMsg('Sound is off','<p>Click anywhere to turn on sound. To skip this, run the display as an installed Chrome app.</p>');
  m.onclick=()=>{appMsg();document.querySelectorAll('#scr2 video').forEach(v=>{v.muted=false;if(!v.paused)v.play().catch(()=>{})});keepAwake()}}
 let wake=null;async function keepAwake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
 function padNow(){const live=REM.mode==='in'&&Date.now()<REM.end,n=$('pnow');n.hidden=!live;if(live)n.innerHTML='Now on the screen: <b>'+esc(REM.h)+'</b>';
@@ -1615,8 +1607,8 @@ function devInfo(){const u=navigator.userAgent,touch=navigator.maxTouchPoints>1;
 /* screens are paired once with a 6-digit code from the editor (Display Settings > Paired screens), which gives
    this screen its own key. Without one, the relay won't talk to it. */
 async function deviceOk(key){if(!key)return false;try{const r=await fetch(Relay.base+'/api/device',{headers:{'X-Device-Key':key},cache:'no-store'});return r.ok?true:r.status===401?false:true}catch(e){return true}}
-function pairScreen(){return new Promise(done=>{const kind=APP==='tv'?'TV display':'controller';
- const m=appMsg('Pair this screen','<p>In the Mission Center editor, open <b>Interactive Display → Display Settings → Paired screens</b>, choose <b>Pair a '+kind+'</b>, and type the code here.</p>'+
+function pairScreen(){return new Promise(done=>{
+ const m=appMsg('Pair this screen','<p>Make a code in the editor’s Display Settings and enter it here.</p>'+
   '<form id="pairF" style="display:flex;gap:10px;justify-content:center;margin-top:18px"><input id="pairC" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="font:800 34px Figtree;width:220px;text-align:center;letter-spacing:.12em;padding:10px;border-radius:12px;border:0">'+
   '<button style="font:800 22px Figtree;padding:0 24px;border-radius:12px;border:0;background:'+BR.accent+';color:'+BR.dark+'">Pair</button></form><p id="pairM" style="min-height:24px;color:#f2a29a"></p>');
  m.onclick=null;const inp=$('pairC');setTimeout(()=>inp.focus(),50);
@@ -1799,7 +1791,8 @@ let relayCk=0;
 async function pairBox(){const card=$('pairCard');if(!card)return;card.hidden=!(LIVE&&isAdmin());if(card.hidden)return;const c=$('pairbox');
  c.innerHTML='<div class="ppl" id="pairList"></div>'+
   '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn save" data-pair="tv">Pair a TV display</button><button class="btn save" data-pair="ipad">Pair a controller</button></div><div id="pairOut"></div>'+
-  '<p class="note">Open the TV or iPad link on the new screen and type the code there. Each code works once, for 15 minutes. Unpairing a screen disconnects it right away.</p>';
+  '<ol class="note psteps"><li>Open the TV or iPad app on that screen. It shows <b>Pair this screen</b>.</li><li>Choose <b>Pair a TV display</b> or <b>Pair a controller</b> here.</li><li>Type the code on the screen. Each code works once, for 15 minutes.</li></ol>'+
+  '<p class="note">Unpairing a screen with × disconnects it right away.</p>';
  c.querySelectorAll('[data-pair]').forEach(b=>b.onclick=async()=>{try{const r=await api('/pair',{body:{role:b.dataset.pair}});
   $('pairOut').innerHTML='<div class="up" style="margin:12px 0"><span class="note">Code for the '+(b.dataset.pair==='tv'?'TV display':'controller')+'</span><b style="font:800 40px Figtree;letter-spacing:.14em;color:var(--lime)">'+r.code+'</b><span class="note">Works once, for '+r.minutes+' minutes.</span></div>'}catch(e){$('pairOut').innerHTML='<p class="note">'+esc(e.message)+'</p>'}});
  pairList()}
