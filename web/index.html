@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bb9DTL8i9T59WbPNoUM7vyS2csZ5sIfmxT/TS45C3Lk=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="522629790a3f"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l8GuB/iw8dLiKehBoWaNQDc/1hdwQ+WU+sucHL7ajQw=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="a803292d62b3"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission Center Editor</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3e4938">
@@ -451,7 +451,6 @@ html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-
   <div class="card" id="peopleCard" hidden><h3>Users</h3><div id="people"></div></div>
   <div class="card" id="inviteCard" hidden><h3>Invite</h3><div id="invite"></div></div>
   <div class="card" id="keyCard" hidden><h3>GitHub connection</h3><div id="keybox"></div></div>
-  <div class="card" id="brandCard" hidden><h3>Brand</h3><div id="brandbox"></div></div>
   </div>
  </div>
 </section>
@@ -1188,7 +1187,7 @@ function accountBox(){const c=$('acct');if(!c)return;
  $('outAll').onclick=async()=>{if(!confirm('Sign out on every device, including this one?'))return;try{await api('/logout-all',{body:{},quiet:1})}catch(e){}signedOut()};
  $('pwBtn').onclick=()=>{const b=$('pwBox');b.innerHTML='<div class="row"><label class="f">Current password<input type="password" id="pwOld" autocomplete="current-password"></label><label class="f">New password<input type="password" id="pwNew" autocomplete="new-password"></label><button class="btn save" id="pwGo">Save</button></div><span class="note" id="pwMsg"></span>';addEyes(b);pwWatch('pwNew');
   $('pwGo').onclick=async()=>{try{pwOk('pwNew');await api('/password',{body:{old:$('pwOld').value,password:$('pwNew').value}});b.innerHTML='<span class="note">Password changed.</span>'}catch(e){$('pwMsg').textContent=e.message}}};
- viewOnly();$('peopleCard').hidden=$('inviteCard').hidden=$('keyCard').hidden=$('brandCard').hidden=!isAdmin();brandBox();if(isAdmin()){peopleBox();keyBox()}
+ viewOnly();$('peopleCard').hidden=$('inviteCard').hidden=$('keyCard').hidden=!isAdmin();if(isAdmin()){peopleBox();keyBox()}
  if(typeof screen!=='undefined'&&screen===2&&!$('v3').hidden){relayCheck();pairBox()}}
 async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}catch(e){c.innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
  const xb=(email,what)=>'<button class="xbtn" data-rm="'+esc(email)+'" title="'+what+'" aria-label="'+what+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
