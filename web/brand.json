@@ -1,0 +1,19 @@
+{
+ "church": "South Main Baptist Church",
+ "ministry": "South Main Missions",
+ "colors": {
+  "dark": "#3e4938",
+  "light": "#d0debb",
+  "accent": "#e9ec6b"
+ },
+ "fonts": {
+  "adobeKit": "ndq6oja",
+  "main": "Nexa",
+  "script": "Nave"
+ },
+ "logos": {
+  "mark": "go.svg",
+  "wordmark": "wordmark.svg",
+  "footer": "sm-logo.svg"
+ }
+}

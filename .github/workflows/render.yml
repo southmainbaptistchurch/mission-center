@@ -159,7 +159,7 @@ jobs:
           # use the newest editor on main, even if it changed while this render ran
           git fetch -q origin main
           mkdir -p site/editor
-          for f in index.html wordmark.svg go.svg sm-logo.svg worldmap.svg pin.svg places.txt; do git show origin/main:web/$f > site/editor/$f; done
+          for f in index.html brand.json wordmark.svg go.svg sm-logo.svg worldmap.svg pin.svg places.txt; do git show origin/main:web/$f > site/editor/$f; done
           # photos and videos from main, served with the right file types
           mkdir -p site/media /tmp/mm && git archive origin/main web/media web/apps | tar -x -C /tmp/mm && find /tmp/mm/web/media -maxdepth 1 -type f ! -name '*.part*' -exec cp {} site/media/ \;
           cp /tmp/mm/web/apps/icon-*.png site/editor/; cp /tmp/mm/web/apps/manifest-editor.json site/editor/manifest.json

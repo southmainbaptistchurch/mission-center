@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nYgTSPJk+tuqgAnIcfqioRF0YYP9cLbXrRk/g+fg/DU=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission Center Editor</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3e4938">
@@ -29,8 +29,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 .wrap{max-width:1240px;margin:0 auto;padding-block:24px 56px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 0 18px;margin:0 0 22px;border-bottom:1px solid var(--line)}
 .tlogo{display:block;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
-.tlogo.go{--m:url(go.svg);width:81px;height:40px;background:#e9ec6b}
-.tlogo.wm{--m:url(wordmark.svg);width:151px;height:40px;background:#d0debb}
+.tlogo.go{--m:var(--logo-mark,url(go.svg));width:81px;height:40px;background:var(--lime)}
+.tlogo.wm{--m:var(--logo-wordmark,url(wordmark.svg));width:151px;height:40px;background:var(--sage)}
 .foot{margin:56px 0 0;padding:28px 0 8px;border-top:1px solid var(--line);display:flex;justify-content:center}
 .foot img{height:44px;width:auto;display:block}
 header{display:grid;gap:14px;margin-bottom:18px}
@@ -61,23 +61,23 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .scrub::-moz-range-progress{height:6px;border-radius:3px;background:#4a5a40}
 .scrub::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#4a5a40;border:0;margin-top:-6px}
 .scrub::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#4a5a40;border:0}
-.scrub:focus-visible{outline:2px solid #e9ec6b;outline-offset:4px;border-radius:4px}
+.scrub:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:4px}
 .time{font:600 15px Figtree;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{font:600 13px Figtree;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
 .chips button.go{display:grid;place-items:center;padding:0;width:36px;height:36px}
-.chips button.go .gl{width:22px;height:20px;background:#e9ec6b;-webkit-mask:url(go.svg) center/contain no-repeat;mask:url(go.svg) center/contain no-repeat}
-.chips button.go.on .gl{background:#3e4938}
+.chips button.go .gl{width:22px;height:20px;background:var(--lime);-webkit-mask:var(--logo-mark,url(go.svg)) center/contain no-repeat;mask:var(--logo-mark,url(go.svg)) center/contain no-repeat}
+.chips button.go.on .gl{background:var(--olive)}
 .up{display:grid;gap:6px;max-width:420px}.up b{font:700 15px Figtree;color:var(--ink)}.up .uph{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.up .pct{font:800 15px Figtree;color:var(--lime);font-variant-numeric:tabular-nums}
 .pbar{height:12px;border-radius:6px;background:rgba(233,236,107,.14);box-shadow:inset 0 0 0 1px rgba(233,236,107,.45);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--lime);border-radius:6px;transition:width .9s linear}
 .set{display:grid;gap:14px;max-width:760px}.seth{margin:0;font:800 24px Figtree;letter-spacing:-.01em}.set .card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 18px;display:grid;gap:10px}.set h3{margin:0;font:700 18px Figtree}.set ul{margin:0;padding-left:20px;display:grid;gap:4px}.set a{color:inherit}
 .okline{margin:0;display:flex;gap:8px;align-items:center;font:700 16px Figtree;color:#9ee09e}
 .copyrow{display:flex;gap:8px}.copyrow input{flex:1;font:14px ui-monospace,Menlo,monospace}
-.mz{transform-origin:0 0}.wmap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:translate(38.4px,105.44px) scale(.96)}.mbg{background:var(--sage)}.mbg::after{content:"";position:absolute;inset:0;background:#3e4938;opacity:.5}
+.mz{transform-origin:0 0}.wmap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:translate(38.4px,105.44px) scale(.96)}.mbg{background:var(--sage)}.mbg::after{content:"";position:absolute;inset:0;background:var(--olive);opacity:.5}
 .pins{pointer-events:none}
 .pin{position:absolute;left:-32px;top:-78px;width:64px;height:78px;display:block}
 .pin svg{position:absolute;left:0;top:0;width:64px;height:78px;transform-origin:32px 78px;transition:transform .4s;overflow:visible}
-.pin::before{content:"";position:absolute;left:10px;top:70px;width:44px;height:16px;border-radius:50%;background:#e9ec6b;opacity:.0;animation:pinpulse 2.6s ease-out infinite}
+.pin::before{content:"";position:absolute;left:10px;top:70px;width:44px;height:16px;border-radius:50%;background:var(--lime);opacity:.0;animation:pinpulse 2.6s ease-out infinite}
 .pin.on svg{transform:scale(1.3)}
 @keyframes pinpulse{0%{opacity:.55;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
 .plab{position:absolute;left:0;top:0;white-space:nowrap;background:var(--lime);color:var(--olive);border:3px solid var(--olive);border-radius:10px;padding:6px 13px 5px;font:800 26px/1 Outfit;letter-spacing:.04em;text-transform:uppercase}
@@ -128,23 +128,23 @@ html.app,.app body{margin:0;height:100%;overflow:hidden;background:#000}
 .app-ipad .plitems{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.app-ipad .plitems button{padding:18px 20px;min-height:84px;border-radius:16px}.app-ipad .plitems b{font-size:21px}.app-ipad .plitems small{font-size:17px}
 .cdot{display:inline-block;width:12px;height:12px;border-radius:6px;background:#c44;margin-right:10px;vertical-align:1px}.cdot.ok{background:#7c3}
 .devs{display:grid;gap:8px;margin-top:10px}.dev{display:flex;align-items:center;gap:10px;font-size:14px}.dev b{min-width:160px}.dev span{opacity:.75}
-.appmsg{position:fixed;inset:0;display:grid;place-items:center;background:#000c;color:#d0debb;font:600 22px Figtree;text-align:center;padding:40px;z-index:50}
-.appmsg b{display:block;font:800 40px Figtree;color:#e9ec6b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:14px}
+.appmsg{position:fixed;inset:0;display:grid;place-items:center;background:#000c;color:var(--sage);font:600 22px Figtree;text-align:center;padding:40px;z-index:50}
+.appmsg b{display:block;font:800 40px Figtree;color:var(--lime);text-transform:uppercase;letter-spacing:.04em;margin-bottom:14px}
 .appdot{position:fixed;right:10px;bottom:10px;width:12px;height:12px;border-radius:6px;background:#c44;z-index:40;opacity:.8}.appdot.ok{background:#7c3;opacity:0}
-.pplab{position:absolute;left:0;top:0;white-space:nowrap;font:800 13px/1 Figtree;color:#3e4938;background:#e9ec6b;border:2px solid #3e4938;border-radius:6px;padding:3px 6px;text-transform:uppercase;letter-spacing:.03em;pointer-events:none}
-.ptop{position:absolute;left:14px;top:14px;background:#3e4938ee;color:#d0debb;border-radius:12px;padding:10px 14px;display:grid;gap:2px;pointer-events:none}
-.ptop b{font:800 17px Figtree;text-transform:uppercase;letter-spacing:.04em}.ptop span{font:500 13px Figtree;color:#e9ec6b}
+.pplab{position:absolute;left:0;top:0;white-space:nowrap;font:800 13px/1 Figtree;color:var(--olive);background:var(--lime);border:2px solid var(--olive);border-radius:6px;padding:3px 6px;text-transform:uppercase;letter-spacing:.03em;pointer-events:none}
+.ptop{position:absolute;left:14px;top:14px;background:color-mix(in srgb,var(--olive) 93%,transparent);color:var(--sage);border-radius:12px;padding:10px 14px;display:grid;gap:2px;pointer-events:none}
+.ptop b{font:800 17px Figtree;text-transform:uppercase;letter-spacing:.04em}.ptop span{font:500 13px Figtree;color:var(--lime)}
 .pzoom{position:absolute;right:14px;top:14px;display:grid;gap:6px}
-.pzoom button{width:44px;height:44px;border-radius:12px;border:0;background:#3e4938ee;color:#d0debb;font:700 24px/1 Figtree;cursor:pointer}
-.pbrowse{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);border:0;border-radius:12px;background:#3e4938;color:#e9ec6b;font:800 16px Figtree;padding:12px 18px;min-height:44px;cursor:pointer}
-.pnow{position:absolute;left:14px;bottom:72px;background:#e9ec6bf0;color:#3e4938;border-radius:10px;padding:8px 12px;font:500 14px Figtree;pointer-events:none}
-.plist{position:absolute;inset:0;background:#3e4938f4;color:#d0debb;display:grid;grid-template-rows:auto 1fr;padding:16px}
+.pzoom button{width:44px;height:44px;border-radius:12px;border:0;background:color-mix(in srgb,var(--olive) 93%,transparent);color:var(--sage);font:700 24px/1 Figtree;cursor:pointer}
+.pbrowse{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);border:0;border-radius:12px;background:var(--olive);color:var(--lime);font:800 16px Figtree;padding:12px 18px;min-height:44px;cursor:pointer}
+.pnow{position:absolute;left:14px;bottom:72px;background:color-mix(in srgb,var(--lime) 94%,transparent);color:var(--olive);border-radius:10px;padding:8px 12px;font:500 14px Figtree;pointer-events:none}
+.plist{position:absolute;inset:0;background:color-mix(in srgb,var(--olive) 96%,transparent);color:var(--sage);display:grid;grid-template-rows:auto 1fr;padding:16px}
 .plhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.plhead b{font:800 18px Figtree;text-transform:uppercase;letter-spacing:.04em}
-.plhead button{border:0;border-radius:10px;background:#d0debb;color:#3e4938;font:700 14px Figtree;padding:10px 14px;min-height:40px;cursor:pointer}
+.plhead button{border:0;border-radius:10px;background:var(--sage);color:var(--olive);font:700 14px Figtree;padding:10px 14px;min-height:40px;cursor:pointer}
 .plitems{overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
-.plitems button{text-align:left;border:0;border-radius:12px;background:#d0debb;color:#3e4938;padding:12px 14px;min-height:56px;cursor:pointer;display:grid;gap:2px}
+.plitems button{text-align:left;border:0;border-radius:12px;background:var(--sage);color:var(--olive);padding:12px 14px;min-height:56px;cursor:pointer;display:grid;gap:2px}
 .plitems b{font:800 15px Figtree;text-transform:uppercase}.plitems small{font:500 13px Figtree}
-.pplace{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #e9ec6b;border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.pplace{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--lime);border-radius:12px;padding:10px 14px;margin:0 0 12px}
 body.placing #scr2,body.placing .pview{cursor:crosshair}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .locbox{position:relative}
@@ -174,7 +174,7 @@ body.placing #scr2,body.placing .pview{cursor:crosshair}
 .topo path{fill:none;stroke:var(--olive);stroke-linecap:round}
 .ph{position:absolute;inset:0}
 .ph>*{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;opacity:0;transform-origin:50% 50%}
-.ph .ph0{background:#3e4938}
+.ph .ph0{background:var(--olive)}
 .badge{position:absolute;top:56px;width:284px;height:124px;background:var(--olive);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .badge i{font:italic 400 45.5px/1 'DM Serif Display',serif;letter-spacing:.032em;color:var(--lime);white-space:nowrap}
 .badge b{font:800 43px/1 Outfit;color:var(--sage);letter-spacing:.105em;padding-left:.105em}
@@ -281,7 +281,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 .mlist button.on{background:var(--olive);color:#f3f5ee}
 .mname{flex:1}
 .mst{font:500 13px Figtree;color:var(--mute)}
-.mlist button.on .mst{color:#d0debb}
+.mlist button.on .mst{color:var(--sage)}
 .dot{width:9px;height:9px;border-radius:5px;background:var(--line);flex:none}
 .ready .dot{background:#4f8a3c}.part .dot{background:#d9a21b}
 @media(max-width:600px){.msel{min-width:0;width:100%}}
@@ -323,7 +323,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 .conn{display:grid;gap:10px}
 #auth{position:fixed;inset:0;z-index:100;background:#191d16;display:grid;place-items:center;padding:24px;overflow:auto}
 #auth .box{width:min(420px,100%);display:grid;gap:14px}
-#auth .logo{width:64px;height:64px;background:var(--lime);-webkit-mask:url(go.svg) center/contain no-repeat;mask:url(go.svg) center/contain no-repeat;margin-bottom:4px}
+#auth .logo{width:64px;height:64px;background:var(--lime);-webkit-mask:var(--logo-mark,url(go.svg)) center/contain no-repeat;mask:var(--logo-mark,url(go.svg)) center/contain no-repeat;margin-bottom:4px}
 #auth h1{margin:0;font:800 26px Figtree;color:var(--ink)}#auth p{margin:0}
 html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-behavior:none}#auth{overscroll-behavior:contain}
 #auth .btn{justify-self:start}
@@ -441,6 +441,7 @@ html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-
   <div class="card" id="peopleCard" hidden><h3>Users</h3><div id="people"></div></div>
   <div class="card" id="inviteCard" hidden><h3>Invite</h3><div id="invite"></div></div>
   <div class="card" id="keyCard" hidden><h3>GitHub connection</h3><div id="keybox"></div></div>
+  <div class="card" id="brandCard" hidden><h3>Brand</h3><div id="brandbox"></div></div>
   </div>
  </div>
 </section>
@@ -474,11 +475,12 @@ html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-
    <h3><span class="cdot" id="relayDot"></span>Device Status</h3>
    <div id="relayDevs" class="devs"></div>
   </div>
+  <div class="card" id="pairCard" hidden><h3>Paired screens</h3><div id="pairbox"></div></div>
   </div>
  </div>
  </div>
 </section>
-<footer class="foot"><img src="sm-logo.svg" alt="South Main Baptist Church"></footer>
+<footer class="foot"><img id="footLogo" src="sm-logo.svg" alt="South Main Baptist Church"></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -493,7 +495,26 @@ const LIVE=!RM&&/\.github\.io$/.test(location.hostname);
    (?app=tv or ?app=ipad does the same anywhere, for testing.) */
 const QS=new URLSearchParams(location.search);
 const APP=RM?'':(QS.get('app')||(location.pathname.match(/\/(tv|ipad)\/?(index\.html)?$/)||[])[1]||'');
-const OWNER='southmainbaptistchurch',REPO='mission-center',KIT='https://use.typekit.net/ndq6oja.css';
+const OWNER='southmainbaptistchurch',REPO='mission-center';
+/* ---------- brand settings ----------
+   Colors, fonts and logos come from brand.json (next to this page). These defaults match it, so nothing changes
+   if the file can't be read. Change brand.json to rebrand the editor, the TV screens and the rendered loop. */
+const BRAND={church:'South Main Baptist Church',ministry:'South Main Missions',colors:{dark:'#3e4938',light:'#d0debb',accent:'#e9ec6b'},
+ fonts:{adobeKit:'ndq6oja',main:'Nexa',script:'Nave'},logos:{mark:'go.svg',wordmark:'wordmark.svg',footer:'sm-logo.svg'}};
+const BR={dark:BRAND.colors.dark,light:BRAND.colors.light,accent:BRAND.colors.accent};
+let KIT='https://use.typekit.net/'+BRAND.fonts.adobeKit+'.css';
+const okHex=v=>/^#[0-9a-f]{6}$/i.test(v||''),okFile=v=>/^[\w.-]+\.(svg|png|webp)$/i.test(v||'');
+function applyBrand(b){if(!b||typeof b!=='object')return;
+ if(b.church)BRAND.church=String(b.church);if(b.ministry)BRAND.ministry=String(b.ministry);
+ for(const k of ['dark','light','accent'])if(b.colors&&okHex(b.colors[k]))BRAND.colors[k]=b.colors[k];
+ if(b.fonts){if(/^[a-z0-9]+$/i.test(b.fonts.adobeKit||''))BRAND.fonts.adobeKit=b.fonts.adobeKit;for(const k of ['main','script'])if(/^[\w -]{1,40}$/.test(b.fonts[k]||''))BRAND.fonts[k]=b.fonts[k]}
+ for(const k of ['mark','wordmark','footer'])if(b.logos&&okFile(b.logos[k]))BRAND.logos[k]=b.logos[k];
+ BR.dark=BRAND.colors.dark;BR.light=BRAND.colors.light;BR.accent=BRAND.colors.accent;KIT='https://use.typekit.net/'+BRAND.fonts.adobeKit+'.css';
+ const st=document.documentElement.style;st.setProperty('--olive',BR.dark);st.setProperty('--lime',BR.accent);st.setProperty('--sage',BR.light);
+ st.setProperty('--logo-mark','url("'+BRAND.logos.mark+'")');st.setProperty('--logo-wordmark','url("'+BRAND.logos.wordmark+'")');
+ const fl=document.getElementById('footLogo');if(fl){fl.src=BRAND.logos.footer;fl.alt=BRAND.church}
+ const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=BR.dark}
+const brandReady=fetch('brand.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(applyBrand).catch(()=>{});
 const RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/main/web/';
 const EDITOR_URL='https://'+OWNER+'.github.io/'+REPO+'/editor/';
 const LOCAL=new Map(); // media/… -> this session's copy, so new uploads show before GitHub serves them
@@ -619,10 +640,10 @@ document.addEventListener('mousemove',fsCursor);['fullscreenchange','webkitfulls
 /* ---------- Player ---------- */
 function Player(stage){this.stage=stage}
 Player.prototype.titleHTML=function(m,y,right){
- const fr='<svg class="frame" viewBox="0 0 1920 1080" fill="none" stroke="#3e4938" stroke-width="3" stroke-linecap="round">'+
+ const fr='<svg class="frame" viewBox="0 0 1920 1080" fill="none" stroke="'+BR.dark+'" stroke-width="3" stroke-linecap="round">'+
   ['M780 95H115A60 60 0 0 0 55 155V540','M1140 95H1805A60 60 0 0 1 1865 155V540','M855 985H115A60 60 0 0 1 55 925V540','M1065 985H1805A60 60 0 0 0 1865 925V540']
   .map(d=>'<path pathLength="1" stroke-dasharray="1 1" d="'+d+'"/>').join('')+'</svg>';
- return '<div class="L tc">'+fr+'<img class="wm" src="wordmark.svg" alt=""><img class="go" src="go.svg" alt="">'+
+ return '<div class="L tc">'+fr+'<img class="wm" src="'+esc(BRAND.logos.wordmark)+'" alt=""><img class="go" src="'+esc(BRAND.logos.mark)+'" alt="">'+
   '<div class="grp"><div class="bb"><i>'+esc(m)+'</i><b>'+esc(y)+'</b></div><div class="mf">'+esc(right||'MISSION\nFOCUS')+'</div></div></div>';
 };
 Player.prototype.sectionHTML=function(s,i,m,y){
@@ -652,7 +673,7 @@ Player.prototype.build=function(d){
  this.secs=[...st.querySelectorAll('.ct')];this.tc=st.querySelector('.tc');
  this.grp=this.tc.querySelector('.grp');this.wm=this.tc.querySelector('.wm');this.go=this.tc.querySelector('.go');
  this.paths=[...this.tc.querySelectorAll('path')];
- st.querySelectorAll('.code').forEach(el=>{try{new QRCode(el,{text:el.dataset.u,width:328,height:328,colorDark:'#e9ec6b',colorLight:'#3e4938',correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
+ st.querySelectorAll('.code').forEach(el=>{try{new QRCode(el,{text:el.dataset.u,width:328,height:328,colorDark:BR.accent,colorLight:BR.dark,correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
  this.issues=[];this.caps=[];
  this.secs.forEach((el,i)=>this.layout(el,d.s[i],i));
  this.durs=d.s.map(x=>+x.dur||SEC);this.starts=[];let acc=0;this.durs.forEach(D=>{this.starts.push(acc);acc+=D});this.total=acc;
@@ -680,11 +701,11 @@ Player.prototype.layout=function(el,s,i){
   this.issues.push({i,msg:'Focus '+(i+1)+': too much text to stay legible'+(s.qr?' with a QR code':'')+'. Cut about '+chars+' characters ('+lines+' line'+(lines>1?'s':'')+')'+(s.qr?', or remove the QR code.':'.')})}
  else if(headTall)this.issues.push({i,soft:1,msg:'Focus '+(i+1)+': the heading runs to '+Math.round(hd.offsetHeight/100)+' lines. Two or three reads best from across the room.'});
  // hand-drawn rule beside the first block, and crayon underline on the QR word
- const p1=bd.querySelector('.p1');if(p1&&p1.textContent.trim()){const L=Math.max(30,p1.offsetHeight-8);p1.insertAdjacentHTML('beforeend','<svg class="rl" width="8" height="'+L+'" viewBox="-4 0 8 '+L+'">'+rough(L,STROKE,i*31+7,.22,'#3e4938',true)+'</svg>')}
- const qb=el.querySelector('.qr .t b');if(qb){const W=qb.offsetWidth+26;qb.insertAdjacentHTML('beforeend','<svg class="ul" width="'+W+'" height="12" viewBox="0 -6 '+W+' 12">'+rough(W,STROKE,i*17+3,.12,'#e9ec6b',false)+'</svg>')}
+ const p1=bd.querySelector('.p1');if(p1&&p1.textContent.trim()){const L=Math.max(30,p1.offsetHeight-8);p1.insertAdjacentHTML('beforeend','<svg class="rl" width="8" height="'+L+'" viewBox="-4 0 8 '+L+'">'+rough(L,STROKE,i*31+7,.22,BR.dark,true)+'</svg>')}
+ const qb=el.querySelector('.qr .t b');if(qb){const W=qb.offsetWidth+26;qb.insertAdjacentHTML('beforeend','<svg class="ul" width="'+W+'" height="12" viewBox="0 -6 '+W+' 12">'+rough(W,STROKE,i*17+3,.12,BR.accent,false)+'</svg>')}
  // safe-zone guides
  const g=el.querySelector('.guide');const zx=side==='r'?1920-MARG-maxW:MARG;
- g.innerHTML='<rect x="'+zx+'" y="'+top+'" width="'+maxW+'" height="'+(bottom-top)+'" fill="#e9ec6b22" stroke="#c0392b" stroke-dasharray="10 8" stroke-width="2"/>'+
+ g.innerHTML='<rect x="'+zx+'" y="'+top+'" width="'+maxW+'" height="'+(bottom-top)+'" fill="'+BR.accent+'22" stroke="#c0392b" stroke-dasharray="10 8" stroke-width="2"/>'+
   '<rect x="'+(side==='r'?1920-MARG-w:MARG)+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="none" stroke="#2c6fbb" stroke-width="2"/>';
 };
 Player.prototype.render=function(t){
@@ -1147,11 +1168,12 @@ function accountBox(){const c=$('acct');if(!c)return;
  if(!LIVE){c.innerHTML='<p class="note">This copy saves in this browser only. To publish to the TVs, use the <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">live editor</a>.</p>';$('peopleCard').hidden=$('inviteCard').hidden=$('keyCard').hidden=true;return}
  if(!ME){c.innerHTML='<p class="note">Not signed in.</p>';return}
  c.innerHTML='<p class="okline">'+esc(ME.name)+'</p><p class="note">'+esc(ME.email)+' · '+ROLE_NAME[ME.role]+(isViewer()?' (can view, not change)':'')+'</p>'+
-  '<div class="conn"><div class="row"><button class="btn" id="pwBtn">Change password</button><button class="btn" id="outBtn">Sign out</button></div><div id="pwBox"></div></div>';
+  '<div class="conn"><div class="row"><button class="btn" id="pwBtn">Change password</button><button class="btn" id="outBtn">Sign out</button><button class="btn" id="outAll">Sign out everywhere</button></div><div id="pwBox"></div></div>';
  $('outBtn').onclick=async()=>{if(Object.keys(drafts).some(isDirty)&&!confirm('You have unsaved changes. Sign out anyway?'))return;try{await api('/logout',{body:{},quiet:1})}catch(e){}signedOut()};
+ $('outAll').onclick=async()=>{if(!confirm('Sign out on every device, including this one?'))return;try{await api('/logout-all',{body:{},quiet:1})}catch(e){}signedOut()};
  $('pwBtn').onclick=()=>{const b=$('pwBox');b.innerHTML='<div class="row"><label class="f">Current password<input type="password" id="pwOld" autocomplete="current-password"></label><label class="f">New password<input type="password" id="pwNew" autocomplete="new-password"></label><button class="btn save" id="pwGo">Save</button></div><span class="note" id="pwMsg"></span>';addEyes(b);pwWatch('pwNew');
   $('pwGo').onclick=async()=>{try{pwOk('pwNew');await api('/password',{body:{old:$('pwOld').value,password:$('pwNew').value}});b.innerHTML='<span class="note">Password changed.</span>'}catch(e){$('pwMsg').textContent=e.message}}};
- viewOnly();$('peopleCard').hidden=$('inviteCard').hidden=$('keyCard').hidden=!isAdmin();if(isAdmin()){peopleBox();keyBox()}}
+ viewOnly();$('peopleCard').hidden=$('inviteCard').hidden=$('keyCard').hidden=$('brandCard').hidden=!isAdmin();brandBox();if(isAdmin()){peopleBox();keyBox()}}
 async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}catch(e){c.innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
  const xb=(email,what)=>'<button class="xbtn" data-rm="'+esc(email)+'" title="'+what+'" aria-label="'+what+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
  const rows=d.users.sort((x,y)=>x.name.localeCompare(y.name)).map(u=>'<div class="pr"><div class="who"><b>'+esc(u.name)+'</b><span>'+esc(u.email)+'</span></div><div class="ctl">'+
@@ -1169,10 +1191,29 @@ async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}c
  c.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{try{await api('/users/role',{body:{email:s.dataset.role,role:s.value}})}catch(e){alert(e.message)}peopleBox()});
  c.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.rm+'? They won’t be able to sign in.'))return;try{await api('/users/remove',{body:{email:b.dataset.rm}})}catch(e){alert(e.message)}peopleBox()});
  c.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{try{const u=d.users.find(x=>x.email===b.dataset.reset);const r=await api('/invite',{body:{name:u.name,email:u.email,role:u.role}});await peopleBox();link(r.code,u.name)}catch(e){alert(e.message)}})}
-async function keyBox(){const c=$('keybox');let ok=false;try{ok=(await api('/me')).key}catch(e){}
- c.innerHTML=(ok?'<p class="note">Saving to GitHub is working. If GitHub ever stops accepting saves, paste a new access key here.</p>':'<p class="note"><span class="bad">No GitHub key.</span> Paste one so the editor can save.</p>')+
-  '<div class="conn"><div class="row"><label class="f">New GitHub access key<input type="password" id="newKey" autocomplete="off" spellcheck="false"></label><button class="btn save" id="keyGo">Save key</button></div><span class="note" id="keyMsg"></span></div>';addEyes(c);
- $('keyGo').onclick=async()=>{const v=$('newKey').value.trim();if(!v)return;$('keyMsg').textContent='Checking…';try{await api('/ghkey',{body:{ghKey:v}});keyBox()}catch(e){$('keyMsg').textContent=e.message}}}
+/* what brand.json sets, for admins to check (changing it is a file edit for now) */
+function brandBox(){const c=$('brandbox');if(!c)return;brandReady.then(()=>{const sw=(n,v)=>'<div class="pr"><span class="cdot" style="background:'+v+';width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px #fff3"></span><b>'+n+'</b><span>'+v.toUpperCase()+'</span></div>';
+ c.innerHTML='<div class="ppl">'+sw('Dark',BR.dark)+sw('Light',BR.light)+sw('Accent',BR.accent)+
+  '<div class="pr"><b>Fonts</b><span>'+esc(BRAND.fonts.main)+' and '+esc(BRAND.fonts.script)+' (Adobe Fonts kit '+esc(BRAND.fonts.adobeKit)+')</span></div>'+
+  '<div class="pr"><b>Logos</b><span>'+esc([BRAND.logos.mark,BRAND.logos.wordmark,BRAND.logos.footer].join(', '))+'</span></div></div>'+
+  '<p class="note">These come from <b>brand.json</b> in the project. Changing that file rebrands the editor, both TV screens and the next rendered loop.</p>'})}
+async function keyBox(){const c=$('keybox');let me={};try{me=await api('/me')}catch(e){}
+ const paste='<div class="conn"><div class="row"><label class="f">GitHub access key<input type="password" id="newKey" autocomplete="off" spellcheck="false"></label><button class="btn save" id="keyGo">Save key</button></div><span class="note" id="keyMsg"></span></div>';
+ const steps='<details class="note" style="margin-top:10px"><summary><b>Set up the GitHub App</b> (safer: no one’s personal key, and nothing expires)</summary><ol>'+
+  '<li>Signed in to GitHub as <b>'+OWNER+'</b>, go to <a href="https://github.com/settings/apps/new" target="_blank" rel="noopener">github.com/settings/apps/new</a>.</li>'+
+  '<li>Name it <b>Mission Center Editor</b>. For Homepage URL use <code>'+EDITOR_URL+'</code>. Under <b>Webhook</b>, uncheck <b>Active</b>.</li>'+
+  '<li>Under <b>Repository permissions</b>, set <b>Contents</b> to Read and write and <b>Actions</b> to Read and write. Leave the rest. Choose <b>Only on this account</b>, then <b>Create GitHub App</b>.</li>'+
+  '<li>On the app’s page, copy the <b>App ID</b>. Scroll down to <b>Private keys</b> and choose <b>Generate a private key</b> (a .pem file downloads).</li>'+
+  '<li>Choose <b>Install App</b> on the left, then install it on <b>Only select repositories → '+REPO+'</b>.</li>'+
+  '<li>In the repo’s <a href="https://github.com/'+OWNER+'/'+REPO+'/settings/secrets/actions" target="_blank" rel="noopener">Actions secrets</a>, add <b>GH_APP_ID</b> (the App ID) and <b>GH_APP_PRIVATE_KEY</b> (open the .pem file in TextEdit and paste everything in it).</li>'+
+  '<li>Run <a href="https://github.com/'+OWNER+'/'+REPO+'/actions/workflows/relay.yml" target="_blank" rel="noopener">Deploy iPad-TV relay</a>. When it finishes, reload this page: this card should say the GitHub App is connected. Then delete the downloaded .pem file.</li></ol></details>';
+ if(me.app&&me.appOk){c.innerHTML='<p class="okline">Connected through the GitHub App</p><p class="note">Saves use short-lived keys that renew on their own.</p>'+
+   (me.key?'<p class="note">An older pasted key is still stored as a backup. <button class="linkbtn" id="keyRm">Remove it</button></p><span class="note" id="keyMsg"></span>':'');
+  const rm=$('keyRm');if(rm)rm.onclick=async()=>{if(!confirm('Remove the stored personal key? The GitHub App keeps saving.'))return;try{await api('/ghkey/remove',{body:{}});keyBox()}catch(e){$('keyMsg').textContent=e.message}};return}
+ c.innerHTML=(me.app?'<p class="note"><span class="bad">The GitHub App is set up but isn’t working.</span> Check it’s installed on '+REPO+' with Contents and Actions set to Read and write.'+(me.key?' Saving is using the pasted key for now.':'')+'</p>':
+   me.key?'<p class="note">Saving uses a pasted personal access key. It works, but a GitHub App is safer.</p>':'<p class="note"><span class="bad">No GitHub key.</span> Set up the GitHub App below, or paste a key so the editor can save.</p>')+steps+
+  '<details class="note" style="margin-top:6px"><summary>Paste a personal access key instead</summary>'+paste+'</details>';
+ addEyes(c);$('keyGo').onclick=async()=>{const v=$('newKey').value.trim();if(!v)return;$('keyMsg').textContent='Checking…';try{await api('/ghkey',{body:{ghKey:v}});keyBox()}catch(e){$('keyMsg').textContent=e.message}}}
 
 async function loadAll(){
  busy='Loading…';status();
@@ -1199,7 +1240,7 @@ async function realFonts(kit){
  const l=document.createElement('link');l.rel='stylesheet';l.href=kit;document.head.appendChild(l);
  await new Promise(r=>{l.onload=r;l.onerror=r;setTimeout(r,8000)});
  const fam={};document.fonts.forEach(f=>{const n=f.family.replace(/["']/g,'');(fam[n]=fam[n]||[]).push(f)});
- const nexa=Object.keys(fam).find(n=>/^nexa$/i.test(n))||Object.keys(fam).find(n=>/nexa/i.test(n)),nave=Object.keys(fam).find(n=>/nave/i.test(n));
+ const fm=BRAND.fonts.main.toLowerCase(),fs=BRAND.fonts.script.toLowerCase(),nexa=Object.keys(fam).find(n=>n.toLowerCase()===fm)||Object.keys(fam).find(n=>n.toLowerCase().includes(fm)),nave=Object.keys(fam).find(n=>n.toLowerCase().includes(fs));
  if(!nexa||!nave)return '';
  const has=(n,w,st)=>fam[n].some(f=>(+String(f.weight).split(' ')[0])===w&&f.style===st);
  /* Adobe's web kit renumbers Nexa: Book=400, Regular=500, Bold=600, Extra Bold=700, Heavy=800, Black=900 */
@@ -1232,7 +1273,7 @@ function unproj(X,Y){const x=(X-PJ.tx)/PJ.k,y=(PJ.ty-Y)/PJ.k;let p=y;
  for(let n=0;n<25;n++){const p2=p*p,p4=p2*p2,f=neY(p,p2)-y,df=1.007226+p2*(3*0.015085+p4*(7*-0.044475+9*0.028874*p2-11*0.005916*p4));const d=f/df;p-=d;if(Math.abs(d)<1e-9)break}
  const lng=x/neX(p*p)*180/Math.PI,lat=p*180/Math.PI;return [Math.max(-180,Math.min(180,lng)),Math.max(-85,Math.min(85,lat))]}
 
-const PIN_SVG='<svg viewBox="0 0 100 122" aria-hidden="true"><path d=\"M50 120C37 101 8 74 8 44A42 42 0 1 1 92 44C92 74 63 101 50 120Z\" fill=\"#e9ec6b\"/><path d=\"M1336.51,481.84l-115.12-115.11c-32.12-32.12-84.19-32.12-116.31,0l-115.12,115.11c-32.12,32.12-32.12,84.2,0,116.32l115.12,115.11c32.12,32.12,84.19,32.12,116.31,0l115.12-115.11C1368.63,566.04,1368.63,513.96,1336.51,481.84ZM1300.62,496.96h-125.44v31.48h33.93c4.25,0,7.71,3.46,7.71,7.71s-3.46,7.72-7.71,7.72h-33.93v111.6c0,4.25-3.46,7.71-7.72,7.71s-7.71-3.46-7.71-7.71v-111.6h-33.02v63.92c0,4.25-3.46,7.71-7.71,7.71s-7.72-3.46-7.72-7.71v-63.92h-85.45c-4.25,0-7.71-3.46-7.71-7.72s3.46-7.71,7.71-7.71h85.45v-31.48h-50.07c-4.26,0-7.71-3.46-7.71-7.71s3.45-7.72,7.71-7.72h50.07v-57c0-4.25,3.46-7.71,7.72-7.71s7.71,3.46,7.71,7.71v57h33.02v-21.62c0-4.26,3.46-7.72,7.71-7.72s7.72,3.46,7.72,7.72v21.62h125.44c4.25,0,7.71,3.46,7.71,7.72S1304.87,496.96,1300.62,496.96ZM1126.73,528.44h33.02v-31.48h-33.02V528.44Z\" fill=\"#3e4938\" transform=\"translate(51.17 46.2) scale(.1395) translate(-1170.8 -540)\"/></svg>';
+const PIN_SVG='<svg viewBox="0 0 100 122" aria-hidden="true"><path d=\"M50 120C37 101 8 74 8 44A42 42 0 1 1 92 44C92 74 63 101 50 120Z\" fill=\"'+BR.accent+'\"/><path d=\"M1336.51,481.84l-115.12-115.11c-32.12-32.12-84.19-32.12-116.31,0l-115.12,115.11c-32.12,32.12-32.12,84.2,0,116.32l115.12,115.11c32.12,32.12,84.19,32.12,116.31,0l115.12-115.11C1368.63,566.04,1368.63,513.96,1336.51,481.84ZM1300.62,496.96h-125.44v31.48h33.93c4.25,0,7.71,3.46,7.71,7.71s-3.46,7.72-7.71,7.72h-33.93v111.6c0,4.25-3.46,7.71-7.72,7.71s-7.71-3.46-7.71-7.71v-111.6h-33.02v63.92c0,4.25-3.46,7.71-7.71,7.71s-7.72-3.46-7.72-7.71v-63.92h-85.45c-4.25,0-7.71-3.46-7.71-7.72s3.46-7.71,7.71-7.71h85.45v-31.48h-50.07c-4.26,0-7.71-3.46-7.71-7.71s3.45-7.72,7.71-7.72h50.07v-57c0-4.25,3.46-7.71,7.72-7.71s7.71,3.46,7.71,7.71v57h33.02v-21.62c0-4.26,3.46-7.72,7.71-7.72s7.72,3.46,7.72,7.72v21.62h125.44c4.25,0,7.71,3.46,7.71,7.72S1304.87,496.96,1300.62,496.96ZM1126.73,528.44h33.02v-31.48h-33.02V528.44Z\" fill=\"'+BR.dark+'\" transform=\"translate(51.17 46.2) scale(.1395) translate(-1170.8 -540)\"/></svg>';
 const PLIM={h:34},PANEL_W=1040,PANEL_WV=960;
 /* ---------- places for the Location field: countries, states and regions, and towns of 1,000+ people (offline list) ---------- */
 let PLACES=null,placesP=null;
@@ -1286,7 +1327,7 @@ const panelHTML=p=>{const M=(p.media||[]).filter(Boolean),loc=p.loc||'',V=M.some
  const med=M.length?'<div class="pmed a1">'+M.map(src=>{const v=typeof src==='object'?src:{url:src,v:mIsV(src)};
    const fs=v.v?'':V?faceFit(v.url,864,486,432,243,0,864,{cap:1.3}):faceFit(v.url,240,240,120,120,0,240,{vert:1,want:.5,cap:3});
    return v.v?'<video src="'+esc(mu(v.url))+'" playsinline preload="auto"></video>':'<img src="'+esc(mu(v.url))+'"'+(fs?' style="'+fs+'"':'')+' alt="">'}).join('')+'</div>':'';
- const txt=(loc?'<div class="loc a2"><svg class="locpin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29C9 24.5 2 18.5 2 11.5a10 10 0 0 1 20 0C22 18.5 15 24.5 12 29Z" fill="#3e4938"/><circle cx="12" cy="11.5" r="4" fill="#e9ec6b"/></svg>'+esc(loc)+'</div>':'')+
+ const txt=(loc?'<div class="loc a2"><svg class="locpin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29C9 24.5 2 18.5 2 11.5a10 10 0 0 1 20 0C22 18.5 15 24.5 12 29Z" fill="'+BR.dark+'"/><circle cx="12" cy="11.5" r="4" fill="'+BR.accent+'"/></svg>'+esc(loc)+'</div>':'')+
   '<div class="nm a2">'+esc(p.h||'')+'</div>';
  // a video gets the full width; photos sit in a round picture beside the name so there is room for more text
  return '<div class="pp '+(V?'has-m has-v':M.length?'has-m has-p':'no-m')+'">'+
@@ -1294,7 +1335,7 @@ const panelHTML=p=>{const M=(p.media||[]).filter(Boolean),loc=p.loc||'',V=M.some
   '<div class="ds a3">'+esc(p.p||'')+'</div>'+
   '</div>'};
 window.__panelHTML=panelHTML;
-const qrIn=el=>el.querySelectorAll('.code').forEach(c=>{try{new QRCode(c,{text:c.dataset.u,width:150,height:150,colorDark:'#e9ec6b',colorLight:'#3e4938',correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
+const qrIn=el=>el.querySelectorAll('.code').forEach(c=>{try{new QRCode(c,{text:c.dataset.u,width:150,height:150,colorDark:BR.accent,colorLight:BR.dark,correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
 const lerp=(a,b,q)=>a+(b-a)*q;
 
 function MapPlayer(stage){this.stage=stage;this.mode='idle';this.sel=-1;this.t0=0;this.cur={s:1,x:0,y:0};this.from={s:1,x:0,y:0};this.keepPanel=false;this.onchange=null}
@@ -1427,15 +1468,15 @@ function tick2(now){if(authing()){requestAnimationFrame(tick2);return}if(!$('v2'
 const Relay={url:'',base:'',ws:null,open:false,tries:0,on:null,
  async find(){let u=QS.get('relay');if(!u)try{u=(await fetch(RAW+'relay.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{})).url||''}catch(e){}
   this.base=(u||'').replace(/\/+$/,'');return this.base},
- async start(on){this.on=on;if(!await this.find()){on('none');return}this.url=this.base.replace(/^http/,'ws')+'/ws';this.connect();
+ cred:'',async start(on,cred){this.on=on;this.cred=cred||'';if(!await this.find()){on('none');return}this.url=this.base.replace(/^http/,'ws')+'/ws?'+this.cred;this.connect();
   setInterval(()=>{if(this.open)try{this.ws.send('ping')}catch(e){}},20000)},
- connect(){let ws;try{ws=this.ws=new WebSocket(this.url)}catch(e){return this.retry()}
+ connect(){let ws;if(this.cred.startsWith('s=')&&SESS)this.url=this.base.replace(/^http/,'ws')+'/ws?s='+encodeURIComponent(SESS);try{ws=this.ws=new WebSocket(this.url)}catch(e){return this.retry()}
   ws.onopen=()=>{this.open=true;this.tries=0;this.on('open')};
   ws.onmessage=e=>{if(e.data==='pong')return;let m;try{m=JSON.parse(e.data)}catch(x){return}this.on('msg',m)};
-  ws.onclose=()=>{const was=this.open;this.open=false;if(was)this.on('closed');this.retry()}},
+  ws.onclose=e=>{const was=this.open;this.open=false;if(was)this.on('closed');if(e&&e.code===4001){this.on('unpaired');return}if(!was&&this.tries>=2)this.on('refused');this.retry()}},
  retry(){setTimeout(()=>this.connect(),Math.min(15000,1000*Math.pow(2,this.tries++)))},
  send(m){if(this.open)try{this.ws.send(JSON.stringify(m))}catch(e){}},
- async reload(){if(!this.base)await this.find();if(this.base)try{await fetch(this.base+'/reload',{method:'POST'})}catch(e){}}};
+ async reload(){if(!this.base)await this.find();if(this.base&&SESS)try{await fetch(this.base+'/reload',{method:'POST',headers:{Authorization:'Bearer '+SESS}})}catch(e){}}};
 const appMsg=(title,txt)=>{let el=$('appmsg');if(!title){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='appmsg';el.className='appmsg appkeep';document.body.appendChild(el)}el.innerHTML='<div><b>'+esc(title)+'</b>'+txt+'</div>';return el};
 let appDot=null;const appConn=ok=>{if(!appDot){appDot=document.createElement('div');appDot.className='appdot appkeep';appDot.title='Connection to the iPad/TV relay';document.body.appendChild(appDot)}appDot.classList.toggle('ok',ok)};
@@ -1477,15 +1518,33 @@ function devInfo(){const u=navigator.userAgent,touch=navigator.maxTouchPoints>1;
  const br=/Edg\//.test(u)?'Edge':/(CriOS|Chrome)\//.test(u)?'Chrome':/(FxiOS|Firefox)\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser';
  const app=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone?' app':'';
  return os+' · '+br+app+' · '+window.screen.width+'×'+window.screen.height}
+
+/* screens are paired once with a 6-digit code from the editor (Display Settings > Paired screens), which gives
+   this screen its own key. Without one, the relay won't talk to it. */
+async function deviceOk(key){if(!key)return false;try{const r=await fetch(Relay.base+'/api/device',{headers:{'X-Device-Key':key},cache:'no-store'});return r.ok?true:r.status===401?false:true}catch(e){return true}}
+function pairScreen(){return new Promise(done=>{const kind=APP==='tv'?'TV display':'controller';
+ const m=appMsg('Pair this screen','<p>In the Mission Center editor, open <b>Interactive Display → Display Settings → Paired screens</b>, choose <b>Pair a '+kind+'</b>, and type the code here.</p>'+
+  '<form id="pairF" style="display:flex;gap:10px;justify-content:center;margin-top:18px"><input id="pairC" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="font:800 34px Figtree;width:220px;text-align:center;letter-spacing:.12em;padding:10px;border-radius:12px;border:0">'+
+  '<button style="font:800 22px Figtree;padding:0 24px;border-radius:12px;border:0;background:'+BR.accent+';color:'+BR.dark+'">Pair</button></form><p id="pairM" style="min-height:24px;color:#f2a29a"></p>');
+ m.onclick=null;const inp=$('pairC');setTimeout(()=>inp.focus(),50);
+ $('pairF').onsubmit=async e=>{e.preventDefault();$('pairM').textContent='';
+  try{const r=await fetch(Relay.base+'/api/pair/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:inp.value,name:devInfo()})});
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'That code didn’t work.');
+   ls.set('mc_devkey',j.key);appMsg();if(APP==='tv'){try{await document.documentElement.requestFullscreen()}catch(x){}keepAwake()}done(j.key)}
+  catch(x){$('pairM').textContent=x.message}}})}
 let appStarted=false;
-function appReady(){if(appStarted)return;appStarted=true;
- Relay.start((ev,m)=>{
-  if(ev==='none'){appConn(false);if(APP==='ipad')appMsg('Not connected yet','<p>The iPad and TV link isn’t set up. Open the editor’s Interactive Display settings to finish setup.</p>');return}
+async function appReady(){if(appStarted)return;appStarted=true;
+ await Relay.find();
+ if(!Relay.base){appConn(false);if(APP==='ipad')appMsg('Not connected yet','<p>The iPad and TV link isn’t set up. Open the editor’s Interactive Display settings to finish setup.</p>');return}
+ let key=ls.get('mc_devkey');if(!(await deviceOk(key))){ls.set('mc_devkey',null);key=await pairScreen()}
+ Relay.start(async(ev,m)=>{
   if(ev==='open'){appConn(true);Relay.send({t:'hello',role:APP,dev:devInfo()});if(APP==='tv')tvState();return}
   if(ev==='closed'){appConn(false);return}
+  if(ev==='unpaired'||(ev==='refused'&&!(await deviceOk(ls.get('mc_devkey'))))){ls.set('mc_devkey',null);location.reload();return}
+  if(ev!=='msg')return;
   if(m.t==='reload'){appReload();setTimeout(appReload,150000);return}
   if(APP==='tv'&&m.t==='show'){let i=pdata.partners.findIndex(p=>p.h===m.h);if(i<0)i=+m.i;if(pdata.partners[i]&&hasLoc(pdata.partners[i]))MP.select(i,performance.now());return}
-  if(APP==='ipad'&&m.t==='state'){REM.mode=m.mode;REM.h=m.h||'';REM.end=m.end||0;padNow()}})}
+  if(APP==='ipad'&&m.t==='state'){REM.mode=m.mode;REM.h=m.h||'';REM.end=m.end||0;padNow()}},'k='+encodeURIComponent(key))}
 if(APP)appSetup();
 if(APP==='tv'){const was=MP.onchange;MP.onchange=()=>{was&&was();tvState();if(MP.mode==='idle'&&reloadWait)appReload()}}
 
@@ -1638,22 +1697,37 @@ function edSync(){if(edSyncOn||!LIVE||APP)return;edSyncOn=true;
    else reloadMonth(k,false).then(()=>{if(editing===k)note('<span class="ok">'+by+' saved '+esc(label(k))+(m.live?' and sent it to the TVs':'')+'.</span> You’re seeing their version.');else liveLine()})}
   if(m.kind==='partners'){
    if(pdirty()){$('pnote').innerHTML='<span class="bad">'+by+' just saved the mission partners.</span> You have unsaved edits here. <button class="linkbtn" id="psTheirs">Load their version</button> or keep editing and save to replace it.';$('psTheirs').onclick=()=>{psaved='';pload()}}
-   else pload().then(()=>{$('pnote').innerHTML='<span class="ok">'+by+' saved the mission partners.</span> You’re seeing their version.'})}})}
+   else pload().then(()=>{$('pnote').innerHTML='<span class="ok">'+by+' saved the mission partners.</span> You’re seeing their version.'})}},'s=')}
 
 /* Control Connection: green when the relay answers; lists each TV and iPad that is connected right now */
 let relayCk=0;
+/* Paired screens (admins): make a one-time code for a new TV or iPad, see paired screens, unpair one */
+async function pairBox(){const card=$('pairCard');if(!card)return;card.hidden=!(LIVE&&isAdmin());if(card.hidden)return;const c=$('pairbox');
+ c.innerHTML='<div class="ppl" id="pairList"></div>'+
+  '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn save" data-pair="tv">Pair a TV display</button><button class="btn save" data-pair="ipad">Pair a controller</button></div><div id="pairOut"></div>'+
+  '<p class="note">Open the TV or iPad link on the new screen and type the code there. Each code works once, for 15 minutes. Unpairing a screen disconnects it right away.</p>';
+ c.querySelectorAll('[data-pair]').forEach(b=>b.onclick=async()=>{try{const r=await api('/pair',{body:{role:b.dataset.pair}});
+  $('pairOut').innerHTML='<div class="up" style="margin:12px 0"><span class="note">Code for the '+(b.dataset.pair==='tv'?'TV display':'controller')+'</span><b style="font:800 40px Figtree;letter-spacing:.14em;color:var(--lime)">'+r.code+'</b><span class="note">Works once, for '+r.minutes+' minutes.</span></div>'}catch(e){$('pairOut').innerHTML='<p class="note">'+esc(e.message)+'</p>'}});
+ pairList()}
+let pairSig='';
+async function pairList(){const l=$('pairList');if(!l||!isAdmin())return;let d;try{d=await api('/devices',{quiet:1})}catch(e){return}
+ const sig=JSON.stringify(d.devices.map(x=>x.id));if(sig===pairSig&&l.childElementCount)return;pairSig=sig;
+ const ago=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric'});
+ l.innerHTML=d.devices.length?d.devices.map(x=>'<div class="pr"><div class="who"><b>'+(x.role==='tv'?'TV Display':'Controller Display')+'</b><span>'+esc(x.name)+' · paired '+ago(x.created)+'</span></div><div class="ctl"><button class="xbtn" data-unpair="'+esc(x.id)+'" title="Unpair this screen" aria-label="Unpair this screen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>').join(''):'<p class="note">No screens paired yet.</p>';
+ if($('pairOut')&&d.devices.length&&sig!=='[]')$('pairOut').innerHTML=$('pairOut').innerHTML; // keep any code on show
+ l.querySelectorAll('[data-unpair]').forEach(b=>b.onclick=async()=>{if(!confirm('Unpair this screen? It disconnects now and needs a new code to reconnect.'))return;try{await api('/devices/remove',{body:{id:b.dataset.unpair}})}catch(e){alert(e.message)}pairSig='';pairList();relayCheck()})}
 /* the live stream comes from the relay, so show its real address once it's known */
 Relay.find().then(b=>{if(b&&$('hlsUrl'))$('hlsUrl').value=b+'/live.m3u8'}).catch(()=>{});
 async function relayCheck(){clearTimeout(relayCk);const dot=$('relayDot'),box=$('relayDevs');if(!dot)return;
- const b=await Relay.find();let st=null;if(b)try{const r=await fetch(b+'/status',{cache:'no-store'});if(r.ok)st=await r.json()}catch(e){}
+ const b=await Relay.find();let st=null;if(b&&SESS)try{const r=await fetch(b+'/status',{cache:'no-store',headers:{Authorization:'Bearer '+SESS}});if(r.ok)st=await r.json()}catch(e){}
  dot.classList.toggle('ok',!!st);
  const row=(on,role,txt)=>'<div class="dev"><span class="cdot'+(on?' ok':'')+'"></span><b>'+role+'</b><span>'+txt+'</span></div>';
  if(!st)box.innerHTML=row(false,'Device Connection',b?'Not answering':'Not set up');
  else{const d=st.devices||[],ago=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   const list=(role,name)=>{const m=d.filter(x=>x.role===role);return m.length?m.map(x=>row(true,name,esc(x.dev||'Unknown device')+' · since '+ago(x.since))).join(''):row(false,name,'Not connected')};
   box.innerHTML=list('tv','TV Display')+list('ipad','Controller Display')}
- if(!$('v3').hidden&&screen===2)relayCk=setTimeout(relayCheck,5000)}
-let screen=1;function tab(n){if(n<3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3,4].forEach(k=>$('v'+k).hidden=n!==k);if(n===3&&screen===2)relayCheck();
+ if(!$('v3').hidden&&screen===2){pairList();relayCk=setTimeout(relayCheck,5000)}}
+let screen=1;function tab(n){if(n<3)screen=n;[1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',screen===k));[1,2,3,4].forEach(k=>$('v'+k).hidden=n!==k);if(n===3&&screen===2){relayCheck();pairBox()}
  // Settings and Profile each turn into a Back button while open; the other one steps aside
  const side=n>2;document.querySelector('.tabs').style.visibility=side?'hidden':'';
  document.querySelector('#t3 .lbSet').hidden=n===3;document.querySelector('#t3 .lbBack').hidden=n!==3;
@@ -1682,7 +1756,7 @@ let relayT;const relayout=()=>{clearTimeout(relayT);relayT=setTimeout(()=>{windo
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',relayout);
 window.addEventListener('load',relayout);
 if(!APP)initEditor();
-if(LIVE)realFonts(KIT).then(r=>{if(r){rebuild();prebuild()}});
+if(LIVE)brandReady.then(()=>realFonts(KIT)).then(r=>{if(r){rebuild();prebuild()}});
 requestAnimationFrame(tick);requestAnimationFrame(tick2);
 }else{
 /* render mode: the bare 1920x1080 stage, content from content.json, real fonts when the kit loads */
@@ -1690,7 +1764,7 @@ document.documentElement.classList.add('rm');playing=false;
 (async()=>{
  const c=await fetch('content.json',{cache:'no-store'}).then(r=>r.json());
  data=c;
- const real=c.fontKit?await realFonts(c.fontKit):'';
+ await brandReady;const real=c.fontKit?await realFonts(c.fontKit):'';
  await (document.fonts?document.fonts.ready:Promise.resolve());
  await Promise.race([faceScan(),new Promise(r=>setTimeout(r,90000))]); // frame photos around faces before drawing
  rebuild();

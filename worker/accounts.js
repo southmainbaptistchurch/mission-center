@@ -12,6 +12,8 @@ const SESSION_DAYS = 30, INVITE_DAYS = 7;
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const rand = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+const sha = async s => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+const PAIR_MIN = 15;
 async function hashPw(pw, salt) {
   const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 100000 }, key, 256);
@@ -35,28 +37,82 @@ const ROLES = ['admin', 'editor', 'viewer'];
 const roleOf = r => ROLES.includes(r) ? r : 'editor';
 const pub = u => u && { email: u.email, name: u.name, role: u.role };
 
+// ---- signing in to GitHub as the church's GitHub App (short-lived keys made on demand)
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const derLen = n => n < 128 ? [n] : n < 256 ? [0x81, n] : n < 65536 ? [0x82, n >> 8, n & 255] : [0x83, n >> 16, (n >> 8) & 255, n & 255];
+function pemToPkcs8(pem) {
+  const body = Uint8Array.from(atob(pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), c => c.charCodeAt(0));
+  if (!/BEGIN RSA PRIVATE KEY/.test(pem)) return body; // already PKCS#8
+  // GitHub gives an RSA (PKCS#1) key; wrap it the way Web Crypto expects
+  const alg = [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
+  const oct = [0x04, ...derLen(body.length)], ver = [0x02, 0x01, 0x00];
+  const inner = ver.length + alg.length + oct.length + body.length;
+  const out = new Uint8Array([0x30, ...derLen(inner), ...ver, ...alg, ...oct, ...body]);
+  return out;
+}
+async function appJwt(appId, pem) {
+  const key = await crypto.subtle.importKey('pkcs8', pemToPkcs8(pem), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const now = Math.floor(Date.now() / 1000);
+  const data = b64u(enc.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))) + '.' + b64u(enc.encode(JSON.stringify({ iat: now - 60, exp: now + 540, iss: String(appId) })));
+  return data + '.' + b64u(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(data)));
+}
+
 export class Accounts {
-  constructor(state, env) { this.state = state; this.env = env; this.st = state.storage; }
+  constructor(state, env) { this.state = state; this.env = env; this.st = state.storage; this.appTok = null; }
+
+  hasApp() { return !!(this.env.GH_APP_ID && this.env.GH_APP_KEY); }
+  // the key used for GitHub: the GitHub App when it's set up, otherwise the pasted personal key
+  async ghKey() {
+    if (this.hasApp()) {
+      if (this.appTok && this.appTok.exp - Date.now() > 5 * 60000) return this.appTok.t;
+      try {
+        const jwt = await appJwt(this.env.GH_APP_ID, this.env.GH_APP_KEY);
+        const h = { Authorization: 'Bearer ' + jwt, Accept: 'application/vnd.github+json', 'User-Agent': 'mission-center-editor' };
+        let inst = await this.st.get('appinst');
+        if (!inst) {
+          const r = await fetch(this.env.GITHUB_API + '/repos/' + this.env.OWNER + '/' + this.env.REPO + '/installation', { headers: h });
+          if (!r.ok) throw new Error('install ' + r.status);
+          inst = (await r.json()).id; await this.st.put('appinst', inst);
+        }
+        const r = await fetch(this.env.GITHUB_API + '/app/installations/' + inst + '/access_tokens', { method: 'POST', headers: h });
+        if (!r.ok) { if (r.status === 404) await this.st.delete('appinst'); throw new Error('token ' + r.status); }
+        const j = await r.json();
+        this.appTok = { t: j.token, exp: Date.parse(j.expires_at) || Date.now() + 3600000 };
+        return this.appTok.t;
+      } catch (e) { this.appErr = e.message; /* fall back to the personal key below */ }
+    }
+    return this.st.get('ghkey');
+  }
 
   json(data, status = 200) { return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } }); }
   err(message, status = 400) { return this.json({ error: message }, status); }
 
   async users() { return (await this.st.get('users')) || {}; }
+  async device(key) {
+    if (!key) return null;
+    const hk = 'dev:' + await sha(key), d = await this.st.get(hk);
+    if (d && Date.now() - (d.seen || 0) > 3600000) { d.seen = Date.now(); await this.st.put(hk, d); }
+    return d || null;
+  }
   async saveUsers(u) { await this.st.put('users', u); }
 
   async session(req) {
     const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-    if (!t) return null;
-    const s = await this.st.get('sess:' + t);
-    if (!s || s.exp < Date.now()) { if (s) await this.st.delete('sess:' + t); return null; }
+    return t ? this.sessionFor(t) : null;
+  }
+  async sessionFor(t) {
+    const hk = 'sess:' + await sha(t);
+    let s = await this.st.get(hk);
+    if (!s) { const old = await this.st.get('sess:' + t); if (old) { s = old; await this.st.put(hk, s); await this.st.delete('sess:' + t); } } // older sessions were stored unhashed
+    if (!s || s.exp < Date.now()) { if (s) await this.st.delete(hk); return null; }
     const u = (await this.users())[s.email];
-    if (!u) { await this.st.delete('sess:' + t); return null; }
-    if (s.exp - Date.now() < (SESSION_DAYS - 1) * DAY) { s.exp = Date.now() + SESSION_DAYS * DAY; await this.st.put('sess:' + t, s); } // keep active people signed in
-    return { token: t, user: u };
+    if (!u) { await this.st.delete(hk); return null; }
+    if (s.exp - Date.now() < (SESSION_DAYS - 1) * DAY) { s.exp = Date.now() + SESSION_DAYS * DAY; await this.st.put(hk, s); } // keep active people signed in
+    return { key: hk, user: u };
   }
   async newSession(email) {
     const t = rand(32);
-    await this.st.put('sess:' + t, { email, exp: Date.now() + SESSION_DAYS * DAY });
+    await this.st.put('sess:' + await sha(t), { email, exp: Date.now() + SESSION_DAYS * DAY });
     return t;
   }
 
@@ -79,6 +135,33 @@ export class Accounts {
     if (p === '/state') {
       const u = await this.users();
       return this.json({ setup: Object.keys(u).length > 0, key: !!(await this.st.get('ghkey')) });
+    }
+
+    // ---- used only inside the relay to check a sign-in or a screen's key (the front door refuses it from outside)
+    if (p === '/_who' && req.method === 'POST') {
+      const b = await body();
+      if (b.session) { const s = await this.sessionFor(String(b.session)); if (s) return this.json({ kind: 'user', role: s.user.role, name: s.user.name, id: s.user.email }); }
+      if (b.device) { const d = await this.device(String(b.device)); if (d) return this.json({ kind: 'device', role: d.role, name: d.name, id: d.id }); }
+      return this.err('Not signed in.', 401);
+    }
+    // ---- screens (TV display, iPad controller): a one-time code from an admin gives the screen its own key
+    if (p === '/device' && req.method === 'GET') {
+      const d = await this.device(req.headers.get('X-Device-Key') || '');
+      return d ? this.json({ role: d.role, name: d.name }) : this.err('This screen isn’t paired.', 401);
+    }
+    if (p === '/pair/claim' && req.method === 'POST') {
+      const f = (await this.st.get('pairfail')) || { n: 0, t: 0 };
+      if (f.n >= 10 && Date.now() - f.t < PAIR_MIN * 60000) return this.err('Too many wrong codes. Wait 15 minutes, then make a new code.', 429);
+      const b = await body(), code = String(b.code || '').replace(/\D/g, ''), pk = 'pair:' + code, pr = code.length === 6 && await this.st.get(pk);
+      if (!pr || pr.exp < Date.now()) {
+        await this.st.put('pairfail', { n: (Date.now() - f.t < PAIR_MIN * 60000 ? f.n : 0) + 1, t: Date.now() });
+        return this.err('That code didn’t work. Check it, or make a new one in the editor.', 401);
+      }
+      await this.st.delete(pk);
+      const key = rand(32), id = rand(6), d = { id, role: pr.role, name: String(b.name || '').slice(0, 120) || (pr.role === 'tv' ? 'TV display' : 'Controller'), created: Date.now(), seen: Date.now() };
+      const hk = 'dev:' + await sha(key);
+      await this.st.put(hk, d); await this.st.put('devid:' + id, hk);
+      return this.json({ key, role: d.role });
     }
 
     if (p === '/setup' && req.method === 'POST') {
@@ -132,8 +215,12 @@ export class Accounts {
     if (!s) return this.err('Please sign in again.', 401);
     const me = s.user, admin = me.role === 'admin';
 
-    if (p === '/me') return this.json({ user: pub(me), key: !!(await this.st.get('ghkey')) });
-    if (p === '/logout' && req.method === 'POST') { await this.st.delete('sess:' + s.token); return this.json({ ok: true }); }
+    if (p === '/me') return this.json({ user: pub(me), key: !!(await this.st.get('ghkey')), app: this.hasApp(), appOk: this.hasApp() ? !!(await this.ghKey()) && !this.appErr : false });
+    if (p === '/logout' && req.method === 'POST') { await this.st.delete(s.key); return this.json({ ok: true }); }
+    if (p === '/logout-all' && req.method === 'POST') {
+      for (const [k, v] of await this.st.list({ prefix: 'sess:' })) if (v.email === me.email) await this.st.delete(k);
+      return this.json({ ok: true });
+    }
     if (p === '/password' && req.method === 'POST') {
       const b = await body();
       if ((await hashPw(String(b.old || ''), me.salt)) !== me.hash) return this.err('Your current password isn’t right.', 401);
@@ -181,6 +268,27 @@ export class Accounts {
       for (const [k, v] of await this.st.list({ prefix: 'inv:' })) if (v.email === email) await this.st.delete(k);
       return this.json({ ok: true });
     }
+    if (p === '/pair' && req.method === 'POST') {
+      const b = await body(), role = b.role === 'ipad' ? 'ipad' : 'tv';
+      let code; do { code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)); } while (await this.st.get('pair:' + code));
+      await this.st.put('pair:' + code, { role, by: me.email, exp: Date.now() + PAIR_MIN * 60000 });
+      return this.json({ code, minutes: PAIR_MIN });
+    }
+    if (p === '/devices' && req.method === 'GET') {
+      const out = [];
+      for (const [, hk] of await this.st.list({ prefix: 'devid:' })) { const d = await this.st.get(hk); if (d) out.push(d); }
+      return this.json({ devices: out.sort((a, b) => a.created - b.created) });
+    }
+    if (p === '/devices/remove' && req.method === 'POST') {
+      const b = await body(), id = String(b.id || ''), hk = await this.st.get('devid:' + id);
+      if (hk) { await this.st.delete(hk); await this.st.delete('devid:' + id); }
+      try { await this.env.RELAY.get(this.env.RELAY.idFromName('main')).fetch(new Request('https://relay/kick?id=' + encodeURIComponent(id), { method: 'POST' })); } catch (e) {}
+      return this.json({ ok: true });
+    }
+    if (p === '/ghkey/remove' && req.method === 'POST') {
+      if (!this.hasApp() || !(await this.ghKey()) || this.appErr) return this.err('Set up the GitHub App first, so saving keeps working.');
+      await this.st.delete('ghkey'); return this.json({ ok: true });
+    }
     if (p === '/ghkey' && req.method === 'POST') {
       const b = await body(), bad = await this.checkKey(String(b.ghKey || ''));
       if (bad) return this.err(bad);
@@ -192,7 +300,7 @@ export class Accounts {
 
   // Everything the editor needs when it opens, fetched from GitHub side by side here (one trip for the browser).
   async load() {
-    const key = await this.st.get('ghkey');
+    const key = await this.ghKey();
     if (!key) return this.err('The editor has no GitHub key yet. An admin can add one in Settings.', 503);
     const base = this.env.GITHUB_API + '/repos/' + this.env.OWNER + '/' + this.env.REPO;
     const get = async path => {
@@ -215,14 +323,14 @@ export class Accounts {
         ...snames.map(async n => { scheduled['scheduled/' + n] = await file('scheduled/' + n); })]);
       return this.json({ months, scheduled, content, partners, liveCommit: (commits && commits[0]) || null });
     } catch (e) {
-      if (e.message === 'key') return this.err('The editor’s GitHub key stopped working (it may have expired). An admin can add a new one in Settings.', 502);
+      if (e.message === 'key') { this.appTok = null; return this.err('The editor’s GitHub key stopped working (it may have expired). An admin can add a new one in Settings.', 502); }
       return this.err(e.message, 502);
     }
   }
 
   // GitHub, on behalf of a signed-in person. Only this repo, only what the editor uses.
   async github(req, url, path, me) {
-    const key = await this.st.get('ghkey');
+    const key = await this.ghKey();
     if (!key) return this.err('The editor has no GitHub key yet. An admin can add one in Settings.', 503);
     const m = req.method;
     if (m !== 'GET' && me.role === 'viewer') return this.err('Viewers can look but not change anything.', 403);
