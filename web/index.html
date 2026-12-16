@@ -308,6 +308,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 .btn.live{background:var(--lime);border-color:#c9cc4f;color:#2c3427}
 .btn.live:hover{border-color:var(--olive)}
 .btn.save{background:var(--olive);color:#f3f5ee;border-color:var(--olive)}
+.upwrap{margin:0 0 12px;max-width:520px}.upwrap .up{max-width:none}.upwrap .uph{align-items:center}.upwrap .pct{margin-left:auto}.xbtn.sm{width:30px;height:30px;border-radius:8px}
 .glnote{font-size:14px;color:var(--mute);margin:0 0 12px;min-height:1px}
 .glnote b{color:var(--ink)}
 .glnote a{color:inherit}
@@ -387,6 +388,7 @@ html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-
   <button class="btn save" id="save" disabled>Save</button>
   <button class="btn live" id="golive">Go Live</button>
  </div>
+ <div class="upwrap" id="upwrap" hidden></div>
  <div class="glnote" id="glnote"></div>
  <div class="empty" id="empty" hidden></div>
  <div class="warn" id="warn" role="alert" hidden></div>
@@ -1036,19 +1038,46 @@ $('golive').onclick=async()=>{if(busy)return;
   catch(e){busy=false;status();if(e instanceof Conflict)conflictNote(e,NOW,()=>go(true));else note('<span class="bad">Couldn’t go live.</span> '+esc(e.message))}};
  go(false)};
 
-async function watchRender(sha){
- const t0=Date.now(),EST=1100;let done=false;  // a 4K 60fps render plus publish usually takes about 18 minutes
- note('<div class="up"><div class="uph"><b>Uploading</b><span class="pct" id="pbp">0%</span></div><div class="pbar"><i id="pbi"></i></div></div>');
- const setP=v=>{const i=$('pbi'),t=$('pbp');if(i)i.style.width=v.toFixed(1)+'%';if(t)t.textContent=Math.floor(v)+'%'};
- const bar=()=>{if(done)return;if(!$('pbi'))return;const x=(Date.now()-t0)/1000/EST;setP(Math.min(.95,x<1?x:1-.05/(x))*100);setTimeout(bar,1000)};bar();
- const step=async()=>{let run=null;try{const r=await gh('/actions/runs?head_sha='+sha+'&per_page=5');run=(r.workflow_runs||[]).find(x=>/render/i.test(x.name))}catch(e){}
-  if(run&&run.status==='completed'){done=true;
-   if(run.conclusion==='success'){setP(100);liveInfo={key:NOW,label:label(NOW),when:when(new Date().toISOString())};
-    setTimeout(()=>{liveLine();note('<span class="ok">Live</span>')},1200)}
-   else note('<span class="bad">Upload failed.</span> <a href="'+run.html_url+'" target="_blank" rel="noopener">See why</a>');return}
-  if(!run&&Date.now()-t0>4*60000){done=true;note('<span class="ok">Saved.</span> No new video was needed, so the TVs keep showing what’s already live.');return}
-  if(Date.now()-t0<30*60000)setTimeout(step,15000)};
- step()}
+/* ---------- the upload (render) after Go Live ----------
+   The render runs on GitHub on its own, so this only watches it. It has its own spot on the page, keeps going while you
+   edit other months, and picks up again after a refresh or on another computer. Admins can cancel it. */
+const UP={on:false,sha:'',id:0,t0:0,label:'',title:''},EST=1100; // a 4K 60fps render plus publish usually takes about 18 minutes
+const upLabel=t=>{const m=/^Go Live: (.+?)(?: \(|$)/.exec(t||'');return m?m[1]:'the latest update'};
+function upSet(v){const i=$('pbi'),t=$('pbp');if(i)i.style.width=v.toFixed(1)+'%';if(t)t.textContent=Math.floor(v)+'%'}
+function upShow(){const w=$('upwrap');w.hidden=!UP.on;if(!UP.on){w.innerHTML='';return}
+ w.innerHTML='<div class="up"><div class="uph"><b>Uploading '+esc(UP.label)+' to the TVs</b><span class="pct" id="pbp">0%</span>'+
+  (isAdmin()||!LIVE?'<button class="xbtn sm" id="upX" title="Cancel upload" aria-label="Cancel upload"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div><div class="pbar"><i id="pbi"></i></div></div>';
+ const x=$('upX');if(x)x.onclick=upCancel;upTick()}
+function upTick(){if(!UP.on)return;const x=(Date.now()-UP.t0)/1000/EST;upSet(Math.min(.95,x<1?x:1-.05/x)*100)}
+setInterval(upTick,1000);
+function upEnd(html){UP.on=false;upShow();if(html)note(html)}
+async function upPoll(){if(!UP.on)return;let run=null;
+ try{if(UP.id)run=await gh('/actions/runs/'+UP.id);else{const r=await gh('/actions/runs?head_sha='+UP.sha+'&per_page=5');run=(r.workflow_runs||[]).find(x=>/render/i.test(x.name))||null;
+   if(run){UP.id=run.id;UP.t0=Date.parse(run.run_started_at||run.created_at)||UP.t0}}}catch(e){}
+ if(!UP.on)return;
+ if(run&&run.status==='completed'){
+  if(run.conclusion==='success'){upSet(100);liveInfo={key:NOW,label:label(NOW),when:when(new Date().toISOString())};setTimeout(()=>{liveLine();upEnd('<span class="ok">Live.</span> '+esc(UP.label)+' is on the TVs.')},1200)}
+  else if(run.conclusion==='cancelled')upEnd('<span class="bad">Upload canceled.</span> The TVs keep showing what they showed before.');
+  else upEnd('<span class="bad">Upload failed.</span> <a href="'+run.html_url+'" target="_blank" rel="noopener">See why</a>');return}
+ if(!run&&Date.now()-UP.t0>4*60000){upEnd('<span class="ok">Saved.</span> No new video was needed, so the TVs keep showing what’s already live.');return}
+ setTimeout(upPoll,15000)}
+function watchRender(sha,run){Object.assign(UP,{on:true,sha,id:run?run.id:0,t0:run?(Date.parse(run.run_started_at||run.created_at)||Date.now()):Date.now(),title:run?run.display_title:'Go Live: '+label(NOW)});
+ UP.label=upLabel(UP.title);upShow();upPoll()}
+/* after a refresh, on another computer, or when someone else pressed Go Live: show the render that's under way */
+async function upResume(){if(!LIVE||!ME||UP.on)return;try{const r=await gh('/actions/runs?per_page=10');
+ const run=(r.workflow_runs||[]).find(x=>/render/i.test(x.name)&&x.status!=='completed');if(run)watchRender(run.head_sha,run)}catch(e){}}
+async function upCancel(){if(!UP.on)return;if(!confirm('Cancel this upload? The TVs keep showing what they show now.'))return;
+ const x=$('upX');if(x)x.disabled=true;
+ try{if(!UP.id){const r=await gh('/actions/runs?head_sha='+UP.sha+'&per_page=5');const run=(r.workflow_runs||[]).find(x=>/render/i.test(x.name));if(run)UP.id=run.id}
+  if(UP.id)await gh('/actions/runs/'+UP.id+'/cancel',{method:'POST',body:{}});
+  // put the "live" month back to what the TVs are still showing, without starting another render
+  if(/^Go Live/.test(UP.title)){const c=await gh('/git/commits/'+UP.sha),par=c.parents&&c.parents[0]&&c.parents[0].sha;
+   const prev=par&&await gh('/contents/web/content.json?ref='+par,{ok404:true});
+   if(prev){await GH.commit([{path:'web/content.json',text:unb64(prev.content)}],'Cancel Go Live: '+UP.label+' [skip ci]');
+    try{const p=JSON.parse(unb64(prev.content));if(MONTHS.includes(p.m)){const k=keyOf(p.m,p.y);liveInfo={key:k,label:label(k),when:''}}}catch(e){}}}
+  liveLine();upEnd('<span class="bad">Upload canceled.</span> The TVs keep showing what they showed before.');
+  Relay.send({t:'upcancel'})}
+ catch(e){if(x)x.disabled=false;note('<span class="bad">Couldn’t cancel.</span> '+esc(e.message))}}
 
 /* ---------- accounts (live editor only) ---------- */
 /* passwords follow Apple Account rules (the server checks the same thing) */
@@ -1066,7 +1095,7 @@ function connectBox(){accountBox()}
 function signedOut(){SESS=null;ME=null;ls.set('mc_session',null);authShow()}
 function authDone(j){SESS=j.token;ME=j.user;ls.set('mc_session',SESS);ls.set('mc_token',null);
  const a=$('auth');if(a)a.remove();document.documentElement.classList.remove('authing');if(QS.get('invite'))history.replaceState(null,'',location.pathname);
- accountBox();loadAll();pload();edSync()}
+ accountBox();loadAll().then(upResume);pload();edSync()}
 /* the sign-in screen: sign in, first-time setup, or accepting an invite */
 async function authShow(){if(!LIVE||APP)return;let a=$('auth');if(!a){a=document.createElement('div');a.id='auth';document.body.appendChild(a)}document.documentElement.classList.add('authing');scrollTo(0,0);
  const box=(h,inner)=>{a.innerHTML='<form class="box" id="aForm" method="post" action="#" autocomplete="on"><div class="logo"></div><h1>'+h+'</h1>'+inner.replace(/<button class="btn save" id="aGo"/,'<button type="submit" class="btn save" id="aGo"').replace(/<button class="btn" id="aBack"/,'<button type="button" class="btn" id="aBack"')+'<div class="msg" id="aMsg"></div></form>';addEyes(a)};
@@ -1141,7 +1170,7 @@ async function initEditor(){
  if(!LIVE){accountBox();loadAll();return}
  if(SESS){try{ME=(await api('/me',{quiet:1})).user}catch(e){if(e.status===401){SESS=null;ls.set('mc_session',null)}}}
  if(!ME){authShow();accountBox();return}
- accountBox();loadAll();pload();edSync()}
+ accountBox();loadAll().then(upResume);pload();edSync()}
 window.addEventListener('beforeunload',e=>{if(Object.keys(drafts).some(isDirty)){e.preventDefault();e.returnValue=''}});
 
 /* real Adobe fonts (render, and the live editor) */
@@ -1580,9 +1609,10 @@ async function pload(){if(LIVE&&!APP&&!ME)return;try{let d=null;
 let edSyncOn=false;
 function edSync(){if(edSyncOn||!LIVE||APP)return;edSyncOn=true;
  Relay.start((ev,m)=>{if(ev==='open'){Relay.send({t:'hello',role:'editor',dev:who()});return}if(ev!=='msg')return;
+  if(m.t==='upcancel'){if(UP.on)upEnd('<span class="bad">Upload canceled.</span>');return}
   if(m.t!=='saved')return;const by=esc(m.by||'Someone');
   if(m.kind==='month'&&m.key){const k=m.key;
-   if(m.live){liveInfo={key:k,label:label(k),when:when(new Date().toISOString())}}
+   if(m.live){setTimeout(upResume,20000)}
    if(isDirty(k)){if(editing===k){note('<span class="bad">'+by+' just saved '+esc(label(k))+'.</span> You have unsaved edits here. <button class="linkbtn" id="syTheirs">Load their version</button> or keep editing and save to replace it.');$('syTheirs').onclick=()=>reloadMonth(k,true)}}
    else reloadMonth(k,false).then(()=>{if(editing===k)note('<span class="ok">'+by+' saved '+esc(label(k))+(m.live?' and sent it to the TVs':'')+'.</span> You’re seeing their version.');else liveLine()})}
   if(m.kind==='partners'){

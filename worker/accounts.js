@@ -223,8 +223,10 @@ export class Accounts {
     if (!key) return this.err('The editor has no GitHub key yet. An admin can add one in Settings.', 503);
     const m = req.method;
     if (m !== 'GET' && me.role === 'viewer') return this.err('Viewers can look but not change anything.', 403);
+    if (m === 'POST' && /^\/actions\/runs\/\d+\/cancel$/.test(path) && me.role !== 'admin') return this.err('Only an admin can cancel an upload.', 403);
     const allowed = m === 'GET' ||
       (m === 'POST' && /^\/git\/(blobs|trees|commits)$/.test(path)) ||
+      (m === 'POST' && /^\/actions\/runs\/\d+\/cancel$/.test(path)) ||
       (m === 'PATCH' && path === '/git/refs/heads/main');
     if (!allowed) return this.err('Not allowed.', 403);
     let payload;
