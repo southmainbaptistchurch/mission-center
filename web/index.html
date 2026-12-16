@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l8GuB/iw8dLiKehBoWaNQDc/1hdwQ+WU+sucHL7ajQw=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="a803292d62b3"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l8GuB/iw8dLiKehBoWaNQDc/1hdwQ+WU+sucHL7ajQw=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="mc-build" content="a2aaa3dc8cd4"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission Center Editor</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3e4938">
@@ -264,7 +264,8 @@ textarea{resize:vertical;min-height:130px;line-height:1.4}
 .tog input{width:auto}
 .rm body{margin:0;overflow:hidden;background:#000}
 .rm .wrap{padding:0!important;max-width:none;margin:0}
-.rm .topbar,.rm .foot,.rm header,.rm #v2,.rm #v3,.rm #v1>*:not(.tv){display:none!important}
+.rm .topbar,.rm .foot,.rm header,.rm #v2,.rm #v3,.rm #v1>*:not(.tv):not(.split),.rm .lcol>*:not(.tv),.rm .rcol{display:none!important}
+.rm .split{display:block!important}.rm .lcol{position:static!important;max-height:none!important;overflow:visible!important;padding:0!important}html.rm,.rm body{background:#000!important}
 .rm .tv{padding:0;border-radius:0;background:none}
 .rm .screen{width:1920px;height:1080px;aspect-ratio:auto;border-radius:0}
 .rm .stage{transform:none!important}

@@ -32,6 +32,9 @@ page.on('requestfailed', r => { if (/typekit/.test(r.url())) console.error('font
 page.on('response', r => { if (/typekit/.test(r.url()) && r.status() >= 400) console.error('font response', r.status(), r.url().slice(0, 80)); });
 await page.goto(`http://localhost:${port}/index.html?render=1`);
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+// never ship a blank loop: the 1920x1080 stage must actually be on screen
+const box = await page.evaluate(() => { const r = document.querySelector('#st1') && document.querySelector('#st1').getBoundingClientRect(); return r ? [r.x, r.y, r.width, r.height].map(Math.round) : null; });
+if (!box || box[2] !== 1920 || box[3] !== 1080 || box[0] !== 0 || box[1] !== 0) { console.error('Stopping: the slides are not on screen in render mode (stage ' + JSON.stringify(box) + ').'); process.exit(1); }
 const { total, fonts, issues, fams, missing } = await page.evaluate(() => { const f = {}; document.fonts.forEach(x => { f[x.family + ' ' + x.weight + ' ' + x.style] = x.status; }); return { total: window.__total, fonts: window.__fonts, issues: window.__issues, fams: f, missing: window.__fontsMissing || [] }; });
 console.log('font faces seen:', JSON.stringify(fams));
 console.log(`fonts: ${fonts}`);
