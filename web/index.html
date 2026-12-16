@@ -34,7 +34,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 .foot{margin:56px 0 0;padding:28px 0 8px;border-top:1px solid var(--line);display:flex;justify-content:center}
 .foot img{height:44px;width:auto;display:block}
 header{display:grid;gap:14px;margin-bottom:18px}
-.viewonly #save,.viewonly #golive,.viewonly #undo,.viewonly #redo,.viewonly #psave,.viewonly #pundo,.viewonly #predo,.viewonly #addFocus,.viewonly #addPartner,.viewonly #copyPrev{display:none!important}
+.viewonly #save,.viewonly #golive,.viewonly #sched,.viewonly #undo,.viewonly #redo,.viewonly #psave,.viewonly #pundo,.viewonly #predo,.viewonly #addFocus,.viewonly #addPartner,.viewonly #copyPrev{display:none!important}
 .navbtns{display:flex;gap:8px}.navbtns .btn[hidden]{display:none}
 .nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .setbtn{display:inline-flex;align-items:center;justify-content:center}.setbtn span{display:inline-flex;gap:8px;align-items:center;line-height:1}.setbtn span[hidden]{display:none}.setbtn svg{display:block;flex:none}
@@ -387,6 +387,7 @@ html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-
   <span class="grow"></span>
   <button class="btn save" id="save" disabled>Save</button>
   <button class="btn live" id="golive">Go Live</button>
+  <button class="btn live" id="sched" hidden>Schedule</button>
  </div>
  <div class="upwrap" id="upwrap" hidden></div>
  <div class="glnote" id="glnote"></div>
@@ -449,8 +450,8 @@ html.authing,html.authing body{overflow:hidden!important;height:100%;overscroll-
   <div id="setFocus" class="set">
   <div class="card">
    <h3>TV stream</h3>
-   <p class="note">Paste this link into ProDisplay on the Focus Display Apple TV. It always plays whatever is live.</p>
-   <div class="copyrow"><input id="hlsUrl" readonly value="https://southmainbaptistchurch.github.io/mission-center/hls/index.m3u8" aria-label="Focus Display stream link"><button class="btn save" data-copy="hlsUrl">Copy</button></div>
+   <p class="note">Paste this link into ProDisplay on the Focus Display Apple TV. It’s a live stream, so new months and Go Live updates appear on the TV by themselves, with no need to reopen it.</p>
+   <div class="copyrow"><input id="hlsUrl" readonly value="https://mission-center-relay.southmain.workers.dev/live.m3u8" aria-label="Focus Display stream link"><button class="btn save" data-copy="hlsUrl">Copy</button></div>
    <p class="note">Other links: <a href="https://southmainbaptistchurch.github.io/mission-center/" target="_blank" rel="noopener">watch the live loop</a> · <a href="https://southmainbaptistchurch.github.io/mission-center/loop.mp4" target="_blank" rel="noopener">download it as an MP4</a></p>
   </div>
   <div class="card">
@@ -900,14 +901,19 @@ function status(){
  $('save').disabled=busy||!dirty;$('golive').disabled=busy;
  const st=$('sstat');st.className='sstat'+(dirty?' dirty':'');
  st.textContent=busy?busy:dirty?'Unsaved changes':saved[editing]?'Saved':'Not saved yet';
- $('golive').textContent='Go Live';$('golive').hidden=editing!==NOW||(LIVE&&!isAdmin());
+ $('golive').textContent='Go Live';$('golive').hidden=editing!==NOW||(LIVE&&!isAdmin());$('sched').hidden=!LIVE||!isAdmin()||editing<=NOW;$('sched').textContent='Schedule for '+firstOf(editing);
  monthList()}
 
 function note(html){$('glnote').innerHTML=html}
+function futureLine(k){const st=schedState(k),d=nameOf(k).m+' 1';
+ if(UP.on&&upPre()&&UP.label===label(k))return '<b>'+label(k)+'</b> is being prepared. It goes on the TVs at midnight on '+d+'.';
+ if(st==='ready')return '<span class="ok">Scheduled.</span> <b>'+label(k)+'</b> is ready and goes on the TVs at midnight on '+d+'.';
+ if(st==='changed')return '<b>'+label(k)+'</b> changed since it was scheduled.'+(isAdmin()?' Press <b>Schedule</b> again to prepare the new version.':'')+' Otherwise it renders at midnight on '+d+' (about 18 minutes).';
+ return '<b>'+label(k)+'</b> goes on the TVs on '+d+(saved[k]?'':' once it’s saved')+'.'+(isAdmin()&&LIVE?' Press <b>Schedule</b> to prepare it ahead of time so it switches right at midnight.':'')}
 function liveLine(){
  if(!LIVE){note('This is the design draft: <b>Save</b> keeps months in this browser. To send to the TVs, use the live editor at <a href="'+EDITOR_URL+'" target="_blank" rel="noopener">'+EDITOR_URL.replace('https://','')+'</a>.');return}
  note((liveInfo?'On the TVs now: <b>'+esc(liveInfo.label)+'</b>'+(liveInfo.when?', sent '+liveInfo.when:'')+'. ':'')+
-  (isViewer()?'You can view everything here. Ask an admin if you need to make changes.':editing===NOW?(LIVE&&ME&&!isAdmin()?'An admin sends this month to the TVs with Go Live.':'<b>Go Live</b> sends this month to the TVs.'):'<b>'+label(editing)+'</b> goes on the TVs by itself just after midnight on '+nameOf(editing).m+' 1, once it\u2019s saved.')+
+  (isViewer()?'You can view everything here. Ask an admin if you need to make changes.':editing===NOW?(LIVE&&ME&&!isAdmin()?'An admin sends this month to the TVs with Go Live.':'<b>Go Live</b> sends this month to the TVs.'):futureLine(editing))+
   '');
  const ts=$('toSet');if(ts)ts.onclick=()=>tab(3)}
 
@@ -944,7 +950,9 @@ async function gh0(path,opt={}){if(!Relay.base)await Relay.find();
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const b64=str=>{const b=new TextEncoder().encode(str);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)};
 const fileB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(f)});
-const SHAS={};let PBUNDLE=null; // partners that came with the editor's first load // file -> the version this editor last loaded or saved (to catch two people saving the same thing)
+const SHAS={},SCHED={}; // SCHED: month -> the content that was scheduled (to tell if it changed since)
+const firstOf=k=>{const[y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const schedState=k=>!(k in SCHED)?'none':(isDirty(k)||SCHED[k]!==saved[k])?'changed':'ready';let PBUNDLE=null; // partners that came with the editor's first load // file -> the version this editor last loaded or saved (to catch two people saving the same thing)
 const readJSON=async(path,ref)=>{const f=await gh('/contents/'+path+(ref?'?ref='+ref:''),{ok404:true});if(!ref)SHAS[path]=f?f.sha:null;return f&&JSON.parse(unb64(f.content))};
 /* before saving: has someone else saved this file since we loaded it? */
 async function changedBy(path){if(!(path in SHAS))return null;const cur=await gh('/contents/'+path,{ok404:true}),now=cur?cur.sha:null;if(now===SHAS[path])return null;
@@ -958,6 +966,7 @@ const GH={
   if(B){for(const[path,f]of Object.entries(B.months||{})){if(!f)continue;SHAS[path]=f.sha;out[path.slice(7,14)]=JSON.parse(unb64(f.content))}
    SHAS['web/content.json']=B.content?B.content.sha:null;const live=B.content&&JSON.parse(unb64(B.content.content));
    PBUNDLE={at:Date.now(),f:B.partners};
+   Object.keys(SCHED).forEach(k=>delete SCHED[k]);for(const[path,f]of Object.entries(B.scheduled||{})){if(!f)continue;SHAS[path]=f.sha;try{SCHED[path.slice(10,17)]=clean(JSON.parse(unb64(f.content)))}catch(e){}}
    if(live&&MONTHS.includes(live.m)){const k=keyOf(live.m,live.y);if(!out[k])out[k]=live;liveInfo={key:k,label:label(k),when:B.liveCommit?when(B.liveCommit.commit.author.date):''}}
    return out}
   const dir=await gh('/contents/months',{ok404:true})||[];
@@ -1010,11 +1019,13 @@ async function doSave(k,goLive,force){
  const text=JSON.stringify(c,null,1)+'\n';let sha=null;
  if(LIVE){if(!force){const by=await changedBy('months/'+k+'.json');if(by)throw new Conflict(by,label(k))}
   // Go Live with exactly what's already on the TVs: nothing to render, so don't send an empty update
-  if(goLive&&!files.length&&SHAS['web/content.json']&&await blobSha(text)===SHAS['web/content.json']){saved[k]=clean(c);return 'same'}
-  files.push({path:'months/'+k+'.json',text});if(goLive)files.push({path:'web/content.json',text});
-  sha=await GH.commit(files,(goLive?'Go Live: ':'Save ')+label(k)+(who()?' ('+who()+')':''))}
+  if(goLive===true&&!files.length&&SHAS['web/content.json']&&await blobSha(text)===SHAS['web/content.json']){saved[k]=clean(c);return 'same'}
+  const sp='scheduled/'+k+'.json';
+  if(goLive==='schedule'&&!files.length&&SHAS[sp]&&await blobSha(text)===SHAS[sp]&&SHAS['months/'+k+'.json']===SHAS[sp]){saved[k]=clean(c);SCHED[k]=saved[k];return 'same'}
+  files.push({path:'months/'+k+'.json',text});if(goLive===true)files.push({path:'web/content.json',text});if(goLive==='schedule')files.push({path:sp,text});
+  sha=await GH.commit(files,(goLive==='schedule'?'Schedule: ':goLive?'Go Live: ':'Save ')+label(k)+(who()?' ('+who()+')':''))}
  else await Local.save(k,c);
- saved[k]=clean(c);swapUploads();if(LIVE)Relay.send({t:'saved',kind:'month',key:k,live:!!goLive,by:who()});return sha||true}
+ saved[k]=clean(c);if(goLive==='schedule')SCHED[k]=saved[k];swapUploads();if(LIVE)Relay.send({t:'saved',kind:'month',key:k,live:goLive===true,sched:goLive==='schedule',by:who()});return sha||true}
 /* someone else saved the same month first: load theirs, or keep mine */
 function conflictNote(e,k,retry){note('<span class="bad">'+esc(e.message)+'</span> <button class="linkbtn" id="cfTheirs">Load their version</button> or <button class="linkbtn" id="cfMine">Save mine over it</button>');
  $('cfTheirs').onclick=()=>reloadMonth(k,true);$('cfMine').onclick=retry}
@@ -1022,10 +1033,18 @@ async function reloadMonth(k,discard){try{const wasDirty=isDirty(k),d=await read
   if(discard||!wasDirty)delete drafts[k];if(editing===k)openMonth(k);else status()}catch(e){note('<span class="bad">Couldn’t load it.</span> '+esc(e.message))}}
 
 $('save').onclick=async function save(ev,force){if(busy)return;busy='Saving…';status();const k=editing;
- try{const ok=await doSave(k,false,force);if(ok)note('<span class="ok">Saved '+label(editing)+'.</span> '+(editing===NOW?(LIVE&&!isAdmin()?'An admin can send it to the TVs.':'Press <b>Go Live</b> when you want it on the TVs.'):'It goes on the TVs by itself on '+nameOf(editing).m+' 1.'))}
+ try{const ok=await doSave(k,false,force);if(ok)note('<span class="ok">Saved '+label(editing)+'.</span> '+(editing===NOW?(LIVE&&!isAdmin()?'An admin can send it to the TVs.':'Press <b>Go Live</b> when you want it on the TVs.'):futureLine(editing).replace(/^<span class="ok">Scheduled.<\/span> /,'').replace(/^<b>[^<]*<\/b> goes on/,'It goes on')))}
  catch(e){busy=false;status();if(e instanceof Conflict)conflictNote(e,k,()=>save(null,true));else note('<span class="bad">Couldn’t save.</span> '+esc(e.message));return}
  busy=false;status()};
 
+$('sched').onclick=async()=>{if(busy)return;const k=editing;
+ if(!isAdmin()){note('<span class="bad">Only an admin can schedule a month.</span>');return}
+ const iss=allIssues().filter(x=>!x.soft);if(iss.length){note('<span class="bad">Fix the warnings first.</span>');return}
+ const go=async force=>{busy='Scheduling…';status();
+  try{const sha=await doSave(k,'schedule',force);busy=false;status();
+   if(sha==='same'){liveLine();note('<span class="ok">Already scheduled.</span> '+esc(label(k))+' is ready for '+nameOf(k).m+' 1.')}else if(sha){watchRender(sha,null,'Schedule: '+label(k));liveLine()}}
+  catch(e){busy=false;status();if(e instanceof Conflict)conflictNote(e,k,()=>go(true));else note('<span class="bad">Couldn’t schedule.</span> '+esc(e.message))}};
+ go(false)};
 $('golive').onclick=async()=>{if(busy)return;
  if(!LIVE){liveLine();return}
  if(!saved[NOW]&&!drafts[NOW]){note('<span class="bad">'+label(NOW)+' has no content yet.</span> Choose it in Month to edit and fill it in first.');return}
@@ -1042,10 +1061,11 @@ $('golive').onclick=async()=>{if(busy)return;
    The render runs on GitHub on its own, so this only watches it. It has its own spot on the page, keeps going while you
    edit other months, and picks up again after a refresh or on another computer. Admins can cancel it. */
 const UP={on:false,sha:'',id:0,t0:0,label:'',title:''},EST=1100; // a 4K 60fps render plus publish usually takes about 18 minutes
-const upLabel=t=>{const m=/^Go Live: (.+?)(?: \(|$)/.exec(t||'');return m?m[1]:'the latest update'};
+const upLabel=t=>{const m=/^(?:Go Live|Schedule): (.+?)(?: \(|$)/.exec(t||'');return m?m[1]:'the latest update'};
+const upPre=()=>/^Schedule/.test(UP.title);
 function upSet(v){const i=$('pbi'),t=$('pbp');if(i)i.style.width=v.toFixed(1)+'%';if(t)t.textContent=Math.floor(v)+'%'}
 function upShow(){const w=$('upwrap');w.hidden=!UP.on;if(!UP.on){w.innerHTML='';return}
- w.innerHTML='<div class="up"><div class="uph"><b>Uploading '+esc(UP.label)+' to the TVs</b><span class="pct" id="pbp">0%</span>'+
+ w.innerHTML='<div class="up"><div class="uph"><b>'+(upPre()?'Preparing '+esc(UP.label)+' for '+esc(UP.label.split(' ')[0])+' 1':'Uploading '+esc(UP.label)+' to the TVs')+'</b><span class="pct" id="pbp">0%</span>'+
   (isAdmin()||!LIVE?'<button class="xbtn sm" id="upX" title="Cancel upload" aria-label="Cancel upload"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div><div class="pbar"><i id="pbi"></i></div></div>';
  const x=$('upX');if(x)x.onclick=upCancel;upTick()}
 function upTick(){if(!UP.on)return;const x=(Date.now()-UP.t0)/1000/EST;upSet(Math.min(.95,x<1?x:1-.05/x)*100)}
@@ -1056,17 +1076,18 @@ async function upPoll(){if(!UP.on)return;let run=null;
    if(run){UP.id=run.id;UP.t0=Date.parse(run.run_started_at||run.created_at)||UP.t0}}}catch(e){}
  if(!UP.on)return;
  if(run&&run.status==='completed'){
-  if(run.conclusion==='success'){upSet(100);liveInfo={key:NOW,label:label(NOW),when:when(new Date().toISOString())};setTimeout(()=>{liveLine();upEnd('<span class="ok">Live.</span> '+esc(UP.label)+' is on the TVs.')},1200)}
-  else if(run.conclusion==='cancelled')upEnd('<span class="bad">Upload canceled.</span> The TVs keep showing what they showed before.');
+  if(run.conclusion==='success'){upSet(100);if(upPre()){setTimeout(()=>{liveLine();upEnd('<span class="ok">Ready.</span> '+esc(UP.label)+' goes on the TVs at midnight on '+esc(UP.label.split(' ')[0])+' 1.')},1200)}
+   else{liveInfo={key:NOW,label:label(NOW),when:when(new Date().toISOString())};setTimeout(()=>{liveLine();upEnd('<span class="ok">Live.</span> '+esc(UP.label)+' is on the TVs.')},1200)}}
+  else if(run.conclusion==='cancelled')upEnd(upPre()?'<span class="bad">Preparing canceled.</span> The month still goes on the TVs on the 1st, rendering that night.':'<span class="bad">Upload canceled.</span> The TVs keep showing what they showed before.');
   else upEnd('<span class="bad">Upload failed.</span> <a href="'+run.html_url+'" target="_blank" rel="noopener">See why</a>');return}
  if(!run&&Date.now()-UP.t0>4*60000){upEnd('<span class="ok">Saved.</span> No new video was needed, so the TVs keep showing what’s already live.');return}
  setTimeout(upPoll,15000)}
-function watchRender(sha,run){Object.assign(UP,{on:true,sha,id:run?run.id:0,t0:run?(Date.parse(run.run_started_at||run.created_at)||Date.now()):Date.now(),title:run?run.display_title:'Go Live: '+label(NOW)});
+function watchRender(sha,run,title){Object.assign(UP,{on:true,sha,id:run?run.id:0,t0:run?(Date.parse(run.run_started_at||run.created_at)||Date.now()):Date.now(),title:run?run.display_title:(title||'Go Live: '+label(NOW))});
  UP.label=upLabel(UP.title);upShow();upPoll()}
 /* after a refresh, on another computer, or when someone else pressed Go Live: show the render that's under way */
 async function upResume(){if(!LIVE||!ME||UP.on)return;try{const r=await gh('/actions/runs?per_page=10');
  const run=(r.workflow_runs||[]).find(x=>/render/i.test(x.name)&&x.status!=='completed');if(run)watchRender(run.head_sha,run)}catch(e){}}
-async function upCancel(){if(!UP.on)return;if(!confirm('Cancel this upload? The TVs keep showing what they show now.'))return;
+async function upCancel(){if(!UP.on)return;if(!confirm(upPre()?'Stop preparing '+UP.label+'? It still goes on the TVs on the 1st, rendering that night instead.':'Cancel this upload? The TVs keep showing what they show now.'))return;
  const x=$('upX');if(x)x.disabled=true;
  try{if(!UP.id){const r=await gh('/actions/runs?head_sha='+UP.sha+'&per_page=5');const run=(r.workflow_runs||[]).find(x=>/render/i.test(x.name));if(run)UP.id=run.id}
   if(UP.id)await gh('/actions/runs/'+UP.id+'/cancel',{method:'POST',body:{}});
@@ -1075,7 +1096,7 @@ async function upCancel(){if(!UP.on)return;if(!confirm('Cancel this upload? The 
    const prev=par&&await gh('/contents/web/content.json?ref='+par,{ok404:true});
    if(prev){await GH.commit([{path:'web/content.json',text:unb64(prev.content)}],'Cancel Go Live: '+UP.label+' [skip ci]');
     try{const p=JSON.parse(unb64(prev.content));if(MONTHS.includes(p.m)){const k=keyOf(p.m,p.y);liveInfo={key:k,label:label(k),when:''}}}catch(e){}}}
-  liveLine();upEnd('<span class="bad">Upload canceled.</span> The TVs keep showing what they showed before.');
+  liveLine();upEnd(upPre()?'<span class="bad">Preparing canceled.</span> The month still goes on the TVs on the 1st, rendering that night.':'<span class="bad">Upload canceled.</span> The TVs keep showing what they showed before.');
   Relay.send({t:'upcancel'})}
  catch(e){if(x)x.disabled=false;note('<span class="bad">Couldn’t cancel.</span> '+esc(e.message))}}
 
@@ -1612,7 +1633,7 @@ function edSync(){if(edSyncOn||!LIVE||APP)return;edSyncOn=true;
   if(m.t==='upcancel'){if(UP.on)upEnd('<span class="bad">Upload canceled.</span>');return}
   if(m.t!=='saved')return;const by=esc(m.by||'Someone');
   if(m.kind==='month'&&m.key){const k=m.key;
-   if(m.live){setTimeout(upResume,20000)}
+   if(m.live||m.sched){setTimeout(upResume,20000)}if(m.sched)setTimeout(()=>{if(saved[k])SCHED[k]=saved[k];liveLine()},1500);
    if(isDirty(k)){if(editing===k){note('<span class="bad">'+by+' just saved '+esc(label(k))+'.</span> You have unsaved edits here. <button class="linkbtn" id="syTheirs">Load their version</button> or keep editing and save to replace it.');$('syTheirs').onclick=()=>reloadMonth(k,true)}}
    else reloadMonth(k,false).then(()=>{if(editing===k)note('<span class="ok">'+by+' saved '+esc(label(k))+(m.live?' and sent it to the TVs':'')+'.</span> You’re seeing their version.');else liveLine()})}
   if(m.kind==='partners'){
@@ -1621,6 +1642,8 @@ function edSync(){if(edSyncOn||!LIVE||APP)return;edSyncOn=true;
 
 /* Control Connection: green when the relay answers; lists each TV and iPad that is connected right now */
 let relayCk=0;
+/* the live stream comes from the relay, so show its real address once it's known */
+Relay.find().then(b=>{if(b&&$('hlsUrl'))$('hlsUrl').value=b+'/live.m3u8'}).catch(()=>{});
 async function relayCheck(){clearTimeout(relayCk);const dot=$('relayDot'),box=$('relayDevs');if(!dot)return;
  const b=await Relay.find();let st=null;if(b)try{const r=await fetch(b+'/status',{cache:'no-store'});if(r.ok)st=await r.json()}catch(e){}
  dot.classList.toggle('ok',!!st);

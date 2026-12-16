@@ -6,60 +6,110 @@ on:
     # Go Live writes web/content.json, which renders. Saving a month, uploading media,
     # or changing the editor page does not (editor changes publish through editor.yml).
     # When a template change affects the video's look, start this workflow by hand.
-    paths: ['web/content.json', 'scripts/**', '.github/workflows/render.yml']
-  # Just after midnight Eastern on the 1st: switch to that month's saved content.
+    # Schedule (in the editor) writes scheduled/YYYY-MM.json, which renders that month ahead of time
+    # and keeps the video until the 1st without putting it on the TVs.
+    paths: ['web/content.json', 'scheduled/**', 'scripts/**', '.github/workflows/render.yml']
+  # Midnight Eastern on the 1st (04:00 UTC in summer, 05:00 in winter; 06:00 is a safety retry).
+  # A month that was scheduled and not changed since switches over in about a minute;
+  # otherwise the saved month renders then (about 18 minutes).
   schedule:
-    - cron: '7 5 1 * *'
+    - cron: '0 4 1 * *'
+    - cron: '0 5 1 * *'
+    - cron: '0 6 1 * *'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # to record which month is on the TVs after the 1st
+  actions: read     # to find a month rendered ahead of time
   pages: write
   id-token: write
 
+# rendering a month ahead of time never cancels (or waits for) the live render
 concurrency:
-  group: render
-  cancel-in-progress: true
+  group: ${{ startsWith(github.event.head_commit.message, 'Schedule') && format('render-pre-{0}', github.sha) || 'render' }}
+  cancel-in-progress: ${{ !startsWith(github.event.head_commit.message, 'Schedule') }}
 
 jobs:
   render:
     runs-on: ubuntu-24.04  # pinned: the render was set up and tested on this version
     timeout-minutes: 60
+    outputs:
+      deploy: ${{ steps.plan.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Decide what to do
+        id: plan
+        env:
+          EV: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime, zoneinfo, subprocess, shutil
+          M = ['January','February','March','April','May','June','July','August','September','October','November','December']
+          def out(**kw):
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+                  for k, v in kw.items(): f.write(f'{k}={v}\n')
+              print('Plan:', kw)
+          def blob(p): return subprocess.check_output(['git', 'hash-object', p], text=True).strip()
+          def use(p):  # this file becomes the loop's content
+              live = json.load(open('web/content.json')); c = json.load(open(p)); c.setdefault('fontKit', live.get('fontKit'))
+              json.dump(c, open('web/content.json', 'w'), ensure_ascii=False, indent=1); shutil.copy('web/content.json', '/tmp/new_content.json')
+          ev = os.environ['EV']
+          now = datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York'))
+          key = f'{now.year}-{now.month:02d}'
+          live = json.load(open('web/content.json'))
+          live_key = f"{live.get('y')}-{M.index(live.get('m'))+1:02d}" if live.get('m') in M else ''
+          if ev == 'push':
+              changed = subprocess.check_output(['git', 'diff', '--name-only', 'HEAD~1', 'HEAD'], text=True).split()
+              sched = [f for f in changed if f.startswith('scheduled/') and f.endswith('.json')]
+              if sched and 'web/content.json' not in changed:
+                  f = sched[0]; k = f[10:17]; art = f'video-{k}-{blob(f)[:8]}'
+                  use(f); out(mode='pre', art=art, deploy='false', commit='false'); raise SystemExit
+              out(mode='live', art='video', deploy='true', commit='false'); raise SystemExit
+          if ev == 'schedule' and (now.day != 1 or live_key == key):
+              out(mode='skip', deploy='false', commit='false'); print(f'Nothing to do: {live_key} is on the TVs (this month is {key}).'); raise SystemExit
+          if live_key == key:   # started by hand: render what's live again
+              out(mode='live', art='video', deploy='true', commit='false'); raise SystemExit
+          m, s = f'months/{key}.json', f'scheduled/{key}.json'
+          if not os.path.exists(m) and not os.path.exists(s):
+              out(mode='skip', deploy='false', commit='false'); print(f'No saved content for {key}; {live_key} keeps playing.'); raise SystemExit
+          if os.path.exists(s) and (not os.path.exists(m) or blob(m) == blob(s)):
+              art = f'video-{key}-{blob(s)[:8]}'
+              ids = subprocess.run(['gh', 'api', f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts?name={art}&per_page=5",
+                                    '-q', '.artifacts[]|select(.expired==false)|.workflow_run.id'], capture_output=True, text=True).stdout.split()
+              if ids:
+                  use(s); out(mode='promote', art=art, runid=ids[0], deploy='true', commit='true', key=key); raise SystemExit
+              print(f'{key} was scheduled but its video isn’t ready, so it renders now.')
+          use(m if os.path.exists(m) else s); out(mode='live', art='video', deploy='true', commit='true', key=key)
+          PY
+      - name: Use the video made ahead of time
+        if: steps.plan.outputs.mode == 'promote'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ steps.plan.outputs.runid }} -R "$GITHUB_REPOSITORY" -n ${{ steps.plan.outputs.art }} -D site && test -f site/hls/index.m3u8
       - uses: actions/setup-node@v4
+        if: steps.plan.outputs.mode == 'live' || steps.plan.outputs.mode == 'pre'
         with:
           node-version: 20
       - name: Install renderer
+        if: steps.plan.outputs.mode == 'live' || steps.plan.outputs.mode == 'pre'
         run: |
           npm install
           # a broken outside package list (e.g. Microsoft's) shouldn't stop the render
           sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
           sudo apt-get update || true
           sudo apt-get install -y ffmpeg
-      - name: Pick this month's content
-        run: |
-          python3 - <<'PY'
-          import json, os, datetime, zoneinfo
-          M = ['January','February','March','April','May','June','July','August','September','October','November','December']
-          now = datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York'))
-          key = f'{now.year}-{now.month:02d}'
-          live = json.load(open('web/content.json'))
-          live_key = f"{live.get('y')}-{M.index(live.get('m'))+1:02d}" if live.get('m') in M else ''
-          f = f'months/{key}.json'
-          if live_key != key and os.path.exists(f):
-              c = json.load(open(f)); c.setdefault('fontKit', live.get('fontKit'))
-              json.dump(c, open('web/content.json', 'w'), ensure_ascii=False, indent=1)
-              print(f'Switched the loop to {key} (saved month)')
-          else:
-              print(f'Playing {live_key or "current content"} (this month is {key})')
-          PY
       - name: Join any videos uploaded in pieces
+        if: steps.plan.outputs.mode == 'live' || steps.plan.outputs.mode == 'pre'
         run: sh scripts/join_parts.sh
       - name: Convert videos for the render (.mov, HEVC, ProRes to H.264)
+        if: steps.plan.outputs.mode == 'live' || steps.plan.outputs.mode == 'pre'
         run: |
           python3 scripts/prep_media.py
       - name: Check the Adobe Fonts kit
+        if: steps.plan.outputs.mode == 'live' || steps.plan.outputs.mode == 'pre'
         run: |
           pip install -q fonttools brotli
           curl -sS -o kit.css -H 'Referer: http://localhost/' https://use.typekit.net/ndq6oja.css
@@ -89,6 +139,7 @@ jobs:
           print('Kit weights match: Heavy 800, Extra Bold 700, Regular 500 (+italic), Nave Bold Italic 700')
           PY
       - name: Render 4K loop to HLS
+        if: steps.plan.outputs.mode == 'live' || steps.plan.outputs.mode == 'pre'
         env:
           REQUIRE_REAL_FONTS: '1'
           PRESET: medium
@@ -96,12 +147,14 @@ jobs:
         run: node scripts/render.mjs --scale 2 --fps 60 --out site --channel chrome
       # Keep the finished video so editor-only updates can republish without rendering again.
       - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.mode != 'skip'
         with:
-          name: video
+          name: ${{ steps.plan.outputs.mode == 'promote' && 'video' || steps.plan.outputs.art }}
           path: site
           retention-days: 90
           compression-level: 0
       - name: Add the latest editor to the site
+        if: steps.plan.outputs.deploy == 'true'
         run: |
           # use the newest editor on main, even if it changed while this render ran
           git fetch -q origin main
@@ -111,12 +164,27 @@ jobs:
           mkdir -p site/media /tmp/mm && git archive origin/main web/media web/apps | tar -x -C /tmp/mm && find /tmp/mm/web/media -maxdepth 1 -type f ! -name '*.part*' -exec cp {} site/media/ \;
           cp /tmp/mm/web/apps/icon-*.png site/editor/; cp /tmp/mm/web/apps/manifest-editor.json site/editor/manifest.json
           for a in tv ipad; do mkdir -p site/$a; cp site/editor/* site/$a/; cp /tmp/mm/web/apps/manifest-$a.json site/$a/manifest.json; done
+      - name: Record which month is on the TVs
+        if: steps.plan.outputs.commit == 'true'
+        run: |
+          git stash -u -q || true
+          git fetch -q origin main && git checkout -q -B main origin/main
+          cp /tmp/new_content.json web/content.json
+          git config user.name "Mission Center"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/content.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "On the TVs: ${{ steps.plan.outputs.key }} [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
       - uses: actions/configure-pages@v5
+        if: steps.plan.outputs.deploy == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.plan.outputs.deploy == 'true'
         with:
           path: site
   deploy:
     needs: render
+    if: needs.render.outputs.deploy == 'true'
     runs-on: ubuntu-24.04  # pinned: the render was set up and tested on this version
     concurrency:
       group: pages-deploy

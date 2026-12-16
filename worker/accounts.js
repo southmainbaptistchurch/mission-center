@@ -204,13 +204,16 @@ export class Accounts {
     };
     const file = async path => { const f = await get('/contents/' + path); return f ? { sha: f.sha, content: f.content } : null; };
     try {
-      const [dir, content, partners, commits] = await Promise.all([
-        get('/contents/months'), file('web/content.json'), file('partners/partners.json'),
+      const [dir, sdir, content, partners, commits] = await Promise.all([
+        get('/contents/months'), get('/contents/scheduled'), file('web/content.json'), file('partners/partners.json'),
         get('/commits?path=web/content.json&per_page=1').catch(() => [])]);
       const names = (dir || []).map(f => f.name).filter(n => /^\d{4}-\d{2}\.json$/.test(n));
       const months = {};
-      await Promise.all(names.map(async n => { months['months/' + n] = await file('months/' + n); }));
-      return this.json({ months, content, partners, liveCommit: (commits && commits[0]) || null });
+      const snames = (sdir || []).map(f => f.name).filter(n => /^\d{4}-\d{2}\.json$/.test(n));
+      const scheduled = {};
+      await Promise.all([...names.map(async n => { months['months/' + n] = await file('months/' + n); }),
+        ...snames.map(async n => { scheduled['scheduled/' + n] = await file('scheduled/' + n); })]);
+      return this.json({ months, scheduled, content, partners, liveCommit: (commits && commits[0]) || null });
     } catch (e) {
       if (e.message === 'key') return this.err('The editor’s GitHub key stopped working (it may have expired). An admin can add a new one in Settings.', 502);
       return this.err(e.message, 502);
@@ -235,8 +238,8 @@ export class Accounts {
       payload = await req.text();
       if (path === '/git/trees') {
         let t; try { t = JSON.parse(payload); } catch (e) { return this.err('Bad request.'); }
-        if (me.role !== 'admin' && (t.tree || []).some(x => x.path === 'web/content.json'))
-          return this.err('Only an admin can Go Live.', 403);
+        if (me.role !== 'admin' && (t.tree || []).some(x => x.path === 'web/content.json' || String(x.path).startsWith('scheduled/')))
+          return this.err('Only an admin can Go Live or schedule a month.', 403);
       }
       if (path === '/git/commits') {
         // sign each save with the person's name

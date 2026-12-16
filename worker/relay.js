@@ -2,6 +2,7 @@
 // One shared room. The iPad sends {t:'show', ...}; the TV sends {t:'state', ...} which is also kept,
 // so a screen that (re)connects learns what's on right now. The editor POSTs /reload after saving partners.
 export { Accounts } from './accounts.js';
+export { Live } from './live.js';
 
 export class Relay {
   constructor(state) {
@@ -55,6 +56,12 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (url.pathname === '/live.m3u8') {
+      // the Focus loop as a live stream for ProDisplay (see live.js)
+      const r = await env.LIVE.get(env.LIVE.idFromName('focus')).fetch(req);
+      const h = new Headers(r.headers); for (const [k, v] of Object.entries(CORS)) h.set(k, v);
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     if (url.pathname.startsWith('/api/')) {
       // editor accounts and saving (see accounts.js)
       const acc = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('main'));

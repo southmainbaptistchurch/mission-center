@@ -7,6 +7,7 @@ workers_dev = true
 GITHUB_API = "https://api.github.com"
 OWNER = "southmainbaptistchurch"
 REPO = "mission-center"
+VOD_URL = "https://southmainbaptistchurch.github.io/mission-center/hls/index.m3u8"
 
 [[durable_objects.bindings]]
 name = "RELAY"
@@ -16,6 +17,10 @@ class_name = "Relay"
 name = "ACCOUNTS"
 class_name = "Accounts"
 
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "Live"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Relay"]
@@ -23,3 +28,7 @@ new_sqlite_classes = ["Relay"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Accounts"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Live"]
