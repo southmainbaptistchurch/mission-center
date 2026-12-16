@@ -68,7 +68,8 @@ input.scrub{flex:1 1 260px;min-height:44px;margin:0;padding:0;border:0;border-ra
 .chips button.go{display:grid;place-items:center;padding:0;width:36px;height:36px}
 .chips button.go .gl{width:22px;height:20px;background:#e9ec6b;-webkit-mask:url(go.svg) center/contain no-repeat;mask:url(go.svg) center/contain no-repeat}
 .chips button.go.on .gl{background:#3e4938}
-.up{display:grid;gap:6px;max-width:420px}.up b{font:700 15px Figtree;color:var(--ink)}.pbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--olive);border-radius:5px;transition:width .9s linear}
+.up{display:grid;gap:6px;max-width:420px}.up b{font:700 15px Figtree;color:var(--ink)}.up .uph{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.up .pct{font:800 15px Figtree;color:var(--lime);font-variant-numeric:tabular-nums}
+.pbar{height:12px;border-radius:6px;background:rgba(233,236,107,.14);box-shadow:inset 0 0 0 1px rgba(233,236,107,.45);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--lime);border-radius:6px;transition:width .9s linear}
 .set{display:grid;gap:14px;max-width:760px}.seth{margin:0;font:800 24px Figtree;letter-spacing:-.01em}.set .card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 18px;display:grid;gap:10px}.set h3{margin:0;font:700 18px Figtree}.set ul{margin:0;padding-left:20px;display:grid;gap:4px}.set a{color:inherit}
 .okline{margin:0;display:flex;gap:8px;align-items:center;font:700 16px Figtree;color:#9ee09e}
 .copyrow{display:flex;gap:8px}.copyrow input{flex:1;font:14px ui-monospace,Menlo,monospace}
@@ -1032,11 +1033,12 @@ $('golive').onclick=async()=>{if(busy)return;
 
 async function watchRender(sha){
  const t0=Date.now(),EST=1100;let done=false;  // a 4K 60fps render plus publish usually takes about 18 minutes
- note('<div class="up"><b>Uploading</b><div class="pbar"><i id="pbi"></i></div></div>');
- const bar=()=>{if(done)return;const i=$('pbi');if(!i)return;const x=(Date.now()-t0)/1000/EST;i.style.width=(Math.min(.95,x<1?x:1-.05/(x))*100).toFixed(1)+'%';setTimeout(bar,1000)};bar();
+ note('<div class="up"><div class="uph"><b>Uploading</b><span class="pct" id="pbp">0%</span></div><div class="pbar"><i id="pbi"></i></div></div>');
+ const setP=v=>{const i=$('pbi'),t=$('pbp');if(i)i.style.width=v.toFixed(1)+'%';if(t)t.textContent=Math.floor(v)+'%'};
+ const bar=()=>{if(done)return;if(!$('pbi'))return;const x=(Date.now()-t0)/1000/EST;setP(Math.min(.95,x<1?x:1-.05/(x))*100);setTimeout(bar,1000)};bar();
  const step=async()=>{let run=null;try{const r=await gh('/actions/runs?head_sha='+sha+'&per_page=5');run=(r.workflow_runs||[]).find(x=>/render/i.test(x.name))}catch(e){}
   if(run&&run.status==='completed'){done=true;
-   if(run.conclusion==='success'){const i=$('pbi');if(i)i.style.width='100%';liveInfo={key:NOW,label:label(NOW),when:when(new Date().toISOString())};
+   if(run.conclusion==='success'){setP(100);liveInfo={key:NOW,label:label(NOW),when:when(new Date().toISOString())};
     setTimeout(()=>{liveLine();note('<span class="ok">Live</span>')},1200)}
    else note('<span class="bad">Upload failed.</span> <a href="'+run.html_url+'" target="_blank" rel="noopener">See why</a>');return}
   if(Date.now()-t0<30*60000)setTimeout(step,15000)};
@@ -1538,8 +1540,8 @@ const mbSize=b=>(b/1e6>=100?Math.round(b/1e6):(b/1e6).toFixed(1))+' MB';
 $('psecs').addEventListener('change',async e=>{const j=e.target.dataset.m;if(j==null)return;const i=+e.target.closest('.sec').dataset.i;let f=e.target.files[0];if(!f)return;
  if(f.type.startsWith('video')||/\.(mov|mp4|m4v|webm|mkv|avi)$/i.test(f.name)){if(pbusy)return;
   const note=$('pnote');pbusy='Preparing video\u2026';pstatus();
-  note.innerHTML='<div class="up"><b>Shrinking '+esc(f.name)+' for the TV\u2026</b><div class="pbar"><i style="transition:none"></i></div></div>';
-  try{const r=await shrinkVideo(f,p=>{const b=note.querySelector('.pbar i');if(b)b.style.width=Math.round(p*100)+'%'});f=r.file;
+  note.innerHTML='<div class="up"><div class="uph"><b>Shrinking '+esc(f.name)+' for the TV\u2026</b><span class="pct">0%</span></div><div class="pbar"><i style="transition:none"></i></div></div>';
+  try{const r=await shrinkVideo(f,p=>{const b=note.querySelector('.pbar i'),t=note.querySelector('.pct');if(b)b.style.width=Math.round(p*100)+'%';if(t)t.textContent=Math.round(p*100)+'%'});f=r.file;
    note.innerHTML='<span class="ok">'+(r.same?'Video added.':'Video ready: '+r.w+' \u00d7 '+r.h+', '+mbSize(r.from)+' \u2192 '+mbSize(f.size)+'.')+'</span>'+(r.noSound?' <span class="bad">Its sound couldn\u2019t be kept in this browser. Try Chrome or Safari on a Mac.</span>':'')}
   catch(err){note.innerHTML='<span class="bad">Couldn\u2019t add the video.</span> '+esc(err.message);pbusy=false;pstatus();return}
   pbusy=false;pstatus()}
