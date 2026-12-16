@@ -346,7 +346,7 @@ export class Accounts {
       payload = await req.text();
       if (path === '/git/trees') {
         let t; try { t = JSON.parse(payload); } catch (e) { return this.err('Bad request.'); }
-        if (me.role !== 'admin' && (t.tree || []).some(x => x.path === 'web/content.json' || String(x.path).startsWith('scheduled/')))
+        if (me.role !== 'admin' && (t.tree || []).some(x => x.path === 'web/content.json' || x.path === 'web/brand.json' || String(x.path).startsWith('web/brand/') || String(x.path).startsWith('scheduled/')))
           return this.err('Only an admin can Go Live or schedule a month.', 403);
       }
       if (path === '/git/commits') {

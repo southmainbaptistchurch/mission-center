@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nYgTSPJk+tuqgAnIcfqioRF0YYP9cLbXrRk/g+fg/DU=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4xO872ev2TQ1IcOWzcYksPQwvoOqe6RoRAm47Ta+wI0=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com; font-src 'self' data: https://use.typekit.net https://p.typekit.net https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://p.typekit.net; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://mission-center-relay.southmain.workers.dev wss://mission-center-relay.southmain.workers.dev https://raw.githubusercontent.com https://cdn.jsdelivr.net https://use.typekit.net https://p.typekit.net ; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission Center Editor</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3e4938">
@@ -215,6 +215,15 @@ body.placing #scr2,body.placing .pview{cursor:crosshair}
 h3{font-size:22px;margin:0;letter-spacing:-.01em}
 .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
 label.f{display:grid;gap:4px;font:600 13px Figtree;color:var(--mute)}
+.bsec{padding:12px 0;border-top:1px solid var(--line)}.bsec:first-child{border-top:0;padding-top:0}.bsec h4{margin:0 0 8px;font:700 13px Figtree;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.bcol,.blogo,.bfile{display:flex;align-items:center;gap:12px;padding:6px 0}.bcol b,.blogo b{flex:1;font:600 15px Figtree}
+.bsw{width:34px;height:34px;border-radius:9px;overflow:hidden;box-shadow:inset 0 0 0 1px #fff3;cursor:pointer;flex:none}.bsw input{width:60px;height:60px;margin:-12px;border:0;padding:0;cursor:pointer;background:none}
+.bhex{width:96px;font:600 14px ui-monospace,Menlo,monospace;text-transform:uppercase;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0003;color:inherit}.bhex.badin{border-color:#e06a6a}
+.bfont{display:grid;gap:2px;margin-bottom:12px}.bfont label.f input{font:600 15px Figtree;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0003;color:inherit}
+.bfile{padding:4px 0 4px 2px;font-size:14px}.bfile>span{width:150px;color:var(--mute)}.bfile b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mute{color:var(--mute);font-weight:500}
+.btn.sm{padding:6px 12px;font-size:13px;cursor:pointer}
+.bimg{width:120px;height:48px;border-radius:8px;background:var(--olive);display:grid;place-items:center;padding:6px;flex:none;box-shadow:inset 0 0 0 1px #fff2}.bimg img{max-width:100%;max-height:100%}.bimg i{display:block;width:100%;height:100%}
+.bsave{margin-top:6px;align-items:center;gap:12px}
 div.f{font:600 13px Figtree;color:var(--mute);margin-bottom:4px}
 input,textarea,select{font:16px Figtree,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
 textarea{resize:vertical;min-height:130px;line-height:1.4}
@@ -500,19 +509,24 @@ const OWNER='southmainbaptistchurch',REPO='mission-center';
    Colors, fonts and logos come from brand.json (next to this page). These defaults match it, so nothing changes
    if the file can't be read. Change brand.json to rebrand the editor, the TV screens and the rendered loop. */
 const BRAND={church:'South Main Baptist Church',ministry:'South Main Missions',colors:{dark:'#3e4938',light:'#d0debb',accent:'#e9ec6b'},
- fonts:{adobeKit:'ndq6oja',main:'Nexa',script:'Nave'},logos:{mark:'go.svg',wordmark:'wordmark.svg',footer:'sm-logo.svg'}};
+ fonts:{adobeKit:'ndq6oja',main:'Nexa',script:'Nave',mainFiles:{},scriptFile:''},logos:{mark:'go.svg',wordmark:'wordmark.svg',footer:'sm-logo.svg'}};
+const BLOCAL=new Map(),bu=p=>BLOCAL.get(p)||p; // brand files saved this session, shown before GitHub serves them
+const FSLOTS=[['regular','Regular',500,'normal'],['italic','Italic',500,'italic'],['bold','Bold',700,'normal'],['heavy','Heavy',800,'normal']];
 const BR={dark:BRAND.colors.dark,light:BRAND.colors.light,accent:BRAND.colors.accent};
 let KIT='https://use.typekit.net/'+BRAND.fonts.adobeKit+'.css';
-const okHex=v=>/^#[0-9a-f]{6}$/i.test(v||''),okFile=v=>/^[\w.-]+\.(svg|png|webp)$/i.test(v||'');
+const okHex=v=>/^#[0-9a-f]{6}$/i.test(v||''),okFile=v=>/^(brand\/logos\/)?[\w.-]+\.(svg|png|webp)$/i.test(v||''),okFont=v=>/^brand\/fonts\/[\w.-]+\.(woff2|woff|otf|ttf)$/i.test(v||'');
 function applyBrand(b){if(!b||typeof b!=='object')return;
  if(b.church)BRAND.church=String(b.church);if(b.ministry)BRAND.ministry=String(b.ministry);
  for(const k of ['dark','light','accent'])if(b.colors&&okHex(b.colors[k]))BRAND.colors[k]=b.colors[k];
- if(b.fonts){if(/^[a-z0-9]+$/i.test(b.fonts.adobeKit||''))BRAND.fonts.adobeKit=b.fonts.adobeKit;for(const k of ['main','script'])if(/^[\w -]{1,40}$/.test(b.fonts[k]||''))BRAND.fonts[k]=b.fonts[k]}
+ if(b.fonts){if(/^[a-z0-9]+$/i.test(b.fonts.adobeKit||''))BRAND.fonts.adobeKit=b.fonts.adobeKit;for(const k of ['main','script'])if(/^[\w -]{1,40}$/.test(b.fonts[k]||''))BRAND.fonts[k]=b.fonts[k];
+  if(b.fonts.mainFiles&&typeof b.fonts.mainFiles==='object'){const m={};for(const [k] of FSLOTS)if(okFont(b.fonts.mainFiles[k]))m[k]=b.fonts.mainFiles[k];BRAND.fonts.mainFiles=m}
+  if('scriptFile' in b.fonts)BRAND.fonts.scriptFile=okFont(b.fonts.scriptFile)?b.fonts.scriptFile:''}
  for(const k of ['mark','wordmark','footer'])if(b.logos&&okFile(b.logos[k]))BRAND.logos[k]=b.logos[k];
  BR.dark=BRAND.colors.dark;BR.light=BRAND.colors.light;BR.accent=BRAND.colors.accent;KIT='https://use.typekit.net/'+BRAND.fonts.adobeKit+'.css';
  const st=document.documentElement.style;st.setProperty('--olive',BR.dark);st.setProperty('--lime',BR.accent);st.setProperty('--sage',BR.light);
- st.setProperty('--logo-mark','url("'+BRAND.logos.mark+'")');st.setProperty('--logo-wordmark','url("'+BRAND.logos.wordmark+'")');
- const fl=document.getElementById('footLogo');if(fl){fl.src=BRAND.logos.footer;fl.alt=BRAND.church}
+ st.setProperty('--logo-mark','url("'+bu(BRAND.logos.mark)+'")');st.setProperty('--logo-wordmark','url("'+bu(BRAND.logos.wordmark)+'")');
+ const fl=document.getElementById('footLogo');if(fl){fl.src=bu(BRAND.logos.footer);fl.alt=BRAND.church}
+ try{PIN_SVG=pinSvg()}catch(e){}
  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=BR.dark}
 const brandReady=fetch('brand.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(applyBrand).catch(()=>{});
 const RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/main/web/';
@@ -1192,11 +1206,81 @@ async function peopleBox(){const c=$('people');let d;try{d=await api('/users')}c
  c.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.rm+'? They won’t be able to sign in.'))return;try{await api('/users/remove',{body:{email:b.dataset.rm}})}catch(e){alert(e.message)}peopleBox()});
  c.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{try{const u=d.users.find(x=>x.email===b.dataset.reset);const r=await api('/invite',{body:{name:u.name,email:u.email,role:u.role}});await peopleBox();link(r.code,u.name)}catch(e){alert(e.message)}})}
 /* what brand.json sets, for admins to check (changing it is a file edit for now) */
-function brandBox(){const c=$('brandbox');if(!c)return;brandReady.then(()=>{const sw=(n,v)=>'<div class="pr"><span class="cdot" style="background:'+v+';width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px #fff3"></span><b>'+n+'</b><span>'+v.toUpperCase()+'</span></div>';
- c.innerHTML='<div class="ppl">'+sw('Dark',BR.dark)+sw('Light',BR.light)+sw('Accent',BR.accent)+
-  '<div class="pr"><b>Fonts</b><span>'+esc(BRAND.fonts.main)+' and '+esc(BRAND.fonts.script)+' (Adobe Fonts kit '+esc(BRAND.fonts.adobeKit)+')</span></div>'+
-  '<div class="pr"><b>Logos</b><span>'+esc([BRAND.logos.mark,BRAND.logos.wordmark,BRAND.logos.footer].join(', '))+'</span></div></div>'+
-  '<p class="note">These come from <b>brand.json</b> in the project. Changing that file rebrands the editor, both TV screens and the next rendered loop.</p>'})}
+function brandBox(){const c=$('brandbox');if(!c)return;brandReady.then(()=>{
+ const D=JSON.parse(JSON.stringify(BRAND)),up=new Map(); // D = the draft being edited; up = new files (path -> {b64,url})
+ const LOGOS=[['mark','Missions Icon'],['wordmark','Missions Wordmark'],['footer','Church Logo']];
+ const fileRow=(id,label,path)=>'<div class="bfile"><span>'+label+'</span><b>'+(path?esc(path.split('/').pop().replace(/-[0-9a-f]{8}(\.\w+)$/,'$1')):'<span class="mute">None</span>')+'</b><label class="btn sm">Upload<input type="file" hidden data-font="'+id+'" accept=".woff2,.woff,.otf,.ttf"></label></div>';
+ const draw=()=>{const F=D.fonts,upM=!!F.mainFiles.regular,upS=!!F.scriptFile;
+  c.innerHTML='<div class="bsec"><h4>Colors</h4>'+[['dark','Dark'],['light','Light'],['accent','Accent']].map(([k,n])=>
+    '<div class="bcol"><label class="bsw"><input type="color" data-c="'+k+'" value="'+D.colors[k]+'"></label><b>'+n+'</b><input class="bhex" data-h="'+k+'" value="'+D.colors[k].toUpperCase()+'" maxlength="7" spellcheck="false" aria-label="'+n+' hex code"></div>').join('')+'</div>'+
+   '<div class="bsec"><h4>Fonts</h4>'+
+    '<div class="bfont"><label class="f">Primary font<input data-fn="main" value="'+esc(F.main)+'" maxlength="40"></label><span class="note">'+(upM?'Uploaded files':'Adobe Fonts')+'</span>'+
+     FSLOTS.map(([k,n])=>fileRow('main.'+k,n+(k==='regular'?'':' <span class="mute">(optional)</span>'),F.mainFiles[k])).join('')+'</div>'+
+    '<div class="bfont"><label class="f">Secondary font<input data-fn="script" value="'+esc(F.script)+'" maxlength="40"></label><span class="note">'+(upS?'Uploaded file':'Adobe Fonts')+'</span>'+
+     fileRow('script','Bold Italic',F.scriptFile)+'</div>'+
+    ((upM||upS)?'<button class="linkbtn" id="bAdobe">Use the Adobe Fonts kit instead</button>':'')+'</div>'+
+   '<div class="bsec"><h4>Logos</h4>'+LOGOS.map(([k,n])=>{const p=D.logos[k],src=up.has(p)?up.get(p).url:bu(p);
+    const tint=k==='mark'?D.colors.accent:k==='wordmark'?D.colors.light:'',m='url(&quot;'+esc(src)+'&quot;) center/contain no-repeat';
+    return '<div class="blogo"><span class="bimg">'+(tint?'<i style="background:'+tint+';-webkit-mask:'+m+';mask:'+m+'"></i>':'<img src="'+esc(src)+'" alt="">')+'</span><b>'+n+'</b><label class="btn sm">Replace<input type="file" hidden data-logo="'+k+'" accept=".svg,image/svg+xml"></label></div>'}).join('')+'</div>'+
+   '<div class="row bsave"><button class="btn save" id="bSave" disabled>Save</button><span class="note" id="bMsg"></span></div>';
+  wire()};
+ const dirty=()=>{const ok=['dark','light','accent'].every(k=>okHex(D.colors[k]))&&D.fonts.main.trim()&&D.fonts.script.trim();
+  $('bSave').disabled=!ok||JSON.stringify(D)===JSON.stringify(BRAND)&&!up.size;if(!ok)$('bMsg').textContent='Each color needs a 6-digit hex code, like #3E4938.';else if($('bMsg').dataset.err)$('bMsg').textContent=''};
+ const say=(t,err)=>{const m=$('bMsg');m.textContent=t;m.dataset.err=err?1:''};
+ const hash=async buf=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].slice(0,4).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+ // logos must be vector (SVG). Anything that could run code inside the file is removed.
+ function cleanSvg(text){const doc=new DOMParser().parseFromString(text,'image/svg+xml'),r=doc.documentElement;
+  if(doc.querySelector('parsererror')||r.nodeName.toLowerCase()!=='svg')return null;
+  r.querySelectorAll('script,foreignObject,iframe,embed,object').forEach(n=>n.remove());
+  for(const n of [r,...r.querySelectorAll('*')])for(const at of [...n.attributes]){const v=at.value.trim().toLowerCase();
+   if(/^on/i.test(at.name)||(/href$/i.test(at.name)&&!v.startsWith('#')&&!v.startsWith('data:image/')))n.removeAttribute(at.name)}
+  if(r.querySelector('image[href^="data:image/"],image[*|href^="data:image/"]')&&!r.querySelector('path,polygon,rect,circle,ellipse,line,polyline,text'))return 'raster';
+  if(!r.getAttribute('viewBox')&&r.getAttribute('width')&&r.getAttribute('height'))r.setAttribute('viewBox','0 0 '+parseFloat(r.getAttribute('width'))+' '+parseFloat(r.getAttribute('height')));
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(r)}
+ function wire(){
+  c.querySelectorAll('[data-c]').forEach(i=>i.oninput=()=>{const k=i.dataset.c;D.colors[k]=i.value;c.querySelector('[data-h="'+k+'"]').value=i.value.toUpperCase();preview();tints();dirty()});
+  c.querySelectorAll('[data-h]').forEach(i=>i.oninput=()=>{const k=i.dataset.h;let v=i.value.trim();if(v&&v[0]!=='#')v='#'+v;
+   if(/^#[0-9a-f]{3}$/i.test(v))v='#'+v.slice(1).split('').map(x=>x+x).join('');
+   D.colors[k]=v.toLowerCase();i.classList.toggle('badin',!okHex(v));if(okHex(v)){c.querySelector('[data-c="'+k+'"]').value=v.toLowerCase();preview();tints()}dirty()});
+  c.querySelectorAll('[data-fn]').forEach(i=>i.oninput=()=>{D.fonts[i.dataset.fn]=i.value.replace(/[^\w -]/g,'').slice(0,40);dirty()});
+  c.querySelectorAll('[data-font]').forEach(i=>i.onchange=async()=>{const fl=i.files[0];if(!fl)return;
+   if(!/\.(woff2|woff|otf|ttf)$/i.test(fl.name))return say('Fonts need to be .woff2, .woff, .otf or .ttf files.',1);
+   if(fl.size>5e6)return say('That font file is over 5 MB.',1);
+   const buf=await fl.arrayBuffer(),ext=fl.name.split('.').pop().toLowerCase(),id=i.dataset.font,base=id.replace('.','-').replace(/^main/,'primary').replace(/^script/,'secondary');
+   const path='brand/fonts/'+base+'-'+(await hash(buf))+'.'+ext;
+   try{await new FontFace('chk',buf).load()}catch(e){return say('That file doesn’t look like a font the browser can use.',1)}
+   up.set(path,{b64:b64(buf),url:'data:font/'+ext+';base64,'+b64(buf)});
+   if(id==='script')D.fonts.scriptFile=path;else D.fonts.mainFiles[id.split('.')[1]]=path;
+   const nm=fl.name.replace(/\.\w+$/,'').replace(/[-_ ]?(regular|italic|bold|heavy|black|book|webfont|extra|semi|light|medium)/ig,'').replace(/[^\w -]/g,' ').trim();
+   if(nm&&id!=='script'&&id==='main.regular'&&D.fonts.main===BRAND.fonts.main&&!BRAND.fonts.mainFiles.regular)D.fonts.main=nm.slice(0,40);
+   if(nm&&id==='script'&&D.fonts.script===BRAND.fonts.script&&!BRAND.fonts.scriptFile)D.fonts.script=nm.slice(0,40);
+   draw();dirty()});
+  c.querySelectorAll('[data-logo]').forEach(i=>i.onchange=async()=>{const fl=i.files[0];if(!fl)return;
+   if(!/\.svg$/i.test(fl.name)&&fl.type!=='image/svg+xml')return say('Logos need to be vector files (.svg). In Illustrator use File › Export › Export As › SVG.',1);
+   if(fl.size>2e6)return say('That SVG is over 2 MB. Try exporting it again without embedded images.',1);
+   const svg=cleanSvg(await fl.text());if(!svg)return say('That file isn’t a readable SVG.',1);
+   if(svg==='raster')return say('That SVG only wraps a picture, so it isn’t really a vector file. Export the logo from the original artwork.',1);
+   const buf=new TextEncoder().encode(svg),k=i.dataset.logo,path='brand/logos/'+k+'-'+(await hash(buf))+'.svg';
+   up.set(path,{b64:b64(buf),url:'data:image/svg+xml;base64,'+b64(buf)});D.logos[k]=path;draw();dirty()});
+  const ad=$('bAdobe');if(ad)ad.onclick=()=>{D.fonts.mainFiles={};D.fonts.scriptFile='';draw();dirty()};
+  $('bSave').onclick=save;dirty()}
+ const tints=()=>{const t=c.querySelectorAll('.bimg i');if(t[0])t[0].style.background=D.colors.accent;if(t[1])t[1].style.background=D.colors.light};
+ const preview=()=>{if(['dark','light','accent'].every(k=>okHex(D.colors[k]))){applyBrand({colors:D.colors});try{rebuild();prebuild()}catch(e){}}};
+ async function save(){const btn=$('bSave');btn.disabled=true;say('Saving…');
+  const used=new Set([...Object.values(D.fonts.mainFiles),D.fonts.scriptFile,...Object.values(D.logos)]);
+  const out={church:D.church,ministry:D.ministry,colors:{dark:D.colors.dark,light:D.colors.light,accent:D.colors.accent},
+   fonts:{adobeKit:D.fonts.adobeKit,main:D.fonts.main.trim(),script:D.fonts.script.trim(),mainFiles:D.fonts.mainFiles,scriptFile:D.fonts.scriptFile},logos:D.logos};
+  const fontsChanged=JSON.stringify(out.fonts)!==JSON.stringify(BRAND.fonts);
+  try{if(LIVE){const files=[{path:'web/brand.json',text:JSON.stringify(out,null,1)+'\n'}];
+    for(const [p,v] of up)if(used.has(p))files.push({path:'web/'+p,b64:v.b64});
+    await GH.commit(files,'Brand: update colors, fonts and logos');Relay.send({t:'saved',kind:'brand'})}
+   for(const [p,v] of up)if(used.has(p))BLOCAL.set(p,v.url);
+   applyBrand(out);up.clear();
+   if(fontsChanged)await realFonts(KIT);try{rebuild();prebuild()}catch(e){}
+   draw();say(LIVE?'Saved. The TV screens pick up the new brand when they reload, and the Focus Display at the next Go Live.':'Saved in this preview.')}
+  catch(e){say('Couldn’t save. '+(e.message||e),1);btn.disabled=false}}
+ draw()})}
 async function keyBox(){const c=$('keybox');let me={};try{me=await api('/me')}catch(e){}
  const paste='<div class="conn"><div class="row"><label class="f">GitHub access key<input type="password" id="newKey" autocomplete="off" spellcheck="false"></label><button class="btn save" id="keyGo">Save key</button></div><span class="note" id="keyMsg"></span></div>';
  const steps='<details class="note" style="margin-top:10px"><summary><b>Set up the GitHub App</b> (safer: no one’s personal key, and nothing expires)</summary><ol>'+
@@ -1237,15 +1321,23 @@ window.addEventListener('beforeunload',e=>{if(Object.keys(drafts).some(isDirty))
 
 /* real Adobe fonts (render, and the live editor) */
 async function realFonts(kit){
- const l=document.createElement('link');l.rel='stylesheet';l.href=kit;document.head.appendChild(l);
- await new Promise(r=>{l.onload=r;l.onerror=r;setTimeout(r,8000)});
+ const F=BRAND.fonts,upM=!!F.mainFiles.regular,upS=!!F.scriptFile;
+ if(!(upM&&upS)){const l=document.createElement('link');l.rel='stylesheet';l.href=kit;document.head.appendChild(l);
+  await new Promise(r=>{l.onload=r;l.onerror=r;setTimeout(r,8000)})}
+ // uploaded fonts get their own family names, set at the weights the layout asks for
+ const fv=window.__fontVer=(window.__fontVer||0)+1,mainFam='BrandPrimary'+fv,scriptFam='BrandSecondary'+fv,adds=[];
+ if(upM)for(const [k,,w,st] of FSLOTS)adds.push(new FontFace(mainFam,'url("'+bu(F.mainFiles[k]||F.mainFiles.regular)+'")',{weight:String(w),style:st}));
+ if(upS)adds.push(new FontFace(scriptFam,'url("'+bu(F.scriptFile)+'")',{weight:'700',style:'italic'}));
+ await Promise.all(adds.map(f=>f.load().then(()=>document.fonts.add(f)).catch(()=>{})));
  const fam={};document.fonts.forEach(f=>{const n=f.family.replace(/["']/g,'');(fam[n]=fam[n]||[]).push(f)});
- const fm=BRAND.fonts.main.toLowerCase(),fs=BRAND.fonts.script.toLowerCase(),nexa=Object.keys(fam).find(n=>n.toLowerCase()===fm)||Object.keys(fam).find(n=>n.toLowerCase().includes(fm)),nave=Object.keys(fam).find(n=>n.toLowerCase().includes(fs));
+ const fm=BRAND.fonts.main.toLowerCase(),fs=BRAND.fonts.script.toLowerCase(),
+  nexa=upM?(fam[mainFam]?mainFam:''):Object.keys(fam).find(n=>n.toLowerCase()===fm)||Object.keys(fam).find(n=>n.toLowerCase().includes(fm)),
+  nave=upS?(fam[scriptFam]?scriptFam:''):Object.keys(fam).find(n=>n.toLowerCase().includes(fs));
  if(!nexa||!nave)return '';
  const has=(n,w,st)=>fam[n].some(f=>(+String(f.weight).split(' ')[0])===w&&f.style===st);
  /* Adobe's web kit renumbers Nexa: Book=400, Regular=500, Bold=600, Extra Bold=700, Heavy=800, Black=900 */
  const need=[[nexa,800,'normal','Nexa Heavy'],[nexa,700,'normal','Nexa Extra Bold'],[nexa,500,'normal','Nexa Regular'],[nexa,500,'italic','Nexa Regular Italic'],[nave,700,'italic','Nave Bold Italic']];
- window.__fontsMissing=need.filter(([n,w,st])=>!has(n,w,st)).map(x=>x[3]);
+ window.__fontsMissing=need.filter(([n,w,st])=>!has(n,w,st)&&!(n===mainFam||n===scriptFam)).map(x=>x[3]);
  await Promise.all(need.map(([n,w,st])=>document.fonts.load(st+' '+w+' 40px "'+n+'"').catch(()=>{})));
  const H='"'+nexa+'",Outfit,sans-serif',S='"'+nave+'","DM Serif Display",serif',it='font-style:italic;font-weight:700;font-family:'+S+';letter-spacing:0;',HV='font-family:'+H+';font-weight:800;';
  const css=document.createElement('style');css.textContent=
@@ -1261,7 +1353,7 @@ async function realFonts(kit){
   '.rf .pp .loc{'+it+'font-size:46px}.rf .pp .nm{'+HV+'font-size:85px;letter-spacing:0}.rf .pp .ds{font-family:'+H+';font-size:37.4px;letter-spacing:0;font-weight:500}.rf .pp .ds b{font-weight:700}.rf .pp .ds i{font-style:italic;font-weight:500}'+
   '.rf .pqr .t i{'+it+'font-size:46px}.rf .pqr .t b{'+HV+'font-size:52px;letter-spacing:0}';
  document.head.appendChild(css);document.documentElement.classList.add('rf');
- return nexa+' + '+nave}
+ return (upM?F.main:nexa)+' + '+(upS?F.script:nave)}
 
 /* ---------- Interactive Display: branded world map, partner pins, iPad control ---------- */
 /* Natural Earth projection fitted to the 1920x1080 map artwork (worldmap.svg) */
@@ -1273,7 +1365,8 @@ function unproj(X,Y){const x=(X-PJ.tx)/PJ.k,y=(PJ.ty-Y)/PJ.k;let p=y;
  for(let n=0;n<25;n++){const p2=p*p,p4=p2*p2,f=neY(p,p2)-y,df=1.007226+p2*(3*0.015085+p4*(7*-0.044475+9*0.028874*p2-11*0.005916*p4));const d=f/df;p-=d;if(Math.abs(d)<1e-9)break}
  const lng=x/neX(p*p)*180/Math.PI,lat=p*180/Math.PI;return [Math.max(-180,Math.min(180,lng)),Math.max(-85,Math.min(85,lat))]}
 
-const PIN_SVG='<svg viewBox="0 0 100 122" aria-hidden="true"><path d=\"M50 120C37 101 8 74 8 44A42 42 0 1 1 92 44C92 74 63 101 50 120Z\" fill=\"'+BR.accent+'\"/><path d=\"M1336.51,481.84l-115.12-115.11c-32.12-32.12-84.19-32.12-116.31,0l-115.12,115.11c-32.12,32.12-32.12,84.2,0,116.32l115.12,115.11c32.12,32.12,84.19,32.12,116.31,0l115.12-115.11C1368.63,566.04,1368.63,513.96,1336.51,481.84ZM1300.62,496.96h-125.44v31.48h33.93c4.25,0,7.71,3.46,7.71,7.71s-3.46,7.72-7.71,7.72h-33.93v111.6c0,4.25-3.46,7.71-7.72,7.71s-7.71-3.46-7.71-7.71v-111.6h-33.02v63.92c0,4.25-3.46,7.71-7.71,7.71s-7.72-3.46-7.72-7.71v-63.92h-85.45c-4.25,0-7.71-3.46-7.71-7.72s3.46-7.71,7.71-7.71h85.45v-31.48h-50.07c-4.26,0-7.71-3.46-7.71-7.71s3.45-7.72,7.71-7.72h50.07v-57c0-4.25,3.46-7.71,7.72-7.71s7.71,3.46,7.71,7.71v57h33.02v-21.62c0-4.26,3.46-7.72,7.71-7.72s7.72,3.46,7.72,7.72v21.62h125.44c4.25,0,7.71,3.46,7.71,7.72S1304.87,496.96,1300.62,496.96ZM1126.73,528.44h33.02v-31.48h-33.02V528.44Z\" fill=\"'+BR.dark+'\" transform=\"translate(51.17 46.2) scale(.1395) translate(-1170.8 -540)\"/></svg>';
+function pinSvg(){return '<svg viewBox="0 0 100 122" aria-hidden="true"><path d=\"M50 120C37 101 8 74 8 44A42 42 0 1 1 92 44C92 74 63 101 50 120Z\" fill=\"'+BR.accent+'\"/><path d=\"M1336.51,481.84l-115.12-115.11c-32.12-32.12-84.19-32.12-116.31,0l-115.12,115.11c-32.12,32.12-32.12,84.2,0,116.32l115.12,115.11c32.12,32.12,84.19,32.12,116.31,0l115.12-115.11C1368.63,566.04,1368.63,513.96,1336.51,481.84ZM1300.62,496.96h-125.44v31.48h33.93c4.25,0,7.71,3.46,7.71,7.71s-3.46,7.72-7.71,7.72h-33.93v111.6c0,4.25-3.46,7.71-7.72,7.71s-7.71-3.46-7.71-7.71v-111.6h-33.02v63.92c0,4.25-3.46,7.71-7.71,7.71s-7.72-3.46-7.72-7.71v-63.92h-85.45c-4.25,0-7.71-3.46-7.71-7.72s3.46-7.71,7.71-7.71h85.45v-31.48h-50.07c-4.26,0-7.71-3.46-7.71-7.71s3.45-7.72,7.71-7.72h50.07v-57c0-4.25,3.46-7.71,7.72-7.71s7.71,3.46,7.71,7.71v57h33.02v-21.62c0-4.26,3.46-7.72,7.71-7.72s7.72,3.46,7.72,7.72v21.62h125.44c4.25,0,7.71,3.46,7.71,7.72S1304.87,496.96,1300.62,496.96ZM1126.73,528.44h33.02v-31.48h-33.02V528.44Z\" fill=\"'+BR.dark+'\" transform=\"translate(51.17 46.2) scale(.1395) translate(-1170.8 -540)\"/></svg>'}
+let PIN_SVG=pinSvg();
 const PLIM={h:34},PANEL_W=1040,PANEL_WV=960;
 /* ---------- places for the Location field: countries, states and regions, and towns of 1,000+ people (offline list) ---------- */
 let PLACES=null,placesP=null;
@@ -1481,8 +1574,8 @@ const appMsg=(title,txt)=>{let el=$('appmsg');if(!title){if(el)el.remove();retur
  if(!el){el=document.createElement('div');el.id='appmsg';el.className='appmsg appkeep';document.body.appendChild(el)}el.innerHTML='<div><b>'+esc(title)+'</b>'+txt+'</div>';return el};
 let appDot=null;const appConn=ok=>{if(!appDot){appDot=document.createElement('div');appDot.className='appdot appkeep';appDot.title='Connection to the iPad/TV relay';document.body.appendChild(appDot)}appDot.classList.toggle('ok',ok)};
 /* new partners: reload now, and again a couple of minutes later once the site has published new videos */
-let reloadWait=false;
-function appReload(){if(APP==='tv'&&MP.mode!=='idle'){reloadWait=true;return}reloadWait=false;pload()}
+let reloadWait=false,pageWait=false;
+function appReload(){if(APP==='tv'&&MP.mode!=='idle'){reloadWait=true;return}reloadWait=false;if(pageWait){location.reload();return}pload()}
 function appSetup(){
  document.documentElement.classList.add('app','app-'+APP);
  $('v2').hidden=false;
@@ -1543,6 +1636,7 @@ async function appReady(){if(appStarted)return;appStarted=true;
   if(ev==='unpaired'||(ev==='refused'&&!(await deviceOk(ls.get('mc_devkey'))))){ls.set('mc_devkey',null);location.reload();return}
   if(ev!=='msg')return;
   if(m.t==='reload'){appReload();setTimeout(appReload,150000);return}
+  if(m.t==='saved'&&m.kind==='brand'){setTimeout(()=>{pageWait=true;appReload()},150000);return} // new brand: reload the page once the site has it
   if(APP==='tv'&&m.t==='show'){let i=pdata.partners.findIndex(p=>p.h===m.h);if(i<0)i=+m.i;if(pdata.partners[i]&&hasLoc(pdata.partners[i]))MP.select(i,performance.now());return}
   if(APP==='ipad'&&m.t==='state'){REM.mode=m.mode;REM.h=m.h||'';REM.end=m.end||0;padNow()}},'k='+encodeURIComponent(key))}
 if(APP)appSetup();

@@ -111,6 +111,7 @@ jobs:
       - name: Check the Adobe Fonts kit
         if: steps.plan.outputs.mode == 'live' || steps.plan.outputs.mode == 'pre'
         run: |
+          if python3 -c "import json,sys;f=json.load(open('web/brand.json')).get('fonts',{});sys.exit(0 if (f.get('mainFiles') or {}).get('regular') and f.get('scriptFile') else 1)"; then echo 'Using the uploaded brand fonts, not the Adobe kit'; exit 0; fi
           pip install -q fonttools brotli
           curl -sS -o kit.css -H 'Referer: http://localhost/' https://use.typekit.net/ndq6oja.css
           python3 - <<'PY'
@@ -161,9 +162,10 @@ jobs:
           mkdir -p site/editor
           for f in index.html brand.json wordmark.svg go.svg sm-logo.svg worldmap.svg pin.svg places.txt; do git show origin/main:web/$f > site/editor/$f; done
           # photos and videos from main, served with the right file types
-          mkdir -p site/media /tmp/mm && git archive origin/main web/media web/apps | tar -x -C /tmp/mm && find /tmp/mm/web/media -maxdepth 1 -type f ! -name '*.part*' -exec cp {} site/media/ \;
+          mkdir -p site/media /tmp/mm && git archive origin/main web/media web/apps $(git ls-tree -d --name-only origin/main web/brand) | tar -x -C /tmp/mm && find /tmp/mm/web/media -maxdepth 1 -type f ! -name '*.part*' -exec cp {} site/media/ \;
+          if [ -d /tmp/mm/web/brand ]; then cp -r /tmp/mm/web/brand site/editor/; fi
           cp /tmp/mm/web/apps/icon-*.png site/editor/; cp /tmp/mm/web/apps/manifest-editor.json site/editor/manifest.json
-          for a in tv ipad; do mkdir -p site/$a; cp site/editor/* site/$a/; cp /tmp/mm/web/apps/manifest-$a.json site/$a/manifest.json; done
+          for a in tv ipad; do mkdir -p site/$a; cp -r site/editor/* site/$a/; cp /tmp/mm/web/apps/manifest-$a.json site/$a/manifest.json; done
       - name: Record which month is on the TVs
         if: steps.plan.outputs.commit == 'true'
         run: |
